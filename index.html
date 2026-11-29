@@ -674,14 +674,16 @@
     /* Stock Logo Avatar (Real Official SVG + Monogram Fallback) */
     .stk-logo {
       width: 30px; height: 30px; border-radius: 50%;
-      background: #ffffff; border: 1px solid var(--border-strong);
+      background: var(--bg-card); border: 1px solid var(--border-strong);
       display: inline-flex; align-items: center; justify-content: center;
       overflow: hidden; flex-shrink: 0; position: relative;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
     }
+    .stk-logo.loaded { background: #ffffff; }
     .stk-logo.sm { width: 24px; height: 24px; }
     .stk-logo.lg { width: 34px; height: 34px; }
-    .stk-logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .stk-logo img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0; transition: opacity 0.14s ease; }
+    .stk-logo.loaded img { opacity: 1; }
     .stk-logo.fallback {
       background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(56, 189, 248, 0.22));
       color: var(--text); font-size: 9.5px; font-weight: 800; letter-spacing: 0.2px; direction: ltr;
@@ -691,6 +693,16 @@
       background: linear-gradient(135deg, rgba(245, 158, 11, 0.24), rgba(16, 185, 129, 0.24));
       border-color: rgba(245, 158, 11, 0.45); color: var(--gold); font-size: 13px;
     }
+
+    /* شكل المؤشر المصغّر (Sparkline) جنب اسم السهم والمؤشرات */
+    .mini-spark-slot { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .mini-spark { width: 34px; height: 15px; flex-shrink: 0; overflow: visible; display: block; }
+    .mini-spark.xs { width: 28px; height: 13px; }
+    .mini-spark.md { width: 42px; height: 17px; }
+    .mini-spark.up path { stroke: #22c55e; filter: drop-shadow(0 0 2.5px rgba(34, 197, 94, 0.5)); }
+    .mini-spark.down path { stroke: #f43f5e; filter: drop-shadow(0 0 2.5px rgba(244, 63, 94, 0.5)); }
+    .mini-spark.flat path { stroke: #94a3b8; }
+    .idx-chg-group { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; }
 
     /* Market Pulse (نبض السوق المباشر) */
     .pulse-header {
@@ -1704,7 +1716,7 @@
         </div>
         <div class="index-card-bottom">
           <span class="index-pts-wrap"><span class="index-pts-val" id="idxPts-EGX30">—</span><span class="index-pts-lbl">نقطة</span></span>
-          <span class="mover-chg flat" id="idxChg-EGX30">—</span>
+          <span class="idx-chg-group"><span class="mini-spark-slot" id="idxSpark-EGX30"></span><span class="mover-chg flat" id="idxChg-EGX30">—</span></span>
         </div>
       </div>
       <div class="index-card" data-index-ticker="EGX70EWI">
@@ -1714,7 +1726,7 @@
         </div>
         <div class="index-card-bottom">
           <span class="index-pts-wrap"><span class="index-pts-val" id="idxPts-EGX70EWI">—</span><span class="index-pts-lbl">نقطة</span></span>
-          <span class="mover-chg flat" id="idxChg-EGX70EWI">—</span>
+          <span class="idx-chg-group"><span class="mini-spark-slot" id="idxSpark-EGX70EWI"></span><span class="mover-chg flat" id="idxChg-EGX70EWI">—</span></span>
         </div>
       </div>
       <div class="index-card" data-index-ticker="EGX100EWI">
@@ -1724,7 +1736,7 @@
         </div>
         <div class="index-card-bottom">
           <span class="index-pts-wrap"><span class="index-pts-val" id="idxPts-EGX100EWI">—</span><span class="index-pts-lbl">نقطة</span></span>
-          <span class="mover-chg flat" id="idxChg-EGX100EWI">—</span>
+          <span class="idx-chg-group"><span class="mini-spark-slot" id="idxSpark-EGX100EWI"></span><span class="mover-chg flat" id="idxChg-EGX100EWI">—</span></span>
         </div>
       </div>
       <div class="index-card shariah" data-index-ticker="SHARIAH">
@@ -1734,7 +1746,7 @@
         </div>
         <div class="index-card-bottom">
           <span class="index-pts-wrap"><span class="index-pts-val" id="idxPts-SHARIAH">—</span><span class="index-pts-lbl">نقطة</span></span>
-          <span class="mover-chg flat" id="idxChg-SHARIAH">—</span>
+          <span class="idx-chg-group"><span class="mini-spark-slot" id="idxSpark-SHARIAH"></span><span class="mover-chg flat" id="idxChg-SHARIAH">—</span></span>
         </div>
       </div>
     </section>
@@ -1915,6 +1927,7 @@
           <button class="fav-star-main" id="mainFavBtn" title="إضافة للمفضلة">☆</button>
           <span id="activeStockLogoSlot"></span>
           <div class="active-stock-name" id="activeStockName">مؤشر EGX 30 الرئيسي</div>
+          <span class="mini-spark-slot" id="activeStockSparkSlot"></span>
           <div class="chart-live-quote" id="activeLiveQuoteWrap" title="السعر اللحظي ونسبة التغير اليومي (يتحدث تلقائياً)">
             <span class="chart-live-dot" id="activeLiveDot"></span>
             <span class="chart-live-price" id="activeLivePriceVal">—</span>
@@ -3322,11 +3335,22 @@ let h = 0;
 for (let i = 0; i < ticker.length; i++) h = (h * 31 + ticker.charCodeAt(i)) % palette.length;
 return palette[h];
 }
+const loadedLogoSet = new Set();
+const failedLogoSet = new Set();
+window.__logoOk = function(img) {
+const wrap = img.parentElement;
+if (!wrap) return;
+const tk = wrap.dataset.logoTk || "";
+if (tk) loadedLogoSet.add(tk);
+wrap.classList.add("loaded");
+};
 window.__logoErr = function(img) {
 const wrap = img.parentElement;
 if (!wrap) return;
 const tk = wrap.dataset.logoTk || "";
+if (tk) failedLogoSet.add(tk);
 const [c1, c2] = logoFallbackColors(tk);
+wrap.classList.remove("loaded");
 wrap.classList.add("fallback");
 wrap.style.background = `linear-gradient(135deg, ${c1}33, ${c2}44)`;
 wrap.style.borderColor = `${c1}66`;
@@ -3349,12 +3373,52 @@ const ico = INDICES_META[t].icon || "EGX";
 return `<span class="stk-logo${sz} index-logo" aria-hidden="true">${ico}</span>`;
 }
 const lid = logoidOverride || state.stockLogos[t] || "";
-if (lid) {
+if (lid && !failedLogoSet.has(t)) {
 const safeLid = lid.replace(/[^a-zA-Z0-9/_-]/g, "");
-return `<span class="stk-logo${sz}" data-logo-tk="${t}"><img src="https://s3-symbol-logo.tradingview.com/${safeLid}.svg" alt="${t}" loading="lazy" onerror="window.__logoErr(this)"></span>`;
+const ldCls = loadedLogoSet.has(t) ? " loaded" : "";
+return `<span class="stk-logo${sz}${ldCls}" data-logo-tk="${t}"><img src="https://s3-symbol-logo.tradingview.com/${safeLid}.svg" alt="${t}" decoding="async" onload="window.__logoOk(this)" onerror="window.__logoErr(this)"></span>`;
 }
 const [c1, c2] = logoFallbackColors(t);
 return `<span class="stk-logo${sz} fallback" data-logo-tk="${t}" style="background:linear-gradient(135deg,${c1}33,${c2}44);border-color:${c1}66;">${t.slice(0, 3)}</span>`;
+}
+function buildMiniSparklineHtml(change, ticker = "", size = "") {
+const c = Number(change || 0);
+const cls = c > 0.05 ? "up" : c < -0.05 ? "down" : "flat";
+let seed = 0;
+const tkStr = String(ticker || "");
+for (let i = 0; i < tkStr.length; i++) seed = (seed * 31 + tkStr.charCodeAt(i)) % 5;
+const upPaths = [
+"M1,12 L8,10 L14,11 L21,5 L27,7 L33,2",
+"M1,13 L7,9 L13,10 L20,6 L26,4 L33,2",
+"M1,11 L9,12 L16,7 L22,8 L28,3 L33,2",
+"M1,13 L7,11 L15,8 L21,9 L27,4 L33,2",
+"M1,12 L8,8 L14,9 L21,4 L27,5 L33,2"
+];
+const dnPaths = [
+"M1,2 L8,4 L14,3 L21,9 L27,7 L33,12",
+"M1,2 L7,5 L13,4 L20,8 L26,10 L33,13",
+"M1,3 L9,2 L16,7 L22,6 L28,11 L33,12",
+"M1,2 L7,4 L15,7 L21,6 L27,10 L33,12",
+"M1,2 L8,6 L14,5 L21,10 L27,9 L33,13"
+];
+const d = cls === "up" ? upPaths[seed] : cls === "down" ? dnPaths[seed] : "M1,7 L33,7";
+const szCls = size ? ` ${size}` : "";
+return `<svg class="mini-spark${szCls} ${cls}" data-spark-dir="${cls}" viewBox="0 0 34 14" fill="none" aria-hidden="true"><path d="${d}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+}
+function getLiveStockChangeQuick(ticker) {
+const t = String(ticker || "").toUpperCase();
+if (state.liveQuote && state.liveQuote.ticker === t && state.liveQuote.changePct != null) return Number(state.liveQuote.changePct);
+const d = state.moversData;
+if (!d) return null;
+if (Array.isArray(d.heatmap)) {
+const h = d.heatmap.find(x => x && x.t === t);
+if (h && h.c != null) return Number(h.c);
+}
+for (const arr of [d.active || [], d.gainers || [], d.losers || []]) {
+const m = arr.find(x => x && x.ticker === t);
+if (m && m.change != null) return Number(m.change);
+}
+return null;
 }
 const normalizeAr = s => (s || "").toLowerCase().replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/[\u064B-\u065F]/g, "").trim();
 function toggleFavorite(ticker) {
@@ -6325,6 +6389,7 @@ cleanLastSvgSig = "";
 if ($("activeLivePriceVal")) $("activeLivePriceVal").textContent = "—";
 if ($("activeLiveUnit")) $("activeLiveUnit").textContent = info.ticker === "GOLD" ? "$" : (info.isIndex && info.ticker !== "USDEGP" ? "نقطة" : "ج.م");
 if ($("activeLiveChgBadge")) { $("activeLiveChgBadge").className = "mover-chg flat"; $("activeLiveChgBadge").textContent = "—"; }
+if ($("activeStockSparkSlot")) { $("activeStockSparkSlot").dataset.tk = ""; $("activeStockSparkSlot").dataset.dir = ""; $("activeStockSparkSlot").innerHTML = ""; }
 renderSahmQuantCards(null);
 updateHeaderFavStar(); renderStockList(); fetchLiveQuote(t, false);
 state.chartDirty = true;
@@ -6391,6 +6456,7 @@ ${buildStockLogoHtml(s.ticker)}
 <div class="stock-row-main">
 <div class="stock-row-top">
 <span class="stock-row-name">${s.name}</span>
+${(() => { const lc = getLiveStockChangeQuick(s.ticker); return lc != null ? `<span class="mini-spark-slot">${buildMiniSparklineHtml(lc, s.ticker, "xs")}</span>` : ""; })()}
 </div>
 <div class="stock-row-sub">
 <span class="row-ticker">${s.ticker}</span>
@@ -6614,13 +6680,30 @@ if (!items.length) {
 el.innerHTML = `<div class="movers-empty">لا توجد بيانات حالياً</div>`;
 return;
 }
-el.innerHTML = items.map(item => {
+const existing = new Map();
+el.querySelectorAll(".mover-compact-row[data-mover-ticker]").forEach(n => existing.set(n.dataset.moverTicker, n));
+const frag = document.createDocumentFragment();
+items.forEach(item => {
 const info = STOCK_MAP[item.ticker];
 const displayName = info ? info.name : item.name;
 const chg = Number(item.change || 0);
 const cls = chg > 0 ? "up" : chg < 0 ? "down" : "flat";
 const sign = chg > 0 ? "+" : "";
-return `
+const row = existing.get(item.ticker);
+if (row) {
+const pEl = row.querySelector(".mover-price-num");
+const cEl = row.querySelector(".mover-chg");
+const spEl = row.querySelector(".mini-spark-slot");
+if (pEl) pEl.textContent = Number(item.price).toFixed(2);
+if (cEl) { cEl.className = `mover-chg ${cls}`; cEl.textContent = `${sign}${chg.toFixed(2)}%`; }
+if (spEl && spEl.dataset.dir !== cls) {
+spEl.dataset.dir = cls;
+spEl.innerHTML = buildMiniSparklineHtml(chg, item.ticker, "xs");
+}
+frag.appendChild(row);
+} else {
+const tmp = document.createElement("div");
+tmp.innerHTML = `
 <div class="mover-compact-row" data-mover-ticker="${item.ticker}">
 <div class="mover-c-top">
 ${buildStockLogoHtml(item.ticker, "sm", item.logoid)}
@@ -6628,13 +6711,17 @@ ${buildStockLogoHtml(item.ticker, "sm", item.logoid)}
 <div class="mover-c-name">${displayName}</div>
 <span class="mover-c-code">${item.ticker}</span>
 </div>
+<span class="mini-spark-slot" data-dir="${cls}">${buildMiniSparklineHtml(chg, item.ticker, "xs")}</span>
 </div>
 <div class="mover-c-bottom">
-<span class="mover-price">${Number(item.price).toFixed(2)} <span style="font-size:9px;color:var(--text-muted);font-weight:700;">ج.م</span></span>
+<span class="mover-price"><span class="mover-price-num">${Number(item.price).toFixed(2)}</span> <span style="font-size:9px;color:var(--text-muted);font-weight:700;">ج.م</span></span>
 <span class="mover-chg ${cls}">${sign}${chg.toFixed(2)}%</span>
 </div>
 </div>`;
-}).join("");
+frag.appendChild(tmp.firstElementChild);
+}
+});
+el.replaceChildren(frag);
 }
 function renderActiveMoverItems(rawList) {
 const el = $("activeMoversList");
@@ -6644,13 +6731,30 @@ if (!items.length) {
 el.innerHTML = `<div class="movers-empty">لا توجد بيانات حالياً</div>`;
 return;
 }
-el.innerHTML = items.map(item => {
+const existing = new Map();
+el.querySelectorAll(".mover-row[data-mover-ticker]").forEach(n => existing.set(n.dataset.moverTicker, n));
+const frag = document.createDocumentFragment();
+items.forEach(item => {
 const info = STOCK_MAP[item.ticker];
 const displayName = info ? info.name : item.name;
 const chg = Number(item.change || 0);
 const cls = chg > 0 ? "up" : chg < 0 ? "down" : "flat";
 const sign = chg > 0 ? "+" : "";
-return `
+const row = existing.get(item.ticker);
+if (row) {
+const pEl = row.querySelector(".mover-price-num");
+const cEl = row.querySelector(".mover-chg");
+const spEl = row.querySelector(".mini-spark-slot");
+if (pEl) pEl.textContent = Number(item.price).toFixed(2);
+if (cEl) { cEl.className = `mover-chg ${cls}`; cEl.textContent = `${sign}${chg.toFixed(2)}%`; }
+if (spEl && spEl.dataset.dir !== cls) {
+spEl.dataset.dir = cls;
+spEl.innerHTML = buildMiniSparklineHtml(chg, item.ticker);
+}
+frag.appendChild(row);
+} else {
+const tmp = document.createElement("div");
+tmp.innerHTML = `
 <div class="mover-row" data-mover-ticker="${item.ticker}">
 <div class="mover-left">
 ${buildStockLogoHtml(item.ticker, "", item.logoid)}
@@ -6658,13 +6762,17 @@ ${buildStockLogoHtml(item.ticker, "", item.logoid)}
 <div class="mover-name">${displayName}</div>
 <span class="mover-code-only">${item.ticker}</span>
 </div>
+<span class="mini-spark-slot" data-dir="${cls}">${buildMiniSparklineHtml(chg, item.ticker)}</span>
 </div>
 <div class="mover-nums">
-<span class="mover-price">${Number(item.price).toFixed(2)} <span style="font-size:9.5px;color:var(--text-muted);font-weight:700;">ج.م</span></span>
+<span class="mover-price"><span class="mover-price-num">${Number(item.price).toFixed(2)}</span> <span style="font-size:9.5px;color:var(--text-muted);font-weight:700;">ج.م</span></span>
 <span class="mover-chg ${cls}">${sign}${chg.toFixed(2)}%</span>
 </div>
 </div>`;
-}).join("");
+frag.appendChild(tmp.firstElementChild);
+}
+});
+el.replaceChildren(frag);
 }
 function renderMoversList() {
 const data = state.moversData;
@@ -7021,8 +7129,14 @@ ptsEl.textContent = "—";
 if (lblEl) lblEl.style.display = "none";
 }
 const chg = Number(item.changePct || 0);
+const dir = chg > 0.05 ? "up" : chg < -0.05 ? "down" : "flat";
 chgEl.className = "mover-chg " + (chg > 0 ? "up" : chg < 0 ? "down" : "flat");
 chgEl.textContent = `${chg > 0 ? "+" : ""}${chg.toFixed(2)}%`;
+const spEl = $("idxSpark-" + key);
+if (spEl && spEl.dataset.dir !== dir) {
+spEl.dataset.dir = dir;
+spEl.innerHTML = buildMiniSparklineHtml(chg, key, "xs");
+}
 });
 }
 async function fetchShariahIndexPoints() {
@@ -7201,6 +7315,15 @@ const badge = $("activeLiveChgBadge");
 badge.className = "mover-chg " + (chg > 0 ? "up" : chg < 0 ? "down" : "flat");
 badge.textContent = `${chg > 0 ? "+" : ""}${chg.toFixed(2)}%`;
 }
+const topSpark = $("activeStockSparkSlot");
+if (topSpark) {
+const sDir = chg > 0.05 ? "up" : chg < -0.05 ? "down" : "flat";
+if (topSpark.dataset.tk !== q.ticker || topSpark.dataset.dir !== sDir) {
+topSpark.dataset.tk = q.ticker;
+topSpark.dataset.dir = sDir;
+topSpark.innerHTML = buildMiniSparklineHtml(chg, q.ticker, "xs");
+}
+}
 if (prevPrice != null && prevPrice !== priceVal && $("activeLiveQuoteWrap")) {
 const w = $("activeLiveQuoteWrap");
 w.classList.remove("flash-up", "flash-dn");
@@ -7216,9 +7339,11 @@ if (state.cleanSeriesPoints && state.cleanSeriesPoints.length >= 2) {
 const pts = state.cleanSeriesPoints;
 const lastPt = pts[pts.length - 1];
 const nowSec = Math.floor(Date.now() / 1000);
+const curMin = Math.floor(nowSec / 60) * 60;
+const lastMin = Math.floor((lastPt?.ts || 0) / 60) * 60;
 if (lastPt && Math.abs(priceVal - lastPt.c) / Math.max(0.01, lastPt.c) < 0.25) {
-if (state.perfSelectedKey === "1D" && state.marketIsOpen && (priceVal !== lastPt.c || nowSec - lastPt.ts >= 20)) {
-pts.push({ ts: nowSec, c: priceVal, v: 0 });
+if (state.perfSelectedKey === "1D" && state.marketIsOpen && curMin > lastMin) {
+pts.push({ ts: curMin, c: priceVal, v: 0 });
 if (pts.length > 420) pts.shift();
 } else {
 lastPt.c = priceVal;
@@ -7369,7 +7494,7 @@ const q = state.liveQuote && state.liveQuote.ticker === state.ticker ? state.liv
 const pKey = state.perfSelectedKey || "1D";
 const basePrice = (pKey === "1D" && q?.prevClose > 0) ? Number(q.prevClose) : points[0].c;
 const lastVal = points[points.length - 1].c;
-const sig = `${state.ticker}|${pKey}|${points.length}|${points[0].c.toFixed(3)}|${lastVal.toFixed(3)}|${basePrice.toFixed(3)}|${scrubIdx ?? -1}`;
+const sig = `${state.ticker}|${pKey}|${points.length}|${points[points.length - 1].ts}|${points[0].c.toFixed(3)}|${lastVal.toFixed(3)}|${basePrice.toFixed(3)}|${scrubIdx ?? -1}`;
 if (sig === cleanLastSvgSig) return;
 cleanLastSvgSig = sig;
 const isUp = lastVal >= basePrice;
@@ -7493,13 +7618,18 @@ return same.length >= 3 ? same : [];
 let pts = [];
 if (pKey === "1D") {
 const intradayChain = [
-["1m", "1d"], ["5m", "5d"], ["15m", "5d"], ["60m", "5d"]
+["1m", "1d"], ["1m", "5d"], ["2m", "5d"], ["5m", "5d"], ["15m", "5d"], ["60m", "5d"]
 ];
 for (const [iv, rg] of intradayChain) {
 const r = await fetchYahooChartRaw(t, iv, rg, true);
 const got = filterTrueLastSession(extractPts(r));
 if (got.length > pts.length) pts = got;
 if (pts.length >= 12) break;
+}
+if (state.cleanSeriesPeriod === "1D" && state.ticker === t && state.cleanSeriesPoints?.length >= 2 && pts.length) {
+const lastYahooTs = pts[pts.length - 1].ts;
+const extra = state.cleanSeriesPoints.filter(p => p.ts >= lastYahooTs + 55);
+if (extra.length) pts = [...pts, ...extra];
 }
 } else {
 const isStrict = pMeta.intraday;
@@ -7674,17 +7804,21 @@ liveRefreshInFlight = true;
 autoRefreshCycles++;
 try {
 if (state.activeTab === "portfolio") {
+if (manual || autoRefreshCycles % 5 === 1) {
 await fetchMarketMovers(true, true);
 renderPortfolioPage();
+}
 } else if (state.activeTab === "home") {
+if (manual || autoRefreshCycles % 5 === 1) {
 await Promise.all([
 fetchMarketMovers(true, !manual),
-(manual || autoRefreshCycles % 5 === 1) ? fetchMacroRates(true) : Promise.resolve()
+(manual || autoRefreshCycles % 15 === 1) ? fetchMacroRates(true) : Promise.resolve()
 ]);
 if (!(state.indicesData?.SHARIAH?.points > 0)) fetchEgxIndices(true);
+}
 } else if (state.activeTab === "chart" || state.activeTab === "ai") {
 await fetchLiveQuote(state.ticker, true);
-if (state.chartMode === "pro" && autoRefreshCycles % 15 === 0 && proCandleSeries && currentProBars.length) {
+if (state.chartMode === "pro" && autoRefreshCycles % 30 === 0 && proCandleSeries && currentProBars.length) {
 const res = await fetchOhlcBars(state.ticker, state.tf, true);
 if (res?.bars?.length && state.chartMode === "pro") {
 const prevRange = proChart ? proChart.timeScale().getVisibleLogicalRange() : null;
@@ -7697,7 +7831,7 @@ runActiveProScripts();
 if (state.liveQuote?.ticker === state.ticker) tickProChartLiveCandle(state.liveQuote, null);
 if (prevRange && proChart) proChart.timeScale().setVisibleLogicalRange(prevRange);
 }
-} else if (state.chartMode === "perf" && state.perfSelectedKey === "1D" && autoRefreshCycles % 15 === 0) {
+} else if (state.chartMode === "perf" && state.perfSelectedKey === "1D" && autoRefreshCycles % 60 === 0) {
 loadCleanChartPeriod(state.ticker, "1D", true);
 }
 }
@@ -8136,7 +8270,7 @@ function renderScreenerList() {
         <div class="scr-left">
           ${buildStockLogoHtml(item.ticker, "sm", item.logoid)}
           <div class="scr-info">
-            <div class="scr-name">${item.name}</div>
+            <div class="scr-name" style="display:flex;align-items:center;gap:6px;"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;">${item.name}</span><span class="mini-spark-slot">${buildMiniSparklineHtml(item.change, item.ticker, "xs")}</span></div>
             <div class="scr-meta"><span class="row-ticker">${item.ticker}</span><span>• السعر الآن ${item.price.toFixed(2)} ج</span></div>
           </div>
         </div>
@@ -8240,7 +8374,7 @@ function renderPortfolioPage() {
         <div class="pf-item-left" data-pf-open="${item.ticker}">
           ${buildStockLogoHtml(item.ticker)}
           <div class="scr-info">
-            <div class="scr-name">${info.name}</div>
+            <div class="scr-name" style="display:flex;align-items:center;gap:6px;"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;">${info.name}</span><span class="mini-spark-slot">${buildMiniSparklineHtml(dayPct, item.ticker, "xs")}</span></div>
             <div class="scr-meta"><span class="row-ticker">${item.ticker}</span><span>• ${item.qty.toLocaleString("en-US")} سهم</span><span class="mover-chg ${dCls}" style="font-size:9.5px;padding:1px 5px;">اليوم ${dSign}${dayPct.toFixed(2)}%</span></div>
           </div>
         </div>
