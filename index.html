@@ -125,9 +125,9 @@
 
     .stocks-page-grid {
       padding: 10px 12px 14px;
-      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
     }
-    @media (max-width: 720px) { .stocks-page-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 720px) { .stocks-page-grid { grid-template-columns: minmax(0, 1fr); } }
 
     .bottom-nav-wrap {
       position: fixed; left: 0; right: 0; bottom: 0; z-index: 95;
@@ -316,15 +316,25 @@
     .filter-pill { padding: 6px 5px; border-radius: 9px; border: 1px solid var(--border-strong); background: var(--bg-elevated); font-size: 11px; font-weight: 700; cursor: pointer; text-align: center; transition: 0.15s; }
     .filter-pill.active { background: var(--emerald); color: #03150e; border-color: var(--emerald); }
     .stock-list { flex: 1; overflow-y: auto; padding: 8px 10px 22px; display: flex; flex-direction: column; gap: 6px; }
-    .stock-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 11px; border: 1px solid var(--border); background: var(--bg-elevated); cursor: pointer; transition: 0.15s; }
+    .stock-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg-elevated); cursor: pointer; transition: 0.15s; min-width: 0; max-width: 100%; }
     .stock-row:hover, .stock-row.active { border-color: var(--emerald); }
     .stock-row.active { background: var(--emerald-dim); }
     .stock-row-main { min-width: 0; flex: 1; }
-    .stock-row-top { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
-    .stock-row-name { font-size: 12.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .stock-row-sub { font-size: 11px; color: var(--text-muted); display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: 2px; }
+    .stock-row-top { display: flex; align-items: center; gap: 5px; min-width: 0; }
+    .stock-row-name { font-size: 12.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; min-width: 0; }
+    .stock-row-sub { font-size: 10.5px; color: var(--text-muted); display: flex; align-items: center; gap: 4px; flex-wrap: wrap; margin-top: 2px; }
+    .stock-row-left { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; margin-right: auto; }
+    .stock-spark-pill {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 60px; height: 30px; padding: 3px 5px; border-radius: 9px;
+      border: 1px solid var(--border); background: rgba(148, 163, 184, 0.08);
+      flex-shrink: 0;
+    }
+    .stock-spark-pill.up { background: rgba(34, 197, 94, 0.1); border-color: rgba(34, 197, 94, 0.28); }
+    .stock-spark-pill.down { background: rgba(244, 63, 94, 0.1); border-color: rgba(244, 63, 94, 0.28); }
+    .stock-spark-pill.flat { background: rgba(148, 163, 184, 0.08); border-color: rgba(148, 163, 184, 0.2); }
     .row-ticker { font-weight: 800; color: var(--emerald); direction: ltr; }
-    .row-star { width: 32px; height: 32px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-muted); font-size: 16px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .row-star { width: 30px; height: 30px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-muted); font-size: 15px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .row-star.active { color: var(--gold); border-color: var(--gold); background: var(--gold-dim); }
     .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); backdrop-filter: blur(6px); z-index: 340; display: none; align-items: center; justify-content: center; padding: 14px; }
     .modal-backdrop.open { display: flex; }
@@ -694,14 +704,22 @@
       border-color: rgba(245, 158, 11, 0.45); color: var(--gold); font-size: 13px;
     }
 
-    /* شكل المؤشر المصغّر (Sparkline) جنب اسم السهم والمؤشرات */
+    /* شكل المؤشر المصغّر (Sparkline) بوضوح عالي وتدريج لوني */
     .mini-spark-slot { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    .mini-spark { width: 34px; height: 15px; flex-shrink: 0; overflow: visible; display: block; }
-    .mini-spark.xs { width: 28px; height: 13px; }
-    .mini-spark.md { width: 42px; height: 17px; }
-    .mini-spark.up path { stroke: #22c55e; filter: drop-shadow(0 0 2.5px rgba(34, 197, 94, 0.5)); }
-    .mini-spark.down path { stroke: #f43f5e; filter: drop-shadow(0 0 2.5px rgba(244, 63, 94, 0.5)); }
-    .mini-spark.flat path { stroke: #94a3b8; }
+    .mini-spark { width: 40px; height: 18px; flex-shrink: 0; overflow: visible; display: block; }
+    .mini-spark.xs { width: 34px; height: 15px; }
+    .mini-spark.md { width: 46px; height: 20px; }
+    .mini-spark.lg { width: 50px; height: 22px; }
+    .mini-spark .sp-line { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .mini-spark.up .sp-line { stroke: #22c55e; filter: drop-shadow(0 0 3px rgba(34, 197, 94, 0.55)); }
+    .mini-spark.down .sp-line { stroke: #f43f5e; filter: drop-shadow(0 0 3px rgba(244, 63, 94, 0.55)); }
+    .mini-spark.flat .sp-line { stroke: #94a3b8; }
+    .mini-spark.up .sp-area { fill: rgba(34, 197, 94, 0.16); stroke: none; }
+    .mini-spark.down .sp-area { fill: rgba(244, 63, 94, 0.16); stroke: none; }
+    .mini-spark.flat .sp-area { fill: rgba(148, 163, 184, 0.1); stroke: none; }
+    .mini-spark.up .sp-dot { fill: #4ade80; }
+    .mini-spark.down .sp-dot { fill: #fb7185; }
+    .mini-spark.flat .sp-dot { fill: #94a3b8; }
     .idx-chg-group { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; }
 
     /* Market Pulse (نبض السوق المباشر) */
@@ -1546,6 +1564,19 @@
   </style>
 </head>
 <body class="auth-locked">
+  <script>
+    try {
+      var _raw = localStorage.getItem("sahm_verified_session_v2");
+      if (_raw) {
+        var _s = JSON.parse(_raw);
+        if (_s && typeof _s.uid === "string" && _s.uid.length >= 10 && typeof _s.email === "string" && _s.email.indexOf("@") > 0) {
+          document.body.classList.remove("auth-locked");
+        } else {
+          localStorage.removeItem("sahm_verified_session_v2");
+        }
+      }
+    } catch (e) {}
+  </script>
 
   <!-- واجهة تسجيل الدخول الفخمة (سهم - Sahm) -->
   <section class="auth-gate" id="authGate">
@@ -2710,7 +2741,7 @@ THEME: "egx_term_theme_v3", LANG: "egx_term_lang_v3", INDICATORS: "egx_term_indi
 LAST_TICKER: "egx_term_last_ticker_v4", TF: "egx_term_tf_v4",
 UPDATED_AT: "egx_term_updated_at_v5", IND_UPDATED_AT: "egx_term_ind_updated_at_v5",
 CHART_MODE: "egx_term_chart_mode_v6", PRO_SCRIPTS: "egx_term_pro_scripts_v9", PRO_ACTIVE: "egx_term_pro_active_v9",
-AUTH_HINT: "sahm_auth_uid_v1", LOGOS: "sahm_stock_logos_v1", ALL_STOCKS: "sahm_all_egx_stocks_v1", PORTFOLIO: "sahm_portfolio_v1"
+AUTH_HINT: "sahm_auth_uid_v1", VERIFIED_SESSION: "sahm_verified_session_v2", LOGOS: "sahm_stock_logos_v1", ALL_STOCKS: "sahm_all_egx_stocks_v1", PORTFOLIO: "sahm_portfolio_v1"
 };
 const REMOVED_BUILTIN_PRO_IDS = new Set(["ut_bot", "ema_cross", "bb_rsi", "pro_macd", "pro_mfi", "pro_rsi", "user_macd_exit", "user_rsi_buy"]);
 const USER_PINE_UT_BOT = [
@@ -2941,7 +2972,7 @@ if ($("activeLiveDot")) $("activeLiveDot").classList.toggle("live", isOpen);
 }
 let cloudSaveTimer = null;
 async function writeCloudNow() {
-if (!state.user || !fbDb) return;
+if (!state.user || state.user.isCached || !fbDb) return;
 try {
 await fbDb.collection("users").doc(state.user.uid).set({
 displayName: state.user.displayName || "",
@@ -3261,7 +3292,7 @@ await fbAuth.signInWithPopup(provider);
 closeAccountModal();
 } catch (err) {
 if (err.code === "auth/popup-blocked" || err.code === "auth/operation-not-supported-in-this-environment") {
-try { await fbAuth.signInWithRedirect(provider); }
+try { try { sessionStorage.setItem("sahm_redirect_pending", "1"); } catch {} await fbAuth.signInWithRedirect(provider); }
 catch (e2) { showGateError("تعذر تسجيل الدخول: " + (e2.message || e2)); }
 } else if (err.code !== "auth/popup-closed-by-user" && err.code !== "auth/cancelled-popup-request") {
 showGateError("تعذر تسجيل الدخول بحساب Google: " + (err.message || err.code));
@@ -3292,7 +3323,7 @@ ${state.user.photoURL ? `<img src="${state.user.photoURL}" alt="">` : `<div styl
 <button class="btn-secondary" id="btnLogoutGoogle" style="color:var(--red);border-color:rgba(234,57,67,0.35);">تسجيل الخروج</button>
 </div>`;
 $("btnForceSyncNow").onclick = () => { markLocalChange(true); syncUserToCloud(true); closeAccountModal(); };
-$("btnLogoutGoogle").onclick = async () => { try { localStorage.removeItem(LS.AUTH_HINT); } catch {} if (fbAuth) await fbAuth.signOut(); closeAccountModal(); };
+$("btnLogoutGoogle").onclick = async () => { try { localStorage.removeItem(LS.AUTH_HINT); localStorage.removeItem(LS.VERIFIED_SESSION); } catch {} state.user = null; state.appBooted = false; setAuthGateState("login"); closeAccountModal(); if (fbAuth) await fbAuth.signOut(); };
 } else {
 body.innerHTML = `
 <div style="text-align:center;padding:6px 0;">
@@ -3403,23 +3434,27 @@ const cls = c > 0.05 ? "up" : c < -0.05 ? "down" : "flat";
 let seed = 0;
 const tkStr = String(ticker || "");
 for (let i = 0; i < tkStr.length; i++) seed = (seed * 31 + tkStr.charCodeAt(i)) % 5;
-const upPaths = [
-"M1,12 L8,10 L14,11 L21,5 L27,7 L33,2",
-"M1,13 L7,9 L13,10 L20,6 L26,4 L33,2",
-"M1,11 L9,12 L16,7 L22,8 L28,3 L33,2",
-"M1,13 L7,11 L15,8 L21,9 L27,4 L33,2",
-"M1,12 L8,8 L14,9 L21,4 L27,5 L33,2"
+const upPts = [
+[[2,16],[10,13],[18,15],[27,8],[36,10],[45,3]],
+[[2,17],[9,12],[18,13],[28,8],[37,6],[45,3]],
+[[2,15],[11,16],[20,10],[29,11],[38,5],[45,3]],
+[[2,17],[10,14],[20,11],[29,12],[38,6],[45,3]],
+[[2,16],[11,11],[19,13],[29,6],[37,8],[45,3]]
 ];
-const dnPaths = [
-"M1,2 L8,4 L14,3 L21,9 L27,7 L33,12",
-"M1,2 L7,5 L13,4 L20,8 L26,10 L33,13",
-"M1,3 L9,2 L16,7 L22,6 L28,11 L33,12",
-"M1,2 L7,4 L15,7 L21,6 L27,10 L33,12",
-"M1,2 L8,6 L14,5 L21,10 L27,9 L33,13"
+const dnPts = [
+[[2,3],[10,6],[18,5],[27,12],[36,10],[45,17]],
+[[2,3],[9,8],[18,7],[28,12],[37,14],[45,17]],
+[[2,5],[11,4],[20,10],[29,9],[38,15],[45,17]],
+[[2,3],[10,6],[20,10],[29,9],[38,14],[45,17]],
+[[2,4],[11,9],[19,7],[29,14],[37,12],[45,17]]
 ];
-const d = cls === "up" ? upPaths[seed] : cls === "down" ? dnPaths[seed] : "M1,7 L33,7";
+const pts = cls === "up" ? upPts[seed] : cls === "down" ? dnPts[seed] : [[2,10],[14,10],[26,10],[38,10],[45,10]];
+const d = pts.map((p, i) => `${i === 0 ? "M" : "L"}${p[0]},${p[1]}`).join(" ");
+const areaD = `${d} L45,19 L2,19 Z`;
+const last = pts[pts.length - 1];
 const szCls = size ? ` ${size}` : "";
-return `<svg class="mini-spark${szCls} ${cls}" data-spark-dir="${cls}" viewBox="0 0 34 14" fill="none" aria-hidden="true"><path d="${d}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const sw = size === "lg" ? "2.4" : size === "md" ? "2.2" : "2.1";
+return `<svg class="mini-spark${szCls} ${cls}" data-spark-dir="${cls}" viewBox="0 0 48 20" fill="none" aria-hidden="true"><path class="sp-area" d="${areaD}"/><path class="sp-line" d="${d}" stroke-width="${sw}"/><circle class="sp-dot" cx="${last[0]}" cy="${last[1]}" r="${size === "lg" ? "2.2" : "1.8"}"/></svg>`;
 }
 function getLiveStockChangeQuick(ticker) {
 const t = String(ticker || "").toUpperCase();
@@ -6467,12 +6502,14 @@ if ($("menuFavCount")) $("menuFavCount").textContent = String(state.favs.length)
 const emptyHtml = `<div style="grid-column:1/-1;text-align:center;padding:30px 14px;color:var(--text-muted);font-size:12.5px;">لا توجد نتائج — اكتب رمز السهم بالإنجليزية لفتحه مباشرة.</div>`;
 const rowsHtml = !filtered.length ? emptyHtml : filtered.map(s => {
 const isFav = state.favs.includes(s.ticker), isAct = state.ticker === s.ticker;
+const lc = getLiveStockChangeQuick(s.ticker);
+const spCls = lc != null ? (lc > 0.05 ? "up" : lc < -0.05 ? "down" : "flat") : "";
+const sparkHtml = lc != null ? `<span class="stock-spark-pill ${spCls}" data-dir="${spCls}">${buildMiniSparklineHtml(lc, s.ticker, "lg")}</span>` : "";
 return `<div class="stock-row ${isAct ? "active" : ""}" data-ticker="${s.ticker}">
 ${buildStockLogoHtml(s.ticker)}
 <div class="stock-row-main">
 <div class="stock-row-top">
 <span class="stock-row-name">${s.name}</span>
-${(() => { const lc = getLiveStockChangeQuick(s.ticker); return lc != null ? `<span class="mini-spark-slot">${buildMiniSparklineHtml(lc, s.ticker, "xs")}</span>` : ""; })()}
 </div>
 <div class="stock-row-sub">
 <span class="row-ticker">${s.ticker}</span>
@@ -6481,7 +6518,10 @@ ${(() => { const lc = getLiveStockChangeQuick(s.ticker); return lc != null ? `<s
 ${buildIndexBadgesHtml(s, true)}
 </div>
 </div>
+<div class="stock-row-left">
+${sparkHtml}
 <button class="row-star ${isFav ? "active" : ""}" data-star="${s.ticker}">${isFav ? "★" : "☆"}</button>
+</div>
 </div>`;
 }).join("");
 if ($("stockList")) $("stockList").innerHTML = rowsHtml;
@@ -6829,7 +6869,10 @@ state.moversData = data;
 state.moversFetchedAt = Date.now();
 const timeStr = new Intl.DateTimeFormat("ar-EG", { timeZone: "Africa/Cairo", hour: "2-digit", minute: "2-digit" }).format(new Date());
 $("moversSubLabel").textContent = `آخر تحديث ${timeStr} • اضغط على أي سهم لفتحه`;
+const hadMoversBefore = !!state.moversHadSparkInit;
+state.moversHadSparkInit = true;
 syncStocksAndLogosFromMovers(data);
+if (!hadMoversBefore || state.activeTab === "stocks") renderStockList();
 if (data.indices) renderIndicesLive(data.indices);
 renderMarketPulse(data);
 renderMoversList();
@@ -7355,13 +7398,13 @@ if (state.cleanSeriesPoints && state.cleanSeriesPoints.length >= 2) {
 const pts = state.cleanSeriesPoints;
 const lastPt = pts[pts.length - 1];
 const nowSec = Math.floor(Date.now() / 1000);
-const curBucket = Math.floor(nowSec / 120) * 120;
-const lastBucket = Math.floor((lastPt?.ts || 0) / 120) * 120;
+const curBucket = Math.floor(nowSec / 60) * 60;
+const lastBucket = Math.floor((lastPt?.ts || 0) / 60) * 60;
 const sameDayAsNow = lastPt && formatCairoDate(lastPt.ts) === formatCairoDate(nowSec);
 if (lastPt && Math.abs(priceVal - lastPt.c) / Math.max(0.01, lastPt.c) < 0.25) {
 if (state.perfSelectedKey === "1D" && state.marketIsOpen && sameDayAsNow && curBucket > lastBucket) {
 pts.push({ ts: curBucket, c: priceVal, v: 0 });
-if (pts.length > 300) pts.shift();
+if (pts.length > 420) pts.shift();
 } else if (state.perfSelectedKey !== "1D" || sameDayAsNow) {
 lastPt.c = priceVal;
 }
@@ -7372,7 +7415,7 @@ renderPerfStage();
 }
 }
 const PERF_PERIODS = [
-{ key: "1D",  ar: "اليوم",       interval: "2m",  range: "1d",  intraday: true  },
+{ key: "1D",  ar: "اليوم",       interval: "1m",  range: "1d",  intraday: true  },
 { key: "1W",  ar: "آخر أسبوع",   interval: "15m", range: "5d",  intraday: true  },
 { key: "1M",  ar: "آخر شهر",     interval: "1d",  range: "1mo", intraday: false },
 { key: "3M",  ar: "آخر 3 شهور",  interval: "1d",  range: "3mo", intraday: false },
@@ -7669,16 +7712,11 @@ const same = arr.filter(p => formatCairoDate(p.ts) === lastDay);
 return same.length >= 2 ? same : [];
 };
 let pts = [];
-const resampleToTwoMin = (arr) => {
+const resampleToOneMin = (arr) => {
 if (!Array.isArray(arr) || arr.length < 2) return arr;
-let hasSubTwoMin = false;
-for (let i = 1; i < arr.length; i++) {
-if (arr[i].ts - arr[i - 1].ts < 115) { hasSubTwoMin = true; break; }
-}
-if (!hasSubTwoMin) return arr;
 const map = new Map();
 for (const p of arr) {
-const b = Math.floor(p.ts / 120) * 120;
+const b = Math.floor(p.ts / 60) * 60;
 const ex = map.get(b);
 if (!ex) map.set(b, { ts: b, c: p.c, v: p.v || 0 });
 else { ex.c = p.c; ex.v += (p.v || 0); }
@@ -7687,18 +7725,18 @@ return Array.from(map.values()).sort((a, b) => a.ts - b.ts);
 };
 if (pKey === "1D") {
 const intradayChain = [
-["2m", "1d"], ["2m", "5d"], ["1m", "1d"], ["1m", "5d"], ["5m", "5d"], ["15m", "5d"], ["60m", "5d"]
+["1m", "1d"], ["1m", "5d"], ["2m", "1d"], ["2m", "5d"], ["5m", "5d"], ["15m", "5d"], ["60m", "5d"]
 ];
 for (const [iv, rg] of intradayChain) {
 const r = await fetchYahooChartRaw(t, iv, rg, true);
-const got = resampleToTwoMin(filterTrueLastSession(extractPts(r)));
+const got = resampleToOneMin(filterTrueLastSession(extractPts(r)));
 if (got.length > pts.length) pts = got;
 if (pts.length >= 8) break;
 }
 if (state.cleanSeriesPeriod === "1D" && state.ticker === t && state.cleanSeriesPoints?.length >= 2 && pts.length) {
 const lastYahooTs = pts[pts.length - 1].ts;
-const extra = state.cleanSeriesPoints.filter(p => p.ts >= lastYahooTs + 115);
-if (extra.length) pts = resampleToTwoMin([...pts, ...extra]);
+const extra = state.cleanSeriesPoints.filter(p => p.ts >= lastYahooTs + 55);
+if (extra.length) pts = resampleToOneMin([...pts, ...extra]);
 }
 } else {
 const isStrict = pMeta.intraday;
@@ -7757,8 +7795,8 @@ const last = pts[pts.length - 1];
 const nowSec = Math.floor(Date.now() / 1000);
 const sameDayAsNow = formatCairoDate(last.ts) === formatCairoDate(nowSec);
 if (Math.abs(liveP - last.c) / Math.max(0.01, last.c) < 0.25) {
-const curB = Math.floor(nowSec / 120) * 120;
-if (state.marketIsOpen && (pKey !== "1D" || sameDayAsNow) && curB > Math.floor(last.ts / 120) * 120) {
+const curB = Math.floor(nowSec / 60) * 60;
+if (state.marketIsOpen && (pKey !== "1D" || sameDayAsNow) && curB > Math.floor(last.ts / 60) * 60) {
 pts.push({ ts: curB, c: liveP, v: 0 });
 } else if (pKey !== "1D" || sameDayAsNow) {
 last.c = liveP;
@@ -7908,7 +7946,7 @@ runActiveProScripts();
 if (state.liveQuote?.ticker === state.ticker) tickProChartLiveCandle(state.liveQuote, null);
 if (prevRange && proChart) proChart.timeScale().setVisibleLogicalRange(prevRange);
 }
-} else if (state.chartMode === "perf" && state.perfSelectedKey === "1D" && autoRefreshCycles % 120 === 0) {
+} else if (state.chartMode === "perf" && state.perfSelectedKey === "1D" && autoRefreshCycles % 60 === 0) {
 loadCleanChartPeriod(state.ticker, "1D", true);
 }
 }
@@ -8347,13 +8385,16 @@ function renderScreenerList() {
         <div class="scr-left">
           ${buildStockLogoHtml(item.ticker, "sm", item.logoid)}
           <div class="scr-info">
-            <div class="scr-name" style="display:flex;align-items:center;gap:6px;"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;">${item.name}</span><span class="mini-spark-slot">${buildMiniSparklineHtml(item.change, item.ticker, "xs")}</span></div>
+            <div class="scr-name">${item.name}</div>
             <div class="scr-meta"><span class="row-ticker">${item.ticker}</span><span>• السعر الآن ${item.price.toFixed(2)} ج</span></div>
           </div>
         </div>
-        <div class="scr-right">
-          <span class="mover-price">${item.price.toFixed(2)} ج.م</span>
-          <span class="mover-chg ${cls}">${sign}${item.change.toFixed(2)}%</span>
+        <div class="scr-right" style="flex-direction:row;align-items:center;gap:7px;">
+          <span class="stock-spark-pill ${cls}" style="width:52px;height:26px;">${buildMiniSparklineHtml(item.change, item.ticker, "md")}</span>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px;">
+            <span class="mover-price">${item.price.toFixed(2)} ج.م</span>
+            <span class="mover-chg ${cls}">${sign}${item.change.toFixed(2)}%</span>
+          </div>
         </div>
       </div>
       <div class="scr-plan-grid">
@@ -8451,11 +8492,14 @@ function renderPortfolioPage() {
         <div class="pf-item-left" data-pf-open="${item.ticker}">
           ${buildStockLogoHtml(item.ticker)}
           <div class="scr-info">
-            <div class="scr-name" style="display:flex;align-items:center;gap:6px;"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;">${info.name}</span><span class="mini-spark-slot">${buildMiniSparklineHtml(dayPct, item.ticker, "xs")}</span></div>
+            <div class="scr-name">${info.name}</div>
             <div class="scr-meta"><span class="row-ticker">${item.ticker}</span><span>• ${item.qty.toLocaleString("en-US")} سهم</span><span class="mover-chg ${dCls}" style="font-size:9.5px;padding:1px 5px;">اليوم ${dSign}${dayPct.toFixed(2)}%</span></div>
           </div>
         </div>
-        <button type="button" class="pf-del-btn" data-pf-del="${idx}" title="حذف من المحفظة">✕</button>
+        <div style="display:inline-flex;align-items:center;gap:6px;flex-shrink:0;">
+          <span class="stock-spark-pill ${dCls}" style="width:54px;height:26px;">${buildMiniSparklineHtml(dayPct, item.ticker, "md")}</span>
+          <button type="button" class="pf-del-btn" data-pf-del="${idx}" title="حذف من المحفظة">✕</button>
+        </div>
       </div>
       <div class="pf-card-bottom">
         <div class="pf-cell">
@@ -8932,43 +8976,81 @@ setTimeout(() => $("heatmapSection")?.scrollIntoView({ behavior: "smooth", block
 $("gainersList").onclick = onMoverClick;
 $("losersList").onclick = onMoverClick;
 $("activeMoversList").onclick = onMoverClick;
+const readVerifiedSession = () => {
+try {
+const raw = localStorage.getItem(LS.VERIFIED_SESSION);
+if (!raw) return null;
+const s = JSON.parse(raw);
+if (s && typeof s.uid === "string" && s.uid.length >= 10 && typeof s.email === "string" && s.email.includes("@")) return s;
+localStorage.removeItem(LS.VERIFIED_SESSION);
+} catch {}
+return null;
+};
+const cachedVerified = readVerifiedSession();
+const isRedirectPending = (() => { try { return sessionStorage.getItem("sahm_redirect_pending") === "1"; } catch { return false; } })();
+if (cachedVerified) {
+state.user = { uid: cachedVerified.uid, email: cachedVerified.email, displayName: cachedVerified.displayName || "", photoURL: cachedVerified.photoURL || "", isCached: true };
+updateAuthUI();
+setAuthGateState("unlocked");
+bootTerminalOnce();
+} else if (isRedirectPending) {
 setAuthGateState("checking");
+} else {
+setAuthGateState("login");
+}
 let authResolved = false;
 const authFallbackTimer = setTimeout(() => {
-if (!authResolved && (!state.user || !state.user.uid)) {
-try { localStorage.removeItem(LS.AUTH_HINT); } catch {}
+try { sessionStorage.removeItem("sahm_redirect_pending"); } catch {}
+if (!authResolved && !cachedVerified && (!state.user || !state.user.uid)) {
 setAuthGateState("login");
 }
 }, 2500);
 if (fbAuth) {
 fbAuth.getRedirectResult().catch(err => {
+try { sessionStorage.removeItem("sahm_redirect_pending"); } catch {}
 if (err && err.code) showGateError("تعذر إكمال تسجيل الدخول: " + err.message);
 });
 fbAuth.onAuthStateChanged(u => {
 authResolved = true;
 clearTimeout(authFallbackTimer);
-state.user = (u && u.uid) ? u : null;
+try { sessionStorage.removeItem("sahm_redirect_pending"); } catch {}
+const isValidGoogleUser = !!(u && u.uid && (u.email || (Array.isArray(u.providerData) && u.providerData.length > 0)));
+state.user = isValidGoogleUser ? u : null;
 updateAuthUI();
 if (state.user) {
-try { localStorage.setItem(LS.AUTH_HINT, state.user.uid); } catch {}
+try {
+localStorage.setItem(LS.AUTH_HINT, state.user.uid);
+localStorage.setItem(LS.VERIFIED_SESSION, JSON.stringify({
+uid: state.user.uid,
+email: state.user.email || "",
+displayName: state.user.displayName || "",
+photoURL: state.user.photoURL || "",
+at: Date.now()
+}));
+} catch {}
 setAuthGateState("unlocked");
 bootTerminalOnce();
 if (!state.chatHistory.length && $("chatBox")?.children.length <= 1) ensureAiChatReadyForCurrentStock(true);
 loadUserFromCloud(state.user);
 } else {
 state.appBooted = false;
-try { localStorage.removeItem(LS.AUTH_HINT); } catch {}
+try {
+localStorage.removeItem(LS.AUTH_HINT);
+localStorage.removeItem(LS.VERIFIED_SESSION);
+} catch {}
 setAuthGateState("login");
 }
 });
 } else {
 authResolved = true;
 clearTimeout(authFallbackTimer);
+if (!cachedVerified) {
 state.user = null;
 state.appBooted = false;
-try { localStorage.removeItem(LS.AUTH_HINT); } catch {}
+try { localStorage.removeItem(LS.AUTH_HINT); localStorage.removeItem(LS.VERIFIED_SESSION); } catch {}
 setAuthGateState("login");
 showGateError("تعذر تحميل خدمة تسجيل الدخول بـ Google — تأكد من اتصال الإنترنت.");
+}
 }
 $("bottomNav").onclick = e => {
 const btn = e.target.closest("[data-tab-target]");
@@ -9012,7 +9094,7 @@ fetchEgxIndices(true);
 fetchMacroRates(true);
 fetchLiveQuote(state.ticker, false);
 };
-$("menuLogoutBtn").onclick = async () => { closeMoreMenu(); try { localStorage.removeItem(LS.AUTH_HINT); } catch {} if (fbAuth) await fbAuth.signOut(); };
+$("menuLogoutBtn").onclick = async () => { closeMoreMenu(); try { localStorage.removeItem(LS.AUTH_HINT); localStorage.removeItem(LS.VERIFIED_SESSION); } catch {} state.user = null; state.appBooted = false; setAuthGateState("login"); if (fbAuth) await fbAuth.signOut(); };
 const toggleQuickSearch = (e, triggerBtn) => {
 e.stopPropagation();
 closeMoreMenu();
