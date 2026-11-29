@@ -9,7 +9,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="سهم - Sahm" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23050811'/%3E%3Cpath d='M36 132 L76 92 L102 110 L144 50' fill='none' stroke='%2310b981' stroke-width='14' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M112 50 H144 V82' fill='none' stroke='%23f59e0b' stroke-width='14' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23050811'/%3E%3Cpath d='M12 46 L26 32 L36 39 L52 16' fill='none' stroke='%2310b981' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M40 16 H52 V28' fill='none' stroke='%23f59e0b' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -8322,30 +8324,11 @@ const closePortfolioModal = () => {};
 // ==================== تثبيت التطبيق (PWA Manifest + Install Prompt) ====================
 let deferredPwaPrompt = null;
 (function initSahmPwa() {
-  try {
-    const manifest = {
-      name: "سهم - Sahm | البورصة المصرية",
-      short_name: "سهم",
-      description: "منصة تحليل ومتابعة البورصة المصرية والذهب والذكاء الاصطناعي",
-      start_url: window.location.href.split("?")[0],
-      display: "standalone",
-      background_color: "#050811",
-      theme_color: "#050811",
-      dir: "rtl",
-      lang: "ar",
-      icons: [{
-        src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23050811'/%3E%3Cpath d='M96 376 L216 256 L290 310 L416 140' fill='none' stroke='%2310b981' stroke-width='40' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M324 140 H416 V232' fill='none' stroke='%23f59e0b' stroke-width='40' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E",
-        sizes: "512x512",
-        type: "image/svg+xml",
-        purpose: "any maskable"
-      }]
-    };
-    const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
-    const link = document.createElement("link");
-    link.rel = "manifest";
-    link.href = URL.createObjectURL(blob);
-    document.head.appendChild(link);
-  } catch {}
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    });
+  }
   window.addEventListener("beforeinstallprompt", e => {
     e.preventDefault();
     deferredPwaPrompt = e;

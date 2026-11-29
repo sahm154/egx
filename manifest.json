@@ -1,0 +1,36 @@
+{
+  "id": "./",
+  "name": "سهم - Sahm | البورصة المصرية",
+  "short_name": "سهم - Sahm",
+  "description": "منصة تحليل ومتابعة البورصة المصرية والذهب والدولار والمؤشرات الفنية والذكاء الاصطناعي",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait",
+  "background_color": "#050811",
+  "theme_color": "#050811",
+  "dir": "rtl",
+  "lang": "ar",
+  "categories": [
+    "finance",
+    "business"
+  ],
+  "icons": [
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
