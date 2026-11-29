@@ -1961,7 +1961,6 @@
           <button class="fav-star-main" id="mainFavBtn" title="إضافة للمفضلة">☆</button>
           <span id="activeStockLogoSlot"></span>
           <div class="active-stock-name" id="activeStockName">مؤشر EGX 30 الرئيسي</div>
-          <span class="mini-spark-slot" id="activeStockSparkSlot"></span>
           <div class="chart-live-quote" id="activeLiveQuoteWrap" title="السعر اللحظي ونسبة التغير اليومي (يتحدث تلقائياً)">
             <span class="chart-live-dot" id="activeLiveDot"></span>
             <span class="chart-live-price" id="activeLivePriceVal">—</span>
@@ -6440,7 +6439,6 @@ cleanLastSvgSig = "";
 if ($("activeLivePriceVal")) $("activeLivePriceVal").textContent = "—";
 if ($("activeLiveUnit")) $("activeLiveUnit").textContent = info.ticker === "GOLD" ? "$" : (info.isIndex && info.ticker !== "USDEGP" ? "نقطة" : "ج.م");
 if ($("activeLiveChgBadge")) { $("activeLiveChgBadge").className = "mover-chg flat"; $("activeLiveChgBadge").textContent = "—"; }
-if ($("activeStockSparkSlot")) { $("activeStockSparkSlot").dataset.tk = ""; $("activeStockSparkSlot").dataset.dir = ""; $("activeStockSparkSlot").innerHTML = ""; }
 renderSahmQuantCards(null);
 updateHeaderFavStar(); renderStockList(); fetchLiveQuote(t, false);
 state.chartDirty = true;
@@ -7373,15 +7371,6 @@ if ($("activeLiveChgBadge")) {
 const badge = $("activeLiveChgBadge");
 badge.className = "mover-chg " + (chg > 0 ? "up" : chg < 0 ? "down" : "flat");
 badge.textContent = `${chg > 0 ? "+" : ""}${chg.toFixed(2)}%`;
-}
-const topSpark = $("activeStockSparkSlot");
-if (topSpark) {
-const sDir = chg > 0.05 ? "up" : chg < -0.05 ? "down" : "flat";
-if (topSpark.dataset.tk !== q.ticker || topSpark.dataset.dir !== sDir) {
-topSpark.dataset.tk = q.ticker;
-topSpark.dataset.dir = sDir;
-topSpark.innerHTML = buildMiniSparklineHtml(chg, q.ticker, "xs");
-}
 }
 if (prevPrice != null && prevPrice !== priceVal && $("activeLiveQuoteWrap")) {
 const w = $("activeLiveQuoteWrap");
@@ -8581,7 +8570,7 @@ let deferredPwaPrompt = null;
 (function initSahmPwa() {
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
+      navigator.serviceWorker.register("./sw.js").then(reg => { try { reg.update(); } catch {} }).catch(() => {});
     });
   }
   window.addEventListener("beforeinstallprompt", e => {
