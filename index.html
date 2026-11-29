@@ -1044,7 +1044,7 @@
       background: rgba(241, 245, 249, 0.94); border-color: rgba(15, 23, 42, 0.12); color: #334155;
     }
     .clean-hl-pill.hi { top: 8px; }
-    .clean-hl-pill.lo { bottom: 26px; }
+    .clean-hl-pill.lo { bottom: 32px; }
     .clean-loading {
       position: absolute; inset: 0; z-index: 5;
       display: none; align-items: center; justify-content: center;
@@ -7341,11 +7341,12 @@ const lastPt = pts[pts.length - 1];
 const nowSec = Math.floor(Date.now() / 1000);
 const curMin = Math.floor(nowSec / 60) * 60;
 const lastMin = Math.floor((lastPt?.ts || 0) / 60) * 60;
+const sameDayAsNow = lastPt && formatCairoDate(lastPt.ts) === formatCairoDate(nowSec);
 if (lastPt && Math.abs(priceVal - lastPt.c) / Math.max(0.01, lastPt.c) < 0.25) {
-if (state.perfSelectedKey === "1D" && state.marketIsOpen && curMin > lastMin) {
+if (state.perfSelectedKey === "1D" && state.marketIsOpen && sameDayAsNow && curMin > lastMin) {
 pts.push({ ts: curMin, c: priceVal, v: 0 });
 if (pts.length > 420) pts.shift();
-} else {
+} else if (state.perfSelectedKey !== "1D" || sameDayAsNow) {
 lastPt.c = priceVal;
 }
 }
@@ -7477,6 +7478,19 @@ scrubEl.classList.remove("show");
 }
 }
 }
+function getCairoSessionBounds(tsSec) {
+const refSec = Number.isFinite(tsSec) ? tsSec : Math.floor(Date.now() / 1000);
+const cairoDate = formatCairoDate(refSec);
+const probeUtc = Date.parse(`${cairoDate}T10:00:00Z`) / 1000;
+const probeParts = new Intl.DateTimeFormat("en-US", {
+timeZone: "Africa/Cairo", hour: "2-digit", minute: "2-digit", hour12: false
+}).formatToParts(new Date(probeUtc * 1000));
+const cH = parseInt(probeParts.find(p => p.type === "hour")?.value || "12", 10) % 24;
+const offsetHours = cH - 10;
+const openTs = probeUtc - offsetHours * 3600;
+const closeTs = openTs + 16200;
+return { openTs, closeTs, cairoDate };
+}
 function drawCleanAreaChart(points, scrubIdx = null) {
 const svg = $("cleanAreaSvg"), box = $("cleanCanvasBox");
 const hiPill = $("cleanHiPill"), loPill = $("cleanLoPill");
@@ -7494,7 +7508,7 @@ const q = state.liveQuote && state.liveQuote.ticker === state.ticker ? state.liv
 const pKey = state.perfSelectedKey || "1D";
 const basePrice = (pKey === "1D" && q?.prevClose > 0) ? Number(q.prevClose) : points[0].c;
 const lastVal = points[points.length - 1].c;
-const sig = `${state.ticker}|${pKey}|${points.length}|${points[points.length - 1].ts}|${points[0].c.toFixed(3)}|${lastVal.toFixed(3)}|${basePrice.toFixed(3)}|${scrubIdx ?? -1}`;
+const sig = `${state.ticker}|${pKey}|${state.marketIsOpen ? 1 : 0}|${points.length}|${points[0].ts}|${points[points.length - 1].ts}|${points[0].c.toFixed(3)}|${lastVal.toFixed(3)}|${basePrice.toFixed(3)}|${scrubIdx ?? -1}`;
 if (sig === cleanLastSvgSig) return;
 cleanLastSvgSig = sig;
 const isUp = lastVal >= basePrice;
@@ -7508,29 +7522,53 @@ const rawMax = Math.max(...vals), rawMin = Math.min(...vals);
 const maxWithBase = Math.max(rawMax, basePrice), minWithBase = Math.min(rawMin, basePrice);
 const span = Math.max(maxWithBase - minWithBase, rawMax * 0.004 || 0.01);
 const W = 600, H = 220;
-const padT = 18, padB = 34, padL = 8, padR = 14;
+const timeMode = detectSeriesTimeMode(points);
+const isEgxAsset = state.ticker !== "GOLD" && state.ticker !== "USDEGP";
+let useSessionAxis = false;
+let sessBounds = null;
+if (pKey === "1D" && isEgxAsset && timeMode === "time") {
+const b = getCairoSessionBounds(points[points.length - 1].ts);
+if (points[0].ts >= b.openTs - 1800 && points[points.length - 1].ts <= b.closeTs + 1800) {
+useSessionAxis = true;
+sessBounds = b;
+}
+}
+const padT = 16, padB = useSessionAxis ? 42 : 34, padL = 8, padR = 14;
 const plotW = W - padL - padR, plotH = H - padT - padB;
 const yOf = (v) => padT + ((maxWithBase - v) / span) * plotH;
-const xOf = (i) => padL + (i / (points.length - 1)) * plotW;
+const xOf = useSessionAxis
+? (i) => {
+const rel = Math.max(0, Math.min(1, (points[i].ts - sessBounds.openTs) / (sessBounds.closeTs - sessBounds.openTs)));
+return padL + rel * plotW;
+}
+: (i) => padL + (i / (points.length - 1)) * plotW;
 const coords = points.map((p, i) => ({ x: xOf(i), y: yOf(p.c), c: p.c, ts: p.ts, v: p.v || 0 }));
-cleanChartState = { pts: points, basePrice, minV: rawMin, maxV: rawMax, isUp, coords, timeMode: detectSeriesTimeMode(points) };
+cleanChartState = { pts: points, basePrice, minV: rawMin, maxV: rawMax, isUp, coords, timeMode };
 const linePath = coords.map((pt, i) => `${i === 0 ? "M" : "L"}${pt.x.toFixed(1)},${pt.y.toFixed(1)}`).join(" ");
-const areaBottom = H - 22;
+const areaBottom = useSessionAxis ? (H - 30) : (H - 22);
 const areaPath = `${linePath} L${coords[coords.length - 1].x.toFixed(1)},${areaBottom} L${coords[0].x.toFixed(1)},${areaBottom} Z`;
 const baseY = yOf(basePrice);
 const endPt = coords[coords.length - 1];
 let volSvg = "";
 const maxVol = Math.max(...coords.map(c => c.v), 0);
+const volBottom = useSessionAxis ? (H - 14) : H;
+const volMaxH = useSessionAxis ? 16 : 24;
 if (maxVol > 0) {
 const step = Math.max(1, Math.floor(coords.length / 150));
-const barW = Math.max(1.2, Math.min(3.0, (plotW / (coords.length / step)) * 0.58));
+const spanX = Math.max(16, coords[coords.length - 1].x - coords[0].x);
+const barW = Math.max(1.2, Math.min(3.0, (spanX / Math.max(1, coords.length / step)) * 0.58));
 const bars = [];
 for (let i = 0; i < coords.length; i += step) {
-const vh = coords[i].v > 0 ? Math.max(1.5, (coords[i].v / maxVol) * 24) : 1;
-bars.push(`<rect x="${(coords[i].x - barW/2).toFixed(1)}" y="${(H - vh).toFixed(1)}" width="${barW.toFixed(1)}" height="${vh.toFixed(1)}" rx="0.8" fill="rgba(148,163,184,0.34)" />`);
+const vh = coords[i].v > 0 ? Math.max(1.5, (coords[i].v / maxVol) * volMaxH) : 1;
+bars.push(`<rect x="${(coords[i].x - barW/2).toFixed(1)}" y="${(volBottom - vh).toFixed(1)}" width="${barW.toFixed(1)}" height="${vh.toFixed(1)}" rx="0.8" fill="rgba(148,163,184,0.34)" />`);
 }
 volSvg = bars.join("");
 }
+const sessionAxisSvg = useSessionAxis ? `
+<text x="${padL}" y="${H - 2}" text-anchor="start" fill="#64748b" font-size="9.5" font-weight="700" font-family="Cairo, sans-serif">10:00 ص</text>
+<text x="${(padL + plotW * 0.5).toFixed(1)}" y="${H - 2}" text-anchor="middle" fill="#64748b" font-size="9.5" font-weight="700" font-family="Cairo, sans-serif">12:15 م</text>
+<text x="${W - padR}" y="${H - 2}" text-anchor="end" fill="#64748b" font-size="9.5" font-weight="700" font-family="Cairo, sans-serif">2:30 م</text>
+` : "";
 const refPillY = Math.max(12, Math.min(areaBottom - 10, baseY));
 const refPillSvg = pKey === "1D" ? `
 <rect x="${W - 60}" y="${(refPillY - 9).toFixed(1)}" width="56" height="18" rx="6" fill="rgba(15,23,42,0.88)" stroke="rgba(148,163,184,0.28)" stroke-width="1" />
@@ -7561,20 +7599,19 @@ ${volSvg}
 <path d="${linePath}" fill="none" stroke="${strokeCol}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
 ${refPillSvg}
 ${markerSvg}
+${sessionAxisSvg}
 `;
 if (hiPill) { hiPill.textContent = rawMax.toFixed(2); hiPill.style.display = "block"; }
 if (loPill) { loPill.textContent = rawMin.toFixed(2); loPill.style.display = "block"; }
 }
 function buildCairoSessionTimestamps(count) {
-const now = new Date();
-const cairoDate = formatCairoDate(Math.floor(now.getTime() / 1000));
-const openMs = Date.parse(`${cairoDate}T10:00:00+02:00`);
-const closeMs = Date.parse(`${cairoDate}T14:30:00+02:00`);
-const endMs = (state.marketIsOpen && now.getTime() > openMs + 300000 && now.getTime() < closeMs) ? now.getTime() : closeMs;
+const nowSec = Math.floor(Date.now() / 1000);
+const { openTs, closeTs } = getCairoSessionBounds(nowSec);
+const endTs = (state.marketIsOpen && nowSec > openTs + 60 && nowSec < closeTs) ? nowSec : closeTs;
 const out = [];
 const n = Math.max(2, count);
 for (let i = 0; i < n; i++) {
-out.push(Math.floor((openMs + ((endMs - openMs) * i) / (n - 1)) / 1000));
+out.push(Math.floor(openTs + ((endTs - openTs) * i) / (n - 1)));
 }
 return out;
 }
@@ -7609,11 +7646,11 @@ out.push({ ts: Math.floor(ts[i]), c, v: Number.isFinite(vols[i]) ? vols[i] : 0 }
 return out;
 };
 const filterTrueLastSession = (arr) => {
-if (!arr || arr.length < 3) return [];
+if (!arr || arr.length < 2) return [];
 if (detectSeriesTimeMode(arr) === "date") return [];
 const lastDay = formatCairoDate(arr[arr.length - 1].ts);
 const same = arr.filter(p => formatCairoDate(p.ts) === lastDay);
-return same.length >= 3 ? same : [];
+return same.length >= 2 ? same : [];
 };
 let pts = [];
 if (pKey === "1D") {
@@ -7685,10 +7722,12 @@ pts = extractPts(rd).slice(-10);
 if (pts.length >= 2 && state.liveQuote?.ticker === t && Number.isFinite(Number(state.liveQuote.price))) {
 const liveP = Number(state.liveQuote.price);
 const last = pts[pts.length - 1];
+const nowSec = Math.floor(Date.now() / 1000);
+const sameDayAsNow = formatCairoDate(last.ts) === formatCairoDate(nowSec);
 if (Math.abs(liveP - last.c) / Math.max(0.01, last.c) < 0.25) {
-if (state.marketIsOpen && Math.floor(Date.now() / 1000) > last.ts + 30) {
-pts.push({ ts: Math.floor(Date.now() / 1000), c: liveP, v: 0 });
-} else {
+if (state.marketIsOpen && (pKey !== "1D" || sameDayAsNow) && nowSec > last.ts + 30) {
+pts.push({ ts: nowSec, c: liveP, v: 0 });
+} else if (pKey !== "1D" || sameDayAsNow) {
 last.c = liveP;
 }
 }
@@ -7710,7 +7749,12 @@ const coords = cleanChartState.coords || [];
 if (coords.length < 2) return;
 const rect = box.getBoundingClientRect();
 const rel = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)));
-const idx = Math.round(rel * (coords.length - 1));
+const targetX = rel * 600;
+let idx = 0, bestDist = Infinity;
+for (let i = 0; i < coords.length; i++) {
+const d = Math.abs(coords[i].x - targetX);
+if (d < bestDist) { bestDist = d; idx = i; }
+}
 drawCleanAreaChart(cleanChartState.pts, idx);
 updateCleanHeaderNumbers(idx);
 };
