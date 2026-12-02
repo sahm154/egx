@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>سهم - Sahm</title>
-  <meta name="theme-color" content="#000000" />
+  <meta name="theme-color" content="#050811" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -1562,163 +1562,37 @@
     body.auth-locked #menuRefreshBtn,
     body.auth-locked #moreMenuDropdown .menu-divider { display: none !important; }
 
-    /* ==================== تصميم سهم الأنيق والرايق (True Deep OLED Black) ==================== */
-    :root {
-      --bg: #000000;
-      --bg-card: #050507;
-      --bg-elevated: #0b0b0e;
-      --bg-input: #09090b;
-      --border: rgba(255, 255, 255, 0.085);
-      --border-strong: rgba(255, 255, 255, 0.15);
-      --text: #ffffff;
-      --text-muted: #8e8e93;
-      --emerald: #22c55e;
-      --emerald-dim: rgba(34, 197, 94, 0.12);
-      --gold: #eab308;
-      --gold-dim: rgba(234, 179, 8, 0.12);
-      --red: #ef4444;
-      --red-dim: rgba(239, 68, 68, 0.12);
-      --blue: #60a5fa;
-      --blue-dim: rgba(96, 165, 250, 0.12);
-      --purple: #a78bfa;
-      --purple-dim: rgba(167, 139, 250, 0.12);
-      --shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
-      --radius: 16px;
-    }
-    [data-theme="light"] {
-      --bg: #f5f5f7;
-      --bg-card: #ffffff;
-      --bg-elevated: #f5f5f7;
-      --bg-input: #efeff2;
-      --border: rgba(15, 23, 42, 0.08);
-      --border-strong: rgba(15, 23, 42, 0.14);
-      --text: #111113;
-      --text-muted: #6e6e73;
-      --emerald: #16a34a;
-      --emerald-dim: rgba(22, 163, 74, 0.1);
-      --red: #dc2626;
-      --red-dim: rgba(220, 38, 38, 0.1);
-      --shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
-    }
-
+    /* ==================== تخطيط تيلدا الأنيق مع الحفاظ على ألوان سهم الأصلية ==================== */
     body {
-      background: var(--bg) !important;
-      color: var(--text);
       font-variant-numeric: tabular-nums;
       -webkit-font-smoothing: antialiased;
     }
 
-    /* الهيدر العلوي الرايق (بسيط وبدون دوشة) */
-    .header {
-      background: rgba(0, 0, 0, 0.94) !important;
-      border-bottom: 1px solid var(--border);
-      padding: calc(env(safe-area-inset-top, 0px) + 10px) 14px 10px;
-    }
-    [data-theme="light"] .header { background: rgba(245, 245, 247, 0.92) !important; }
-    .icon-btn {
-      background: transparent;
-      border: 1px solid transparent;
-      color: var(--text);
-      border-radius: 50%;
-      width: 36px; height: 36px;
-    }
-    .icon-btn:hover, .icon-btn.active {
-      background: rgba(255, 255, 255, 0.08);
-      border-color: transparent;
-      color: var(--text);
-    }
-    [data-theme="light"] .icon-btn:hover, [data-theme="light"] .icon-btn.active {
-      background: rgba(0, 0, 0, 0.06);
-    }
-    .brand-logo {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      box-shadow: none;
-    }
-    [data-theme="light"] .brand-logo {
-      background: rgba(0, 0, 0, 0.04);
-      border-color: rgba(0, 0, 0, 0.1);
-    }
-    .brand-title .ar-name {
-      background: none !important;
-      -webkit-background-clip: initial !important;
-      background-clip: initial !important;
-      color: var(--text) !important;
-      animation: none !important;
-    }
-    .brand-title .en-name { color: var(--text-muted); font-weight: 700; }
-    .brand-mini-arrow { display: none; }
-
-    .auth-btn {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      color: var(--text);
-      border-radius: 999px;
-      height: 34px;
-    }
-    .auth-btn:hover { background: rgba(255, 255, 255, 0.15); color: var(--text); }
-    .auth-btn.signed-in {
-      background: rgba(255, 255, 255, 0.06);
-      border-color: var(--border);
-      border-radius: 999px;
-    }
-    [data-theme="light"] .auth-btn, [data-theme="light"] .auth-btn.signed-in {
-      background: rgba(0, 0, 0, 0.05);
-      border-color: var(--border);
-      color: var(--text);
-    }
-    .auth-avatar { border-color: rgba(255, 255, 255, 0.25); }
-    .nav-back-btn {
-      background: rgba(255, 255, 255, 0.07);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      color: var(--text);
-      border-radius: 999px;
-    }
-    .nav-back-btn:hover { background: rgba(255, 255, 255, 0.15); color: var(--text); }
-
-    /* الكبسولة الزجاجية العائمة في الأسفل (مطابقة للصورة) */
+    /* الكبسولة الزجاجية العائمة في الأسفل (شكل تيلدا مع ألوان سهم الأصلية) */
     .bottom-nav-wrap {
       padding: 0 14px calc(12px + env(safe-area-inset-bottom, 0px));
     }
     .bottom-nav {
-      width: min(440px, 100%);
+      width: min(460px, 100%);
       border-radius: 999px;
       padding: 5px;
       gap: 2px;
-      background: rgba(12, 12, 14, 0.84) !important;
-      backdrop-filter: blur(28px) saturate(160%);
-      -webkit-backdrop-filter: blur(28px) saturate(160%);
-      border: 1px solid rgba(255, 255, 255, 0.13);
-      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      background: rgba(11, 17, 32, 0.86);
+      backdrop-filter: blur(26px) saturate(160%);
+      -webkit-backdrop-filter: blur(26px) saturate(160%);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
     [data-theme="light"] .bottom-nav {
-      background: rgba(255, 255, 255, 0.86) !important;
-      border-color: rgba(15, 23, 42, 0.1);
-      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.85);
     }
     .bnav-item {
       border-radius: 999px;
       padding: 7px 4px 6px;
-      color: #8e8e93;
-      border: 1px solid transparent;
-    }
-    .bnav-item.active,
-    .bnav-item[data-tab-target="ai"].active,
-    .bnav-item[data-tab-target="portfolio"].active {
-      background: rgba(255, 255, 255, 0.13) !important;
-      border-color: rgba(255, 255, 255, 0.14) !important;
-      color: #ffffff !important;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
-    }
-    [data-theme="light"] .bnav-item.active,
-    [data-theme="light"] .bnav-item[data-tab-target="ai"].active,
-    [data-theme="light"] .bnav-item[data-tab-target="portfolio"].active {
-      background: #111113 !important;
-      border-color: #111113 !important;
-      color: #ffffff !important;
     }
 
-    /* صفحة الأسهم + قائمة المتابعة (مطابقة تماماً للصورة: خط أبيض تحت التبويب + فواصل منقطة + سعر EGP ومثلث) */
+    /* صفحة الأسهم وقائمة المتابعة (شكل تيلدا النظيف: تبويبات بخط سفلي + فواصل منقطة + السعر فوق النسبة) */
     #stocksPageCard {
       background: transparent !important;
       border: none !important;
@@ -1737,24 +1611,13 @@
       background: transparent;
       gap: 10px;
     }
-    .count-pill {
-      background: rgba(255, 255, 255, 0.08);
-      color: var(--text-muted);
-      font-weight: 700;
-    }
-    [data-theme="light"] .count-pill {
-      background: rgba(0, 0, 0, 0.06);
-      color: var(--text-muted);
-    }
-
-    /* تبويبات الفلترة بخط سفلي أبيض نظيف زي (استثماراتي | متابعة | اكتشف) */
     .filter-pills {
       display: flex !important;
       align-items: center;
       gap: 18px !important;
       overflow-x: auto;
       scrollbar-width: none;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid var(--border-strong);
       padding: 2px 4px 0;
     }
     .filter-pills::-webkit-scrollbar { display: none; }
@@ -1765,7 +1628,7 @@
       border: none !important;
       background: transparent !important;
       color: var(--text-muted) !important;
-      font-size: 14px !important;
+      font-size: 13.5px !important;
       font-weight: 700 !important;
       white-space: nowrap;
       flex-shrink: 0;
@@ -1779,26 +1642,15 @@
     .filter-pill.active::after {
       content: "";
       position: absolute;
-      left: 16%;
-      right: 16%;
+      left: 14%;
+      right: 14%;
       bottom: 0;
       height: 2.5px;
       border-radius: 99px;
-      background: var(--text);
+      background: var(--emerald);
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.55);
     }
 
-    /* حقل البحث الهادئ */
-    .search-input {
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 36px 10px 32px;
-      font-size: 13px;
-    }
-    .search-input:focus { border-color: rgba(255, 255, 255, 0.28); }
-    [data-theme="light"] .search-input:focus { border-color: rgba(0, 0, 0, 0.3); }
-
-    /* قائمة الأسهم النظيفة بدون مربعات — فواصل منقطة رايقة */
     .stocks-page-grid {
       padding: 4px 2px 16px;
       display: grid;
@@ -1816,7 +1668,7 @@
     .stock-row {
       background: transparent !important;
       border: none !important;
-      border-bottom: 1px dotted rgba(255, 255, 255, 0.14) !important;
+      border-bottom: 1px dotted rgba(148, 163, 184, 0.22) !important;
       border-radius: 0 !important;
       padding: 13px 2px !important;
       gap: 12px !important;
@@ -1824,24 +1676,21 @@
       transition: background 0.14s ease;
     }
     [data-theme="light"] .stock-row {
-      border-bottom-color: rgba(15, 23, 42, 0.13) !important;
+      border-bottom-color: rgba(15, 23, 42, 0.14) !important;
     }
     .stock-row:hover {
-      background: rgba(255, 255, 255, 0.03) !important;
-    }
-    [data-theme="light"] .stock-row:hover {
-      background: rgba(15, 23, 42, 0.03) !important;
+      background: rgba(16, 185, 129, 0.04) !important;
     }
     .stock-row.active {
-      background: rgba(255, 255, 255, 0.045) !important;
-    }
-    [data-theme="light"] .stock-row.active {
-      background: rgba(15, 23, 42, 0.045) !important;
+      background: var(--emerald-dim) !important;
+      border-radius: 10px !important;
+      padding-right: 8px !important;
+      padding-left: 8px !important;
     }
     .stk-logo.xl {
       width: 42px; height: 42px;
-      border-color: rgba(255, 255, 255, 0.12);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+      border-color: var(--border-strong);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
     }
     .stk-logo.xl.fallback { font-size: 11px; }
     .stock-row-main { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 3px; }
@@ -1852,11 +1701,9 @@
     }
     .row-shariah-dot {
       width: 6px; height: 6px; border-radius: 50%;
-      background: var(--gold); opacity: 0.85; flex-shrink: 0;
+      background: var(--gold); opacity: 0.9; flex-shrink: 0;
     }
-    .stock-row-sub {
-      margin-top: 0; display: block; min-width: 0;
-    }
+    .stock-row-sub { margin-top: 0; display: block; min-width: 0; }
     .stock-row-name {
       font-size: 12.5px !important;
       font-weight: 600 !important;
@@ -1870,14 +1717,14 @@
     }
     .stock-quote-col {
       display: flex; flex-direction: column; align-items: flex-end;
-      text-align: left; gap: 3px; min-width: 78px;
+      text-align: left; gap: 3px; min-width: 80px;
     }
     .stock-quote-price {
       font-size: 14.5px; font-weight: 800; color: var(--text);
       line-height: 1.25; white-space: nowrap; letter-spacing: 0.1px;
     }
     .stock-quote-chg {
-      font-size: 12.5px; font-weight: 700; line-height: 1.2;
+      font-size: 12px; font-weight: 800; line-height: 1.2;
       white-space: nowrap; display: inline-flex; align-items: center; gap: 3px;
     }
     .stock-quote-chg.up { color: var(--emerald); }
@@ -1890,126 +1737,23 @@
     .row-star {
       width: 26px !important; height: 26px !important;
       border: none !important; background: transparent !important;
-      color: rgba(255, 255, 255, 0.22);
+      color: rgba(148, 163, 184, 0.38);
       font-size: 15px !important; border-radius: 50% !important;
       transition: color 0.15s, transform 0.15s;
     }
-    [data-theme="light"] .row-star { color: rgba(15, 23, 42, 0.22); }
-    .row-star:hover { color: var(--text); transform: scale(1.1); }
+    .row-star:hover { color: var(--gold); transform: scale(1.1); }
     .row-star.active {
       color: var(--gold) !important;
       background: transparent !important;
       border: none !important;
     }
 
-    /* كروت الرئيسية والشاشة — ألوان هادئة جرافيت وأبيض نظيف */
-    .card, .mover-box {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      box-shadow: none;
-    }
-    .section-head {
-      background: var(--bg-card);
-      border-bottom: 1px solid var(--border);
-    }
-    .home-quick-bar {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      box-shadow: none;
-      padding: 8px 12px;
-    }
-    .home-pref-btn {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-    }
-    .home-pref-btn:hover { border-color: rgba(255, 255, 255, 0.28); color: var(--text); }
-
-    .index-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-    }
-    .index-card.active, .index-card.shariah.active {
-      background: var(--bg-elevated) !important;
-      border-color: rgba(255, 255, 255, 0.35) !important;
-    }
-    [data-theme="light"] .index-card.active, [data-theme="light"] .index-card.shariah.active {
-      border-color: #111113 !important;
-    }
-    .index-card.shariah .index-name { color: var(--text); }
-    .index-filter-btn {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      border-radius: 999px;
-      padding: 3px 9px;
-    }
-    .index-filter-btn:hover {
-      background: var(--text);
-      color: var(--bg);
-      border-color: var(--text);
-    }
-
-    .macro-card, .macro-card.gold-card, .macro-card.usd-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      box-shadow: none;
-    }
-    .macro-card::before { display: none; }
-    .macro-card.gold-card .macro-name, .macro-card.usd-card .macro-name { color: var(--text); }
-    .macro-card.gold-card .macro-ico, .macro-card.usd-card .macro-ico {
-      background: var(--bg-elevated);
-      border-color: var(--border);
-    }
-    .macro-card:hover, .macro-card.usd-card:hover { border-color: var(--border-strong); }
-    .macro-card.active, .macro-card.usd-card.active { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.4); }
-
-    /* بانر الرادار بأسلوب رايق ومحايد */
-    .home-radar-banner {
-      background: var(--bg-card) !important;
-      border: 1px solid var(--border) !important;
-      box-shadow: none !important;
-    }
-    .home-radar-banner:hover { border-color: var(--border-strong) !important; }
-    .home-radar-cta {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 999px;
-    }
-    [data-theme="light"] .home-radar-cta {
-      background: rgba(15, 23, 42, 0.06);
-      color: var(--text);
-    }
-
-    /* نبض السوق */
-    .pulse-header {
-      background: var(--bg-card) !important;
-      border-bottom: 1px solid var(--border);
-    }
-    .pulse-live-badge {
-      background: var(--bg-elevated);
-      border-color: var(--border);
-    }
-    .pulse-sub-en strong { color: var(--text); }
-    .pulse-bar { background: rgba(255, 255, 255, 0.14); }
-
-    /* الأكثر ربحاً وخسارة وتداولاً — ستايل القائمة الأنيق */
-    .mover-box-head.gainers,
-    .mover-box-head.losers,
-    .mover-box-head.active-head {
-      background: var(--bg-card) !important;
-      border-bottom: 1px solid var(--border) !important;
-    }
-    .mover-box-head.gainers { color: var(--emerald); }
-    .mover-box-head.losers { color: var(--red); }
-    .mover-box-head.active-head { color: var(--text); }
+    /* كروت الأكثر ربحاً وخسارة وتداولاً (فواصل منقطة + السعر فوق النسبة بوضوح مع نفس الألوان) */
     .mover-compact-list { padding: 2px 10px 8px; gap: 0; }
     .mover-compact-row {
       background: transparent !important;
       border: none !important;
-      border-bottom: 1px dotted rgba(255, 255, 255, 0.13) !important;
+      border-bottom: 1px dotted rgba(148, 163, 184, 0.2) !important;
       border-radius: 0 !important;
       padding: 9px 2px;
       gap: 6px;
@@ -2028,16 +1772,7 @@
       gap: 2px !important;
     }
     .mover-c-bottom .mover-price { font-size: 13.5px; font-weight: 800; color: var(--text); line-height: 1.25; }
-    .mover-c-bottom .mover-chg { font-size: 12px; font-weight: 800; line-height: 1.2; }
-    .index-card-bottom {
-      flex-direction: column !important;
-      align-items: flex-start !important;
-      gap: 4px !important;
-    }
-    .mover-chg { background: transparent !important; padding: 0 !important; font-size: 11.5px; font-weight: 700; }
-    .mover-chg.up { color: var(--emerald); }
-    .mover-chg.down { color: var(--red); }
-    .mover-chg.flat { color: var(--text-muted); }
+    .mover-c-bottom .mover-chg { background: transparent !important; padding: 0 !important; font-size: 12px; font-weight: 800; line-height: 1.2; }
 
     .movers-active-grid {
       padding: 2px 14px 10px;
@@ -2046,7 +1781,7 @@
     .mover-row {
       background: transparent !important;
       border: none !important;
-      border-bottom: 1px dotted rgba(255, 255, 255, 0.13) !important;
+      border-bottom: 1px dotted rgba(148, 163, 184, 0.2) !important;
       border-radius: 0 !important;
       padding: 11px 2px;
     }
@@ -2056,391 +1791,137 @@
     .mover-name { font-size: 12px; font-weight: 600; color: var(--text-muted); }
     .mover-nums { flex-direction: column; align-items: flex-end; gap: 2px; }
     .mover-price { font-size: 13.5px; font-weight: 800; color: var(--text); }
+    .mover-nums .mover-chg { background: transparent !important; padding: 0 !important; font-size: 12px; font-weight: 800; }
 
-    /* الشارت وأزراره الهادئة */
-    .chart-topbar {
-      background: var(--bg-card);
-      border-bottom: 1px solid var(--border);
-    }
-    .mode-switch {
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 3px;
-    }
-    .mode-btn {
-      background: transparent;
-      color: var(--text-muted);
-      border-radius: 9px;
-    }
-    .mode-btn.active {
-      background: #252529 !important;
-      color: #ffffff !important;
-      border-color: rgba(255, 255, 255, 0.14) !important;
-      box-shadow: none !important;
-    }
-    [data-theme="light"] .mode-btn.active {
-      background: #ffffff !important;
-      color: #111113 !important;
-      border-color: rgba(0, 0, 0, 0.1) !important;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06) !important;
-    }
-    .tf-btn.active { background: var(--text); color: var(--bg); }
-    .btn-focus {
-      background: var(--text);
-      color: var(--bg);
-      box-shadow: none;
-    }
-    .perf-stage { background: #000000; }
-    [data-theme="light"] .perf-stage { background: #ffffff; }
-    .clean-stats-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-    }
-    .clean-tf-btn.active {
-      color: var(--text);
-      background: rgba(255, 255, 255, 0.1);
-      border-color: rgba(255, 255, 255, 0.16);
-    }
-    [data-theme="light"] .clean-tf-btn.active {
-      color: #ffffff;
-      background: #111113;
-      border-color: #111113;
-    }
-    .perf-sim-box {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border);
+    .index-card-bottom {
+      flex-direction: column !important;
+      align-items: flex-start !important;
+      gap: 4px !important;
     }
 
-    /* كروت Sahm AI والمحفظة بستايل فخم هادئ */
-    .sahm-ai-promo {
-      background: var(--bg-card) !important;
-      border: 1px solid var(--border) !important;
-      box-shadow: none !important;
-    }
-    .sahm-ai-badge-ico {
-      background: var(--bg-elevated);
-      border-color: var(--border-strong);
-      color: var(--text);
-      box-shadow: none;
-    }
-    .sahm-ai-cta {
-      background: #ffffff;
-      color: #0b0b0d;
-      box-shadow: none;
-      border-radius: 12px;
-    }
-    [data-theme="light"] .sahm-ai-cta { background: #111113; color: #ffffff; }
-    .sahm-ai-cta:hover { opacity: 0.92; filter: none; }
-    .send-btn, .btn-primary, .pf-add-btn {
-      background: #ffffff;
-      color: #0b0b0d;
-    }
-    [data-theme="light"] .send-btn, [data-theme="light"] .btn-primary, [data-theme="light"] .pf-add-btn {
-      background: #111113;
-      color: #ffffff;
-    }
-    .msg.user .msg-bubble {
-      background: #232327;
-      color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-    }
-    [data-theme="light"] .msg.user .msg-bubble {
-      background: #111113;
-      color: #ffffff;
-    }
-    .quick-chip {
-      background: var(--bg-elevated);
-      border-color: var(--border);
-      color: var(--text);
-    }
-    .quick-chip:hover { background: var(--text); color: var(--bg); }
-
-    .pf-hero-card {
-      background: var(--bg-card) !important;
-      border: 1px solid var(--border) !important;
-      box-shadow: none !important;
-    }
-    .pf-card-item {
-      background: transparent;
-      border: none;
-      border-bottom: 1px dotted rgba(255, 255, 255, 0.14);
-      border-radius: 0;
-      padding: 12px 2px;
-    }
-    .pf-card-item:last-child { border-bottom: none; }
-
-    /* الخريطة الحرارية والمنسدلات */
-    .hm-stage { background: #000000; }
-    .hm-sector { border-color: #000000; background: #050507; }
-    .hm-pill.active { background: var(--text); color: var(--bg); border-color: var(--text); }
-    .more-menu-dropdown, .quick-search-bar {
-      background: rgba(6, 6, 8, 0.97) !important;
-      border-color: var(--border-strong);
-    }
-    [data-theme="light"] .more-menu-dropdown, [data-theme="light"] .quick-search-bar {
-      background: rgba(255, 255, 255, 0.98) !important;
-    }
-    .menu-item:hover { background: rgba(255, 255, 255, 0.06); color: var(--text); }
-
-    /* شاشة الدخول OLED رايقة */
-    .auth-gate { background: #000000 !important; }
-    [data-theme="light"] .auth-gate { background: #f5f5f7 !important; }
-    .gate-orb { opacity: 0.16; }
-    .gate-grid { opacity: 0.4; }
-    .gate-emblem {
-      background: rgba(255, 255, 255, 0.05);
-      border-color: rgba(255, 255, 255, 0.14);
-      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.5);
-    }
-    .gate-title .t-ar {
-      background: none !important;
-      -webkit-background-clip: initial !important;
-      background-clip: initial !important;
-      color: var(--text) !important;
-      filter: none;
-    }
-    .gate-top-bar .icon-btn {
-      background: rgba(255, 255, 255, 0.07);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-    }
-
-
-    /* شريط مؤشر فيبوناتشي التلقائي (Pro Chart) */
-    .pro-fib-bar {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 7px;
-      padding: 7px 12px;
-      background: var(--bg-card);
-      border-bottom: 1px solid var(--border);
-      font-size: 11px;
-    }
-    .pro-fib-bar.show { display: flex; }
-    .pro-fib-summary {
-      display: inline-flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 6px;
-      color: var(--text);
-      font-weight: 700;
-      min-width: 0;
-    }
-    .pro-fib-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border);
-      font-size: 10.5px;
-      font-weight: 800;
-      white-space: nowrap;
-    }
-    .pro-fib-tag.up { color: var(--emerald); border-color: rgba(34, 197, 94, 0.3); }
-    .pro-fib-tag.down { color: var(--red); border-color: rgba(239, 68, 68, 0.3); }
-    .pro-fib-tag.gold { color: var(--gold); border-color: rgba(234, 179, 8, 0.36); background: var(--gold-dim); }
-    .pro-fib-controls {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      flex-wrap: wrap;
-      margin-right: auto;
-    }
-    .fib-len-btn {
-      padding: 3px 8px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--bg-elevated);
-      color: var(--text-muted);
-      font-size: 10.5px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: 0.15s;
-      white-space: nowrap;
-    }
-    .fib-len-btn:hover { color: var(--text); border-color: var(--border-strong); }
-    .fib-len-btn.active {
-      background: var(--text);
-      color: var(--bg);
-      border-color: var(--text);
-      font-weight: 800;
-    }
-    .fib-ext-btn.active {
-      background: var(--gold-dim);
-      color: var(--gold);
-      border-color: rgba(234, 179, 8, 0.4);
-    }
-    body.focus-mode .pro-fib-bar { display: none !important; }
-
-
-    /* ==================== لوحة دليل المضاربة (أدخل إمتى وأطلع إمتى) ==================== */
-    .pro-scalp-card {
-      display: none;
-      flex-direction: column;
-      gap: 10px;
-      padding: 12px;
-      background: #050507;
-      border-top: 1px solid var(--border);
-    }
-    [data-theme="light"] .pro-scalp-card { background: #fafafa; }
-    .pro-scalp-card.show { display: flex; }
-    .scalp-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .scalp-head-right {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      min-width: 0;
-    }
-    .scalp-verdict-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 11px;
-      border-radius: 999px;
-      font-size: 12.5px;
-      font-weight: 800;
-      width: fit-content;
+    /* ==================== شاشة المحفظة بشكل تيلدا التفاعلي (بنفس ألوان سهم الأصلية) ==================== */
+    .pf-telda-card {
+      background:
+        radial-gradient(520px 220px at 88% -10%, rgba(16, 185, 129, 0.14), transparent 65%),
+        radial-gradient(420px 180px at 12% 110%, rgba(56, 189, 248, 0.1), transparent 65%),
+        var(--bg-card);
       border: 1px solid var(--border-strong);
-      background: var(--bg-elevated);
-      color: var(--text);
+      border-radius: var(--radius);
+      padding: 15px 14px 14px;
+      display: flex; flex-direction: column; gap: 11px;
+      box-shadow: var(--shadow);
     }
-    .scalp-verdict-pill.buy {
-      background: rgba(34, 197, 94, 0.14);
-      border-color: rgba(34, 197, 94, 0.45);
-      color: #4ade80;
+    .pf-telda-head {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
     }
-    .scalp-verdict-pill.wait {
-      background: rgba(234, 179, 8, 0.14);
-      border-color: rgba(234, 179, 8, 0.45);
-      color: #facc15;
+    .pf-telda-title-wrap { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .pf-telda-kicker {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 12px; font-weight: 700; color: var(--text-muted);
     }
-    .scalp-verdict-pill.bounce {
-      background: rgba(96, 165, 250, 0.14);
-      border-color: rgba(96, 165, 250, 0.45);
-      color: #60a5fa;
+    .pf-count-chip {
+      padding: 1px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 800;
+      background: var(--emerald-dim); color: var(--emerald); border: 1px solid rgba(16, 185, 129, 0.32);
     }
-    .scalp-verdict-pill.sell {
-      background: rgba(239, 68, 68, 0.14);
-      border-color: rgba(239, 68, 68, 0.45);
-      color: #f87171;
+    .pf-telda-balance {
+      font-size: clamp(27px, 7.6vw, 35px);
+      font-weight: 800; color: var(--text);
+      line-height: 1.12; letter-spacing: 0.2px;
+      display: inline-flex; align-items: baseline; gap: 6px;
+      direction: ltr; width: fit-content;
     }
-    [data-theme="light"] .scalp-verdict-pill.buy { color: #15803d; }
-    [data-theme="light"] .scalp-verdict-pill.wait { color: #a16207; }
-    [data-theme="light"] .scalp-verdict-pill.bounce { color: #1d4ed8; }
-    [data-theme="light"] .scalp-verdict-pill.sell { color: #b91c1c; }
-    .scalp-meta-line {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--text-muted);
+    .pf-telda-balance .cur { font-size: 0.46em; font-weight: 800; color: var(--text-muted); }
+    .pf-telda-chg-line {
+      display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
+      font-size: 13px; font-weight: 800; line-height: 1.3;
     }
-    .scalp-lines-btn {
-      padding: 5px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--border-strong);
-      background: var(--bg-elevated);
-      color: var(--text-muted);
-      font-size: 11px;
-      font-weight: 800;
-      cursor: pointer;
-      transition: 0.15s;
-      white-space: nowrap;
+    .pf-telda-chg-line.up { color: var(--emerald); }
+    .pf-telda-chg-line.down { color: var(--red); }
+    .pf-telda-chg-line.flat { color: var(--text-muted); }
+    .pf-telda-period { font-size: 11.5px; font-weight: 700; color: var(--text-muted); }
+    .pf-scrub-time {
+      display: none; padding: 1px 8px; border-radius: 7px;
+      background: var(--bg-elevated); border: 1px solid var(--border-strong);
+      font-size: 10.5px; font-weight: 800; color: var(--gold); direction: ltr;
     }
-    .scalp-lines-btn.active {
-      background: rgba(255, 255, 255, 0.12);
-      border-color: rgba(255, 255, 255, 0.28);
-      color: var(--text);
+    .pf-scrub-time.show { display: inline-flex; }
+
+    .pf-canvas-box {
+      position: relative; width: 100%; height: 215px;
+      border-radius: 14px; overflow: hidden;
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.05), transparent 76%);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      touch-action: pan-y; user-select: none; -webkit-user-select: none;
+      cursor: crosshair;
     }
-    [data-theme="light"] .scalp-lines-btn.active {
-      background: #111113;
-      border-color: #111113;
-      color: #ffffff;
+    [data-theme="light"] .pf-canvas-box { border-color: rgba(15, 23, 42, 0.06); }
+    .pf-canvas-box.down-bg {
+      background: linear-gradient(180deg, rgba(244, 63, 94, 0.05), transparent 76%);
     }
-    .scalp-plan-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 6px;
+    .pf-tf-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 4px;
+      overflow-x: auto; scrollbar-width: none; padding: 2px 0;
     }
-    @media (max-width: 640px) {
-      .scalp-plan-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pf-tf-row::-webkit-scrollbar { display: none; }
+    .pf-tf-btn {
+      flex: 1; min-width: max-content;
+      padding: 7px 8px; border-radius: 10px; border: 1px solid transparent;
+      background: transparent; color: var(--text-muted);
+      font-size: 11.5px; font-weight: 800; cursor: pointer; transition: 0.16s;
+      text-align: center; white-space: nowrap;
     }
-    .scalp-box {
-      padding: 9px 10px;
-      border-radius: 12px;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      min-width: 0;
+    .pf-tf-btn:hover { color: var(--text); background: rgba(255, 255, 255, 0.04); }
+    .pf-tf-btn.active {
+      color: var(--emerald);
+      background: var(--emerald-dim);
+      border-color: rgba(16, 185, 129, 0.36);
     }
-    .scalp-box.entry { border-color: rgba(96, 165, 250, 0.32); }
-    .scalp-box.tp1 { border-color: rgba(34, 197, 94, 0.3); }
-    .scalp-box.tp2 { border-color: rgba(34, 197, 94, 0.42); }
-    .scalp-box.sl { border-color: rgba(239, 68, 68, 0.36); }
-    .scalp-box-lbl {
-      font-size: 10px;
-      font-weight: 700;
-      color: var(--text-muted);
+    .pf-tf-btn.active.down {
+      color: var(--red);
+      background: var(--red-dim);
+      border-color: rgba(244, 63, 94, 0.36);
     }
-    .scalp-box-val {
-      font-size: 13.5px;
-      font-weight: 800;
-      color: var(--text);
-      direction: ltr;
-      text-align: right;
-      white-space: nowrap;
+
+    /* قائمة أسهم المحفظة بشكل تيلدا النظيف (فواصل منقطة + القيمة فوق الربح) */
+    .pf-list { gap: 0; }
+    .pf-telda-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 13px 2px;
+      border-bottom: 1px dotted rgba(148, 163, 184, 0.22);
+      transition: background 0.14s ease;
     }
-    .scalp-box.entry .scalp-box-val { color: #60a5fa; }
-    .scalp-box.tp1 .scalp-box-val,
-    .scalp-box.tp2 .scalp-box-val { color: var(--emerald); }
-    .scalp-box.sl .scalp-box-val { color: var(--red); }
-    .scalp-box-sub {
-      font-size: 10.5px;
-      font-weight: 700;
-      color: var(--text-muted);
+    .pf-telda-row:last-child { border-bottom: none; }
+    [data-theme="light"] .pf-telda-row { border-bottom-color: rgba(15, 23, 42, 0.13); }
+    .pf-telda-row:hover { background: rgba(16, 185, 129, 0.035); }
+    .pf-telda-row-right {
+      display: flex; align-items: center; gap: 11px; min-width: 0; flex: 1; cursor: pointer;
     }
-    .scalp-rules {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
+    .pf-telda-row-info { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
+    .pf-telda-row-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .pf-telda-tk { font-size: 14.5px; font-weight: 800; color: var(--text); letter-spacing: 0.25px; }
+    .pf-telda-qty {
+      font-size: 10.5px; font-weight: 700; color: var(--text-muted);
+      padding: 1px 6px; border-radius: 999px; background: var(--bg-elevated); border: 1px solid var(--border);
     }
-    @media (max-width: 640px) {
-      .scalp-rules { grid-template-columns: 1fr; }
+    .pf-telda-name {
+      font-size: 12px; font-weight: 600; color: var(--text-muted);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    .scalp-rule-box {
-      padding: 9px 11px;
-      border-radius: 12px;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border);
-      border-right: 3px solid var(--emerald);
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
+    .pf-telda-avg {
+      font-size: 10.5px; font-weight: 700; color: var(--text-muted); direction: ltr; text-align: right;
     }
-    .scalp-rule-box.exit { border-right-color: var(--red); }
-    .scalp-rule-title {
-      font-size: 11.5px;
-      font-weight: 800;
-      color: var(--text);
+    .pf-telda-row-left {
+      display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0;
     }
-    .scalp-rule-text {
-      font-size: 11.5px;
-      font-weight: 600;
-      color: var(--text-muted);
-      line-height: 1.55;
+    .pf-telda-nums {
+      display: flex; flex-direction: column; align-items: flex-end; text-align: left; gap: 2px;
     }
-    .scalp-rule-text strong { color: var(--text); font-weight: 800; }
-    body.focus-mode .pro-scalp-card { display: none !important; }
+    .pf-telda-val { font-size: 14px; font-weight: 800; color: var(--text); white-space: nowrap; }
+    .pf-telda-pnl { font-size: 11.5px; font-weight: 800; white-space: nowrap; }
+    .pf-telda-pnl.up { color: var(--emerald); }
+    .pf-telda-pnl.down { color: var(--red); }
+    .pf-telda-pnl.flat { color: var(--text-muted); }
+    .pf-telda-day { font-size: 10px; font-weight: 700; color: var(--text-muted); white-space: nowrap; }
 
   </style>
 </head>
@@ -2856,7 +2337,7 @@
           <div class="mode-switch" id="chartModeSwitch">
             <button class="mode-btn active" data-mode="perf">📈 الشارت الصافي</button>
             <button class="mode-btn" data-mode="tv">📊 TradingView</button>
-            <button class="mode-btn" data-mode="pro">⚡ مضاربة (Pro)</button>
+            <button class="mode-btn" data-mode="pro">⚡ مبرمج (Pro)</button>
           </div>
           <div class="chart-sub-controls" id="chartSubControls">
             <div class="tf-group" id="tfGroup">
@@ -2895,19 +2376,6 @@
         <button class="pro-edit-toggle" id="toggleProEditorBtn">&lt;/&gt; محرر الكود</button>
         <div id="proScriptChips" style="display:inline-flex;align-items:center;gap:6px;"></div>
         <button class="btn-sm" id="proReloadDataBtn" title="تحديث شموع الشارت المبرمج" style="margin-right:auto;">↻ تحديث</button>
-      </div>
-
-      <!-- شريط تحكم وقراءة فيبوناتشي التلقائي -->
-      <div class="pro-fib-bar" id="proFibBar">
-        <div class="pro-fib-summary" id="proFibSummary">
-          <span class="pro-fib-tag gold">📐 فيبوناتشي تلقائي</span>
-        </div>
-        <div class="pro-fib-controls" id="proFibControls">
-          <button type="button" class="fib-len-btn" data-fib-len="45">قصيرة (45)</button>
-          <button type="button" class="fib-len-btn active" data-fib-len="90">متوسطة (90)</button>
-          <button type="button" class="fib-len-btn" data-fib-len="160">طويلة (160)</button>
-          <button type="button" class="fib-len-btn fib-ext-btn active" id="fibExtToggleBtn" title="إظهار أو إخفاء أهداف امتداد فيبوناتشي 127.2% و 161.8%">🎯 أهداف 161.8%</button>
-        </div>
       </div>
 
       <div class="chart-wrap">
@@ -3006,51 +2474,6 @@
           </div>
 
           <div class="perf-updated-note" id="perfUpdatedNote">يتحدث تلقائياً أثناء الجلسة</div>
-        </div>
-      </div>
-
-      <!-- لوحة دليل المضاربة: أدخل إمتى وأطلع إمتى -->
-      <div class="pro-scalp-card" id="proScalpCard">
-        <div class="scalp-head">
-          <div class="scalp-head-right">
-            <span class="scalp-verdict-pill" id="scalpVerdictPill">⏳ جاري قراءة حركة السهم...</span>
-            <span class="scalp-meta-line" id="scalpMetaLine">تحليل لحظي لنقاط الدخول والخروج ووقف الخسارة</span>
-          </div>
-          <button type="button" class="scalp-lines-btn active" id="scalpLinesToggleBtn" title="إظهار أو إخفاء خطوط الدخول والأهداف والوقف على الشارت">🎯 خطوط الخطة</button>
-        </div>
-
-        <div class="scalp-plan-grid">
-          <div class="scalp-box entry">
-            <span class="scalp-box-lbl">📥 منطقة الدخول</span>
-            <span class="scalp-box-val" id="scalpEntryVal">—</span>
-            <span class="scalp-box-sub" id="scalpEntrySub">سعر الشراء المقترح</span>
-          </div>
-          <div class="scalp-box tp1">
-            <span class="scalp-box-lbl">🎯 الهدف الأول</span>
-            <span class="scalp-box-val" id="scalpTp1Val">—</span>
-            <span class="scalp-box-sub" id="scalpTp1Pct">جني 50% من الكمية</span>
-          </div>
-          <div class="scalp-box tp2">
-            <span class="scalp-box-lbl">🚀 الهدف الثاني</span>
-            <span class="scalp-box-val" id="scalpTp2Val">—</span>
-            <span class="scalp-box-sub" id="scalpTp2Pct">خروج كامل بالربح</span>
-          </div>
-          <div class="scalp-box sl">
-            <span class="scalp-box-lbl">🛡️ وقف الخسارة</span>
-            <span class="scalp-box-val" id="scalpSlVal">—</span>
-            <span class="scalp-box-sub" id="scalpSlPct">خروج فوري لحماية رأس المال</span>
-          </div>
-        </div>
-
-        <div class="scalp-rules">
-          <div class="scalp-rule-box">
-            <span class="scalp-rule-title">📥 أدخل إمتى؟</span>
-            <span class="scalp-rule-text" id="scalpEnterRule">جاري تحليل الشموع والمتوسطات والسيولة...</span>
-          </div>
-          <div class="scalp-rule-box exit">
-            <span class="scalp-rule-title">📤 أطلع إمتى؟</span>
-            <span class="scalp-rule-text" id="scalpExitRule">جاري حساب الأهداف ووقف الخسارة المتحرك...</span>
-          </div>
         </div>
       </div>
 
@@ -3170,7 +2593,7 @@
             <span>السوق المصري</span>
             <span class="count-pill" id="pageStockCountPill">0</span>
           </div>
-          <button class="btn-sm" id="stocksOpenEgx30Btn">EGX 30</button>
+          <button class="btn-sm emerald" id="stocksOpenEgx30Btn">📈 EGX 30</button>
         </div>
 
         <div class="drawer-controls">
@@ -3235,24 +2658,47 @@
 
     <!-- ==================== 5. القسم الخامس: محفظتي ==================== -->
     <div class="tab-view" id="tab-portfolio" data-tab-view="portfolio">
-      <!-- كارت ملخص الثروة والربح -->
-      <section class="pf-hero-card">
-        <div class="pf-hero-top">
-          <div>
-            <div class="pf-hero-kicker"><span>💼</span><span>إجمالي قيمة محفظتي</span></div>
-            <div class="pf-hero-balance">
-              <span class="num" id="pfTotalVal">0</span>
-              <span class="unit">ج.م</span>
+      <!-- شاشة المحفظة التفاعلية (شكل تيلدا لمتابعة التغير في المحفظة) -->
+      <section class="pf-telda-card" id="pfTeldaCard">
+        <div class="pf-telda-head">
+          <div class="pf-telda-title-wrap">
+            <div class="pf-telda-kicker">
+              <span>💼 إجمالي قيمة محفظتي</span>
+              <span class="pf-count-chip"><span id="pfStocksCount">0</span> أسهم</span>
+            </div>
+            <div class="pf-telda-balance">
+              <span class="cur">EGP</span>
+              <span id="pfTotalVal">0.00</span>
+            </div>
+            <div class="pf-telda-chg-line flat" id="pfChgLine">
+              <span id="pfTotalPnl" dir="ltr">0 ج.م (0.00%)</span>
+              <span class="pf-telda-period" id="pfChgPeriod">• اليوم</span>
+              <span class="pf-scrub-time" id="pfScrubTime"></span>
             </div>
           </div>
-          <button type="button" class="btn-sm emerald" id="pfRefreshPricesBtn" title="تحديث أسعار المحفظة الآن">↻ تحديث</button>
+          <button type="button" class="btn-sm emerald" id="pfRefreshPricesBtn" title="تحديث أسعار وشارت المحفظة الآن">↻ تحديث</button>
         </div>
 
-        <div class="pf-hero-pnl-row">
-          <span class="pf-pnl-pill" id="pfTotalPnl">0 ج.م (0.0%)</span>
-          <span style="font-size:11px;color:var(--text-muted);font-weight:700;" id="pfLastUpdatedTxt">متابعة لحظية بالأسعار الحية</span>
+        <!-- شارت التغير التفاعلي للمحفظة (اسحب إصبعك لرؤية التغير في أي وقت) -->
+        <div class="pf-canvas-box" id="pfCanvasBox">
+          <span class="clean-hl-pill hi" id="pfHiPill" style="display:none;">—</span>
+          <span class="clean-hl-pill lo" id="pfLoPill" style="display:none;">—</span>
+          <svg class="clean-svg" id="pfAreaSvg" direction="ltr" viewBox="0 0 600 210" preserveAspectRatio="none"></svg>
+          <div class="clean-loading" id="pfChartLoading">⏳ جاري حساب منحنى المحفظة...</div>
         </div>
 
+        <!-- أزرار الفترات الزمنية للمحفظة -->
+        <div class="pf-tf-row" id="pfTfRow">
+          <button type="button" class="pf-tf-btn active" data-pf-tf="1D">يوم</button>
+          <button type="button" class="pf-tf-btn" data-pf-tf="1W">أسبوع</button>
+          <button type="button" class="pf-tf-btn" data-pf-tf="1M">شهر</button>
+          <button type="button" class="pf-tf-btn" data-pf-tf="3M">3 شهور</button>
+          <button type="button" class="pf-tf-btn" data-pf-tf="6M">6 شهور</button>
+          <button type="button" class="pf-tf-btn" data-pf-tf="1Y">سنة</button>
+          <button type="button" class="pf-tf-btn" data-pf-tf="ALL">الكل</button>
+        </div>
+
+        <!-- ملخص رأس المال والربح اليومي والإجمالي -->
         <div class="pf-hero-subgrid">
           <div class="pf-mini-stat">
             <span class="pf-mini-lbl">رأس المال (التكلفة)</span>
@@ -3263,10 +2709,11 @@
             <span class="pf-mini-val" id="pfDayChange">0 ج.م</span>
           </div>
           <div class="pf-mini-stat">
-            <span class="pf-mini-lbl">عدد الأسهم</span>
-            <span class="pf-mini-val" id="pfStocksCount">0</span>
+            <span class="pf-mini-lbl">إجمالي الربح</span>
+            <span class="pf-mini-val" id="pfOverallPnlStat">0 ج.م</span>
           </div>
         </div>
+        <div style="font-size:10.5px;color:var(--text-muted);text-align:center;font-weight:700;" id="pfLastUpdatedTxt">اسحب إصبعك على الشارت لمتابعة تغير المحفظة في أي وقت</div>
       </section>
 
       <!-- توزيع المحفظة على القطاعات -->
@@ -3679,7 +3126,7 @@ THEME: "egx_term_theme_v3", LANG: "egx_term_lang_v3", INDICATORS: "egx_term_indi
 LAST_TICKER: "egx_term_last_ticker_v4", TF: "egx_term_tf_v4",
 UPDATED_AT: "egx_term_updated_at_v5", IND_UPDATED_AT: "egx_term_ind_updated_at_v5",
 CHART_MODE: "egx_term_chart_mode_v6", PRO_SCRIPTS: "egx_term_pro_scripts_v9", PRO_ACTIVE: "egx_term_pro_active_v9",
-AUTH_HINT: "sahm_auth_uid_v1", VERIFIED_SESSION: "sahm_verified_session_v2", LOGOS: "sahm_stock_logos_v1", ALL_STOCKS: "sahm_all_egx_stocks_v1", PORTFOLIO: "sahm_portfolio_v1", FIB_LEN: "sahm_fib_lookback_v1", FIB_EXT: "sahm_fib_ext_v1", SCALP_LINES: "sahm_scalp_lines_v1"
+AUTH_HINT: "sahm_auth_uid_v1", VERIFIED_SESSION: "sahm_verified_session_v2", LOGOS: "sahm_stock_logos_v1", ALL_STOCKS: "sahm_all_egx_stocks_v1", PORTFOLIO: "sahm_portfolio_v1"
 };
 const REMOVED_BUILTIN_PRO_IDS = new Set(["ut_bot", "ema_cross", "bb_rsi", "pro_macd", "pro_mfi", "pro_rsi", "user_macd_exit", "user_rsi_buy"]);
 const USER_PINE_UT_BOT = [
@@ -3771,7 +3218,6 @@ const USER_PINE_SELL_BUY = [
 'plotshape(shortCondition, title = "Sell Signal", text ="SELL", textcolor = #FFFFFF, style=shape.labeldown, size = size.normal, location=location.abovebar, color = #FF5733, transp = 0)'
 ].join("\n");
 const DEFAULT_PRO_SCRIPTS = [
-{ id: "auto_fib",       name: "📐 فيبوناتشي",  builtin: true, lang: "js", code: "// مؤشر فيبوناتشي التلقائي (تصحيح + المنطقة الذهبية 61.8% + أهداف الامتداد 127.2% و 161.8%)\nconst cfg = (typeof window !== 'undefined' && window.__sahmFibCfg) ? window.__sahmFibCfg : { lookback: 90, showExt: true };\nconst lookback = Math.max(15, Math.min(len, Number(cfg.lookback) || 90));\nconst start = Math.max(0, len - lookback);\n\nlet hiVal = -Infinity, hiIdx = start;\nlet loVal = Infinity, loIdx = start;\nfor (let i = start; i < len; i++) {\n  if (high[i] > hiVal) { hiVal = high[i]; hiIdx = i; }\n  if (low[i] < loVal)  { loVal = low[i];  loIdx = i; }\n}\n\nconst rng = hiVal - loVal;\nif (!Number.isFinite(rng) || rng <= 0) {\n  log('فيبوناتشي: لا توجد حركة سعرية كافية للرسم حالياً');\n} else {\n  const isBull = loIdx <= hiIdx;\n  const curPrice = close[len - 1];\n  const fmt = v => v < 2 ? v.toFixed(3) : v.toFixed(2);\n\n  // حساب السعر لكل نسبة فيبوناتشي حسب اتجاه الموجة\n  const fibPrice = (r) => isBull ? (hiVal - rng * r) : (loVal + rng * r);\n\n  // خط الموجة المائل (يربط بين القاع والقمة المقاسة)\n  const waveLine = new Array(len).fill(null);\n  const i1 = Math.min(loIdx, hiIdx), i2 = Math.max(loIdx, hiIdx);\n  const p1 = (i1 === loIdx) ? loVal : hiVal;\n  const p2 = (i2 === hiIdx) ? hiVal : loVal;\n  if (i2 > i1) {\n    for (let i = i1; i <= i2; i++) {\n      waveLine[i] = p1 + (p2 - p1) * ((i - i1) / (i2 - i1));\n    }\n  }\n  plot(waveLine, { title: '', color: isBull ? 'rgba(34, 197, 94, 0.55)' : 'rgba(239, 68, 68, 0.55)', width: 1, style: 'dashed' });\n\n  // تمييز القمة والقاع على الشارت\n  mark(hiIdx, { position: 'aboveBar', color: '#ef4444', shape: 'arrowDown', text: isBull ? 'قمة 0%' : 'قمة 100%' });\n  mark(loIdx, { position: 'belowBar', color: '#22c55e', shape: 'arrowUp',   text: isBull ? 'قاع 100%' : 'قاع 0%' });\n\n  // مستويات التصحيح الأساسية\n  const retracements = [\n    { r: 0,     label: 'Fib 0%',              color: '#94a3b8', style: 'solid',  width: 1 },\n    { r: 0.236, label: 'Fib 23.6%',           color: '#38bdf8', style: 'dotted', width: 1 },\n    { r: 0.382, label: 'Fib 38.2%',           color: '#22c55e', style: 'dashed', width: 1 },\n    { r: 0.5,   label: 'Fib 50.0%',           color: '#a78bfa', style: 'dashed', width: 1 },\n    { r: 0.618, label: 'Fib 61.8% ★ الذهبي',  color: '#eab308', style: 'solid',  width: 2 },\n    { r: 0.786, label: 'Fib 78.6%',           color: '#f43f5e', style: 'dashed', width: 1 },\n    { r: 1,     label: 'Fib 100%',            color: '#94a3b8', style: 'solid',  width: 1 }\n  ];\n\n  const allLevels = [];\n  retracements.forEach(lv => {\n    const pr = fibPrice(lv.r);\n    if (Number.isFinite(pr) && pr > 0) {\n      hline(pr, { title: lv.label, color: lv.color, style: lv.style, width: lv.width });\n      allLevels.push({ ratio: lv.r, label: (lv.r * 100).toFixed(1).replace('.0','') + '%', price: pr });\n    }\n  });\n\n  // أهداف الامتداد (127.2% و 161.8%) عند التفعيل\n  if (cfg.showExt) {\n    const exts = [\n      { r: -0.272, pct: '127.2%', label: 'Fib 127.2% هدف 1', color: isBull ? '#10b981' : '#f97316', style: 'dotted', width: 1 },\n      { r: -0.618, pct: '161.8%', label: 'Fib 161.8% هدف 2', color: isBull ? '#22c55e' : '#ef4444', style: 'dashed', width: 1 }\n    ];\n    exts.forEach(ex => {\n      const pr = fibPrice(ex.r);\n      if (Number.isFinite(pr) && pr > 0) {\n        hline(pr, { title: ex.label, color: ex.color, style: ex.style, width: ex.width });\n        allLevels.push({ ratio: ex.r, label: ex.pct, price: pr });\n      }\n    });\n  }\n\n  // تحديد أقرب دعم ومقاومة وموقع السعر الحالي\n  const sups = allLevels.filter(x => x.price < curPrice * 0.999).sort((a, b) => b.price - a.price);\n  const ress = allLevels.filter(x => x.price > curPrice * 1.001).sort((a, b) => a.price - b.price);\n  const nearSup = sups[0] || null;\n  const nearRes = ress[0] || null;\n  const curRetPct = isBull ? ((hiVal - curPrice) / rng) * 100 : ((curPrice - loVal) / rng) * 100;\n  const golden618 = fibPrice(0.618);\n  const golden500 = fibPrice(0.5);\n  const inGoldenZone = curRetPct >= 50 && curRetPct <= 66;\n\n  if (typeof window !== 'undefined' && typeof window.__setSahmFibReport === 'function') {\n    window.__setSahmFibReport({\n      isBull, hiVal, loVal, lookback, curPrice, curRetPct,\n      golden618, golden500, inGoldenZone, nearSup, nearRes\n    });\n  }\n\n  const dirTxt = isBull ? 'موجة صاعدة 🟢' : 'موجة هابطة 🔴';\n  const zoneTxt = inGoldenZone ? ' ⭐ داخل المنطقة الذهبية!' : (curRetPct < 0 ? ' 🚀 اختراق فوق الموجة' : ` | تصحيح ${curRetPct.toFixed(1)}%`);\n  const srTxt = `${nearSup ? ' | دعم ' + nearSup.label + ': ' + fmt(nearSup.price) : ''}${nearRes ? ' | مقاومة ' + nearRes.label + ': ' + fmt(nearRes.price) : ''}`;\n  log(`فيبوناتشي (${dirTxt}${zoneTxt}) | الذهبي 61.8%: ${fmt(golden618)}${srTxt}`);\n}" },
 { id: "pro_scalper",    name: "Pro Scalper",  builtin: true, lang: "js", code: "// Pro Scalper (Responsive Kalman Supertrend + Dynamic VWMA Zones + Natural Candles + Reversal/TP)\nconst kNoise = 0.05, kSmooth = 0.22, stAtrLen = 10, stFactor = 1.6;\nconst vwmaLen = Math.min(50, Math.max(14, Math.floor(len / 3)));\nconst innerMult = 1.7, outerMult = 2.6;\n\n// 1. Responsive 1D Kalman Filter on hlc3\nconst kf = new Array(len).fill(null);\nlet kfPrev = null, errCov = 1.0;\nfor (let i = 0; i < len; i++) {\n  const src = (high[i] + low[i] + close[i]) / 3;\n  if (kfPrev === null) kfPrev = src;\n  errCov += kNoise;\n  const kGain = errCov / (errCov + kSmooth);\n  kfPrev = kfPrev + kGain * (src - kfPrev);\n  errCov = (1 - kGain) * errCov;\n  kf[i] = kfPrev;\n}\n\n// 2. Kalman-Adapted Supertrend (with visible trailing stop line & natural candle colors)\nconst aSt = atr(stAtrLen);\nconst upperSt = new Array(len).fill(null);\nconst lowerSt = new Array(len).fill(null);\nconst stUpLine = new Array(len).fill(null);\nconst stDnLine = new Array(len).fill(null);\nconst trend = new Array(len).fill(1);\nlet buyCnt = 0, sellCnt = 0, tpCnt = 0;\n\nfor (let i = 0; i < len; i++) {\n  const av = aSt[i];\n  if (av == null || !Number.isFinite(av)) continue;\n  const bUp = kf[i] + stFactor * av;\n  const bDn = kf[i] - stFactor * av;\n  if (i === 0 || upperSt[i - 1] == null) {\n    upperSt[i] = bUp;\n    lowerSt[i] = bDn;\n    trend[i] = close[i] >= kf[i] ? 1 : -1;\n  } else {\n    upperSt[i] = (bUp < upperSt[i - 1] || close[i - 1] > upperSt[i - 1]) ? bUp : upperSt[i - 1];\n    lowerSt[i] = (bDn > lowerSt[i - 1] || close[i - 1] < lowerSt[i - 1]) ? bDn : lowerSt[i - 1];\n    if (trend[i - 1] === -1 && close[i] > upperSt[i - 1]) trend[i] = 1;\n    else if (trend[i - 1] === 1 && close[i] < lowerSt[i - 1]) trend[i] = -1;\n    else trend[i] = trend[i - 1];\n  }\n  if (trend[i] === 1) stUpLine[i] = lowerSt[i];\n  else stDnLine[i] = upperSt[i];\n\n  if (i > 1 && upperSt[i - 1] != null) {\n    if (trend[i] === 1 && trend[i - 1] === -1) {\n      mark(i, { position: 'belowBar', color: '#00c853', shape: 'arrowUp', text: 'BUY' });\n      buyCnt++;\n    } else if (trend[i] === -1 && trend[i - 1] === 1) {\n      mark(i, { position: 'aboveBar', color: '#ff1744', shape: 'arrowDown', text: 'SELL' });\n      sellCnt++;\n    }\n  }\n}\n\n// 3. Dynamic VWMA Overbought / Oversold Bands\nconst trArr = new Array(len).fill(0);\nfor (let i = 0; i < len; i++) {\n  trArr[i] = i === 0 ? (high[i] - low[i]) : Math.max(high[i] - low[i], Math.abs(high[i] - close[i - 1]), Math.abs(low[i] - close[i - 1]));\n}\nconst bw = rma(trArr, vwmaLen);\nconst obIn = new Array(len).fill(null), obOut = new Array(len).fill(null);\nconst osIn = new Array(len).fill(null), osOut = new Array(len).fill(null);\n\nfor (let i = vwmaLen - 1; i < len; i++) {\n  if (bw[i] == null) continue;\n  let pv = 0, vv = 0, cSum = 0;\n  for (let j = i - vwmaLen + 1; j <= i; j++) {\n    const vol = volume[j] || 0;\n    pv += close[j] * vol;\n    vv += vol;\n    cSum += close[j];\n  }\n  const mid = vv > 0 ? (pv / vv) : (cSum / vwmaLen);\n  obIn[i]  = mid + bw[i] * innerMult;\n  obOut[i] = mid + bw[i] * outerMult;\n  osIn[i]  = mid - bw[i] * innerMult;\n  osOut[i] = mid - bw[i] * outerMult;\n}\n\nplot(stUpLine, { title: 'دعم الاتجاه', color: '#10b981', width: 2, style: 'solid' });\nplot(stDnLine, { title: 'مقاومة الاتجاه', color: '#f43f5e', width: 2, style: 'solid' });\nplot(obOut, { title: 'تشبع شرائي', color: 'rgba(242, 54, 69, 0.72)', width: 1, style: 'solid' });\nplot(obIn,  { title: '',           color: 'rgba(242, 54, 69, 0.32)', width: 1, style: 'dashed' });\nplot(osIn,  { title: '',           color: 'rgba(16, 185, 129, 0.32)', width: 1, style: 'dashed' });\nplot(osOut, { title: 'تشبع بيعي',  color: 'rgba(16, 185, 129, 0.72)', width: 1, style: 'solid' });\n\n// 4. Reversal & Take Profit (TP) Signals\nconst r14 = rsi(close, 14);\nlet lastTpBar = -10;\nfor (let i = vwmaLen; i < len; i++) {\n  if (r14[i] == null || osIn[i] == null || obIn[i] == null) continue;\n  if (i - lastTpBar < 4) continue;\n  const isBuyBar = trend[i] === 1 && trend[i - 1] === -1;\n  const isSellBar = trend[i] === -1 && trend[i - 1] === 1;\n  if (!isBuyBar && low[i] <= osIn[i] && r14[i] <= 38 && close[i] > open[i]) {\n    mark(i, { position: 'belowBar', color: '#38bdf8', shape: 'circle', text: 'TP' });\n    lastTpBar = i; tpCnt++;\n  } else if (!isSellBar && high[i] >= obIn[i] && r14[i] >= 62 && close[i] < open[i]) {\n    mark(i, { position: 'aboveBar', color: '#f59e0b', shape: 'circle', text: 'TP' });\n    lastTpBar = i; tpCnt++;\n  }\n}\n\nconst fmt = v => v < 5 ? v.toFixed(3) : v.toFixed(2);\nconst curStop = trend[len - 1] === 1 ? lowerSt[len - 1] : upperSt[len - 1];\nconst curTrendTxt = trend[len - 1] === 1 ? 'صاعد 🟢' : 'هابط 🔴';\nconst stopLbl = curStop != null ? ` | الوقف المتحرك: ${fmt(curStop)}` : '';\nlog(`Pro Scalper: الاتجاه ${curTrendTxt}${stopLbl} | ${buyCnt} شراء • ${sellCnt} بيع • ${tpCnt} TP`);" },
 { id: "edge_algo",      name: "Edge Algo",    builtin: true, lang: "js", code: "// EDGE Algo V1 (Volatility Expansion -> Displacement -> Controlled Retracement -> Recovery + Live Trade Status)\nconst a14 = atr(14);\nconst e20 = ema(close, 20);\nconst hh5 = highest(high, 5);\nconst ll5 = lowest(low, 5);\n\nconst runEdgePass = (expMult, bodyRatio) => {\n  const sigs = [];\n  let stage = 0; // 1 = bullish setup, -1 = bearish setup\n  let dispHigh = 0, dispLow = 0, dispBar = -1;\n  let retraceSeen = false, retraceLow = Infinity, retraceHigh = -Infinity;\n  let lastSigBar = -20, lastSigDir = 0;\n\n  for (let i = 15; i < len; i++) {\n    const av = a14[i];\n    if (av == null || av <= 0) continue;\n    const rng = high[i] - low[i];\n    const body = Math.abs(close[i] - open[i]);\n    const isBullBar = close[i] > open[i];\n    const isBearBar = close[i] < open[i];\n\n    // Stage 1 & 2: Volatility Expansion + Directional Displacement\n    const expanded = rng >= expMult * av || body >= (expMult * 0.68) * av;\n    const strongBody = rng > 0 && (body / rng) >= bodyRatio;\n    const bullDisp = expanded && isBullBar && strongBody && (hh5[i - 1] == null || close[i] > hh5[i - 1] || (e20[i] != null && close[i] > e20[i]));\n    const bearDisp = expanded && isBearBar && strongBody && (ll5[i - 1] == null || close[i] < ll5[i - 1] || (e20[i] != null && close[i] < e20[i]));\n\n    if (bullDisp && stage !== 1) {\n      stage = 1; dispHigh = high[i]; dispLow = low[i]; dispBar = i;\n      retraceSeen = false; retraceLow = low[i];\n      continue;\n    }\n    if (bearDisp && stage !== -1) {\n      stage = -1; dispHigh = high[i]; dispLow = low[i]; dispBar = i;\n      retraceSeen = false; retraceHigh = high[i];\n      continue;\n    }\n\n    // Stage 3 & 4: Controlled Retracement -> Recovery Confirmation\n    if (stage === 1) {\n      if (i - dispBar > 14 || close[i] < dispLow - 0.35 * av) { stage = 0; continue; }\n      if (high[i] > dispHigh && !retraceSeen) dispHigh = high[i];\n      if (low[i] <= dispHigh - 0.25 * av || close[i] < close[i - 1]) {\n        retraceSeen = true;\n        retraceLow = Math.min(retraceLow, low[i]);\n      }\n      const recovered = retraceSeen && isBullBar && (close[i] > high[i - 1] || close[i] > (retraceLow + dispHigh) * 0.5);\n      if (recovered && (i - lastSigBar >= 6) && (lastSigDir !== 1 || i - lastSigBar >= 18)) {\n        const entry = close[i];\n        const rawRisk = entry - (Math.min(retraceLow, low[i]) - 0.45 * av);\n        const risk = Math.max(0.8 * av, Math.min(3.2 * av, rawRisk));\n        const sl = entry - risk;\n        sigs.push({ dir: 1, bar: i, entry, sl, tp1: entry + risk, tp2: entry + 2 * risk, tp3: entry + 3 * risk });\n        lastSigBar = i; lastSigDir = 1; stage = 0;\n      }\n    } else if (stage === -1) {\n      if (i - dispBar > 14 || close[i] > dispHigh + 0.35 * av) { stage = 0; continue; }\n      if (low[i] < dispLow && !retraceSeen) dispLow = low[i];\n      if (high[i] >= dispLow + 0.25 * av || close[i] > close[i - 1]) {\n        retraceSeen = true;\n        retraceHigh = Math.max(retraceHigh, high[i]);\n      }\n      const recovered = retraceSeen && isBearBar && (close[i] < low[i - 1] || close[i] < (retraceHigh + dispLow) * 0.5);\n      if (recovered && (i - lastSigBar >= 6) && (lastSigDir !== -1 || i - lastSigBar >= 18)) {\n        const entry = close[i];\n        const rawRisk = (Math.max(retraceHigh, high[i]) + 0.45 * av) - entry;\n        const risk = Math.max(0.8 * av, Math.min(3.2 * av, rawRisk));\n        const sl = entry + risk;\n        sigs.push({ dir: -1, bar: i, entry, sl, tp1: entry - risk, tp2: entry - 2 * risk, tp3: entry - 3 * risk });\n        lastSigBar = i; lastSigDir = -1; stage = 0;\n      }\n    }\n  }\n  return sigs;\n};\n\nlet signals = runEdgePass(1.15, 0.48);\nif (signals.length < 2) signals = runEdgePass(0.88, 0.40);\n\nplot(e20, { title: 'Edge Structure', color: 'rgba(56, 189, 248, 0.45)', width: 1, style: 'solid' });\n\nlet buyCnt = 0, sellCnt = 0;\nsignals.forEach(s => {\n  if (s.dir === 1) {\n    mark(s.bar, { position: 'belowBar', color: '#16a34a', shape: 'arrowUp', text: 'BUY' });\n    buyCnt++;\n  } else {\n    mark(s.bar, { position: 'aboveBar', color: '#ef4444', shape: 'arrowDown', text: 'SELL' });\n    sellCnt++;\n  }\n});\n\nconst fmt = v => v < 5 ? v.toFixed(3) : v.toFixed(2);\nconst last = signals.length ? signals[signals.length - 1] : null;\nif (last) {\n  let statusTxt = 'نشطة';\n  let hitTP = 0, hitSL = false;\n  for (let j = last.bar + 1; j < len; j++) {\n    if (last.dir === 1) {\n      if (low[j] <= last.sl) { hitSL = true; break; }\n      if (high[j] >= last.tp3) hitTP = 3;\n      else if (high[j] >= last.tp2 && hitTP < 2) hitTP = 2;\n      else if (high[j] >= last.tp1 && hitTP < 1) hitTP = 1;\n    } else {\n      if (high[j] >= last.sl) { hitSL = true; break; }\n      if (low[j] <= last.tp3) hitTP = 3;\n      else if (low[j] <= last.tp2 && hitTP < 2) hitTP = 2;\n      else if (low[j] <= last.tp1 && hitTP < 1) hitTP = 1;\n    }\n  }\n  if (hitSL) statusTxt = 'أغلقت عند الوقف ❌';\n  else if (hitTP > 0) statusTxt = `حققت TP${hitTP} ✅`;\n\n  hline(last.sl,    { title: 'STOP LOSS',     color: '#ef4444', style: 'solid',  width: 2 });\n  hline(last.entry, { title: 'ENTRY PRICE',   color: '#3b82f6', style: 'solid',  width: 2 });\n  hline(last.tp1,   { title: 'TAKE PROFIT 1', color: '#16a34a', style: 'dashed', width: 1 });\n  hline(last.tp2,   { title: 'TAKE PROFIT 2', color: '#16a34a', style: 'dashed', width: 1 });\n  hline(last.tp3,   { title: 'TAKE PROFIT 3', color: '#22c55e', style: 'solid',  width: 1 });\n  const dirAr = last.dir === 1 ? 'شراء 🟢' : 'بيع 🔴';\n  log(`Edge Algo (${dirAr} • ${statusTxt}): دخول ${fmt(last.entry)} | وقف ${fmt(last.sl)} | أهداف ${fmt(last.tp1)} • ${fmt(last.tp2)} • ${fmt(last.tp3)}`);\n} else {\n  log(`Edge Algo: لا يوجد نموذج مكتمل حالياً (${buyCnt} شراء • ${sellCnt} بيع)`);\n}" },
 { id: "user_ut_bot",    name: "شراء او بيع",  builtin: true, code: USER_PINE_UT_BOT },
@@ -3848,9 +3294,6 @@ proScripts: loadSavedProScripts(),
 activeProScripts: safeJson(LS.PRO_ACTIVE, ["user_ut_bot"]).filter(id => !REMOVED_BUILTIN_PRO_IDS.has(id)),
 editingScriptId: null,
 proEditorOpen: false,
-fibLookback: Number(localStorage.getItem(LS.FIB_LEN) || 90) || 90,
-fibShowExt: localStorage.getItem(LS.FIB_EXT) !== "0",
-scalpShowLevels: localStorage.getItem(LS.SCALP_LINES) !== "0",
 activeTab: initialTab,
 chartDirty: true,
 taDirty: true,
@@ -3859,6 +3302,7 @@ moversData: null,
 indicesData: null,
 liveQuote: null,
 perfSelectedKey: "1D",
+pfChartPeriod: "1D",
 cleanSeriesPoints: [],
 cleanSeriesPeriod: "1D",
 marketIsOpen: false,
@@ -3926,7 +3370,7 @@ customStocks: state.customStocks,
 indicators: [...state.indicators],
 proScripts: state.proScripts,
 activeProScripts: [...state.activeProScripts],
-proScriptsVer: 12,
+proScriptsVer: 11,
 chartMode: state.chartMode,
 lastTicker: state.ticker,
 tf: state.tf,
@@ -4008,7 +3452,7 @@ localStorage.setItem(LS.UPDATED_AT, String(cloudUpdatedMs));
 } else if (state.localUpdatedAt > cloudUpdatedMs) {
 shouldPushBack = true;
 }
-if (Number(d.proScriptsVer || 0) >= 12) {
+if (Number(d.proScriptsVer || 0) >= 11) {
 if (Array.isArray(d.proScripts) && d.proScripts.length && cloudIndMs > state.indUpdatedAt) {
 state.proScripts = sanitizeProScriptsList(d.proScripts);
 localStorage.setItem(LS.PRO_SCRIPTS, JSON.stringify(state.proScripts));
@@ -4459,7 +3903,6 @@ let proCandleSeries = null;
 let proVolumeSeries = null;
 let proOverlaySeries = [];
 let proPriceLines = [];
-let proScalpPriceLines = [];
 let proSubSeries = [];
 let proResizeObs = null;
 let isSyncingProRange = false;
@@ -4481,8 +3924,6 @@ if ($("perfChartStage")) $("perfChartStage").classList.toggle("show", isPerf);
 document.querySelector("#chartCard .chart-wrap")?.classList.toggle("perf-mode", isPerf);
 $("proEditorPanel").classList.toggle("open", isPro && state.proEditorOpen);
 $("toggleProEditorBtn").classList.toggle("open", isPro && state.proEditorOpen);
-if ($("proFibBar")) $("proFibBar").classList.toggle("show", isPro && state.activeProScripts.includes("auto_fib"));
-if ($("proScalpCard")) $("proScalpCard").classList.toggle("show", isPro);
 if ($("chartSubControls")) $("chartSubControls").style.display = isPerf ? "none" : "flex";
 if ($("tfGroup")) $("tfGroup").style.display = isPerf ? "none" : "inline-flex";
 if ($("enterFocusBtn")) $("enterFocusBtn").style.display = isPerf ? "none" : "inline-flex";
@@ -4523,7 +3964,7 @@ function destroyProChart() {
 if (proResizeObs) { try { proResizeObs.disconnect(); } catch {} proResizeObs = null; }
 destroyProSubChart();
 if (proChart) { try { proChart.remove(); } catch {} proChart = null; }
-proCandleSeries = null; proVolumeSeries = null; proOverlaySeries = []; proPriceLines = []; proScalpPriceLines = [];
+proCandleSeries = null; proVolumeSeries = null; proOverlaySeries = []; proPriceLines = [];
 }
 function resizeProCharts() {
 const c1 = $("proChartContainer");
@@ -4950,7 +4391,6 @@ proOverlaySeries.forEach(s => { try { proChart.removeSeries(s); } catch {} });
 }
 if (proCandleSeries) {
 proPriceLines.forEach(l => { try { proCandleSeries.removePriceLine(l); } catch {} });
-proScalpPriceLines.forEach(l => { try { proCandleSeries.removePriceLine(l); } catch {} });
 try { proCandleSeries.setMarkers([]); } catch {}
 if (currentProBars.length) {
 try { proCandleSeries.setData(currentProBars.map(b => ({ time: b.time, open: b.open, high: b.high, low: b.low, close: b.close }))); } catch {}
@@ -4958,7 +4398,6 @@ try { proCandleSeries.setData(currentProBars.map(b => ({ time: b.time, open: b.o
 }
 proOverlaySeries = [];
 proPriceLines = [];
-proScalpPriceLines = [];
 destroyProSubChart();
 }
 function isPineScriptCode(code) {
@@ -7023,217 +6462,9 @@ if (!parts.length) parts.push("نشط (لا توجد إشارات مطابقة �
 env.log(`Pine${pineTitle ? " (" + pineTitle + ")" : ""}: ${parts.join(" • ")}`);
 return { pineTitle, plotsAdded, signalsAdded, linesAdded, barColorsCount };
 }
-
-let lastScalpEvalAt = 0;
-function clearProScalpLines() {
-if (proCandleSeries) {
-proScalpPriceLines.forEach(l => { try { proCandleSeries.removePriceLine(l); } catch {} });
-}
-proScalpPriceLines = [];
-}
-function computeAndRenderProScalpGuide(bars) {
-const card = $("proScalpCard");
-if (!card || state.chartMode !== "pro") return;
-if (!Array.isArray(bars) || bars.length < 15) return;
-const api = createScriptAPI(bars);
-const { close, high, low, open, volume, len } = api.env;
-const e9 = api.env.ema(close, 9);
-const e20 = api.env.ema(close, 20);
-const e50 = api.env.ema(close, Math.min(50, Math.max(21, Math.floor(len / 2))));
-const r14 = api.env.rsi(close, 14);
-const a14 = api.env.atr(14);
-const st = api.env.supertrend(10, 2.2);
-const pv = api.env.pivots(4, 4);
-
-const last = len - 1;
-const curP = close[last];
-const curOpen = open[last];
-const ema9 = e9[last] ?? curP;
-const ema20 = e20[last] ?? curP;
-const ema50 = e50[last] ?? ema20;
-const rsiVal = r14[last] ?? 50;
-const prevRsi = r14[Math.max(0, last - 1)] ?? rsiVal;
-const atrRaw = a14[last] || (curP * 0.018);
-const atrPct = atrRaw / Math.max(0.01, curP);
-const stDir = st.dir[last] || 1;
-const stLine = st.line[last] || (stDir === 1 ? curP - atrRaw * 1.5 : curP + atrRaw * 1.5);
-const stJustBuy = !!st.buy[last] || (last > 0 && !!st.buy[last - 1]);
-const stJustSell = !!st.sell[last] || (last > 0 && !!st.sell[last - 1]);
-
-// Volume surge vs 20-bar avg
-let vSum = 0, vCnt = 0;
-for (let i = Math.max(0, last - 20); i < last; i++) {
-if (volume[i] > 0) { vSum += volume[i]; vCnt++; }
-}
-const avgVol = vCnt > 0 ? vSum / vCnt : 0;
-const volRatio = (avgVol > 0 && volume[last] > 0) ? (volume[last] / avgVol) : 1;
-
-// Nearest pivot support & resistance
-const nearSup = pv.lows.map(x => x.price).filter(p => p < curP * 0.996).sort((a, b) => b - a)[0] || null;
-const nearRes = pv.highs.map(x => x.price).filter(p => p > curP * 1.004).sort((a, b) => a - b)[0] || null;
-
-// Recent 12-bar swing low/high
-let recLow = Infinity, recHigh = -Infinity;
-for (let i = Math.max(0, last - 12); i <= last; i++) {
-if (low[i] < recLow) recLow = low[i];
-if (high[i] > recHigh) recHigh = high[i];
-}
-
-const isIntraday = ["5", "15", "60"].includes(state.tf) && !currentProMeta.fallbackDaily;
-const slMult = isIntraday ? 1.35 : 1.75;
-const tp1Mult = isIntraday ? 2.1 : 2.8;
-const tp2Mult = isIntraday ? 3.8 : 5.2;
-
-const bullTrend = stDir === 1 && curP >= ema20 * 0.994;
-const strongAlign = ema9 >= ema20 && curP >= ema9 * 0.995;
-const distAboveEma20 = (curP - ema20) / Math.max(0.01, ema20);
-const isOverextended = distAboveEma20 > Math.max(0.032, atrPct * 2.1) || rsiVal >= 70;
-const isOversoldBounce = rsiVal <= 36 && (curP >= curOpen || rsiVal > prevRsi) && (nearSup ? (curP - nearSup) / curP < 0.035 : true);
-const isBearExit = stJustSell || (stDir === -1 && curP < ema20 && rsiVal < 48) || (rsiVal >= 76 && curP < curOpen);
-
-const fmt = v => formatEgpPrice(v);
-const info = getStockInfo(state.ticker);
-const unit = info.ticker === "GOLD" ? "$" : (info.isIndex && info.ticker !== "USDEGP" ? "" : "EGP ");
-
-let verdict = "wait", verdictTxt = "", entryLo = curP, entryHi = curP, sl = curP * 0.97, tp1 = curP * 1.03, tp2 = curP * 1.06;
-let entrySub = "", enterRule = "", exitRule = "";
-
-if (bullTrend && !isOverextended && !isBearExit) {
-  verdict = "buy";
-  verdictTxt = stJustBuy ? "🟢 إشارة دخول مضاربي جديدة الآن" : "🟢 دخول مضاربي متاح الآن";
-  entryLo = Math.max(ema20 * 0.997, curP - atrRaw * 0.45);
-  entryHi = curP * 1.003;
-  if (entryLo > entryHi) { const tmp = entryLo; entryLo = entryHi * 0.993; entryHi = tmp; }
-  const entryMid = (entryLo + entryHi) / 2;
-  const candSl = Math.min(stLine, nearSup ? nearSup * 0.994 : Infinity, recLow * 0.995, entryMid - atrRaw * slMult);
-  const maxSlDist = isIntraday ? 0.045 : 0.075;
-  const minSlDist = isIntraday ? 0.012 : 0.022;
-  sl = Math.max(entryMid * (1 - maxSlDist), Math.min(entryMid * (1 - minSlDist), candSl));
-  const risk = Math.max(entryMid * minSlDist, entryMid - sl);
-  tp1 = Math.max(entryMid + risk * 1.6, nearRes && nearRes > entryMid * 1.015 ? nearRes : entryMid + atrRaw * tp1Mult);
-  tp2 = Math.max(tp1 + risk * 1.2, entryMid + risk * 3.0, entryMid + atrRaw * tp2Mult);
-  entrySub = "شراء على دفعتين الآن";
-  const volNote = volRatio >= 1.35 ? `مع سيولة نشطة (${volRatio.toFixed(1)}x المتوسط)` : "بهدوء بدون مطاردة";
-  enterRule = `الاتجاه صاعد والسعر ثابت فوق متوسط <strong>EMA20 (${fmt(ema20)})</strong> بزخم مناسب (<strong>RSI ${rsiVal.toFixed(0)}</strong>). ادخل على دفعتين بين <strong>${fmt(entryLo)}</strong> و <strong>${fmt(entryHi)}</strong> ${volNote}.`;
-  exitRule = `اجني <strong>نصف الكمية</strong> عند الهدف الأول <strong>${fmt(tp1)}</strong> وارفع الوقف لسعر دخولك. كمّل للهدف الثاني <strong>${fmt(tp2)}</strong>، أو <strong>اخرج فوراً</strong> لو أغلقت شمعة تحت <strong>${fmt(sl)}</strong> أو ظهر سهم SELL.`;
-} else if (bullTrend && isOverextended) {
-  verdict = "wait";
-  verdictTxt = "🟡 انتظر تصحيح بسيط قبل الدخول";
-  entryLo = Math.max(ema20, curP - atrRaw * 1.25);
-  entryHi = Math.max(entryLo * 1.005, ema9);
-  if (entryHi >= curP) { entryHi = curP * 0.992; entryLo = entryHi * 0.988; }
-  const entryMid = (entryLo + entryHi) / 2;
-  sl = Math.min(stLine, entryMid - atrRaw * slMult);
-  if (sl >= entryMid * 0.988) sl = entryMid * 0.972;
-  const risk = Math.max(entryMid * 0.015, entryMid - sl);
-  tp1 = Math.max(curP * 1.02, entryMid + risk * 1.8);
-  tp2 = Math.max(tp1 * 1.03, entryMid + risk * 3.2);
-  entrySub = "لا تطارد السعر — انتظر الهبوط هنا";
-  enterRule = `السهم صاعد لكنه <strong>متمدد حالياً</strong> (RSI عند <strong>${rsiVal.toFixed(0)}</strong>) ومطاردته مخاطرة. استنى يريّح لمنطقة الدعم <strong>${fmt(entryLo)} – ${fmt(entryHi)}</strong> ثم ادخل مع أول شمعة ارتداد.`;
-  exitRule = `لو معاك السهم بالفعل، <strong>اجني جزء من الربح الآن</strong> واحمي باقي كميتك بوقف متحرك تحت <strong>${fmt(Math.max(ema9 * 0.995, sl))}</strong>، والهدف القادم لو كمّل هو <strong>${fmt(tp1)}</strong> ثم <strong>${fmt(tp2)}</strong>.`;
-} else if (isOversoldBounce) {
-  verdict = "bounce";
-  verdictTxt = "💎 فرصة ارتداد مضاربي (دخول حذر)";
-  entryLo = nearSup ? Math.min(curP, nearSup * 1.005) : curP * 0.992;
-  entryHi = curP * 1.004;
-  const entryMid = (entryLo + entryHi) / 2;
-  sl = Math.min(recLow * 0.992, entryMid - atrRaw * 1.2);
-  if (sl >= entryMid * 0.988) sl = entryMid * 0.975;
-  const risk = Math.max(entryMid * 0.014, entryMid - sl);
-  tp1 = Math.max(ema20, entryMid + risk * 1.7);
-  tp2 = Math.max(tp1 * 1.03, nearRes || (entryMid + risk * 3.0));
-  entrySub = "بكمية صغيرة لارتداد سريع";
-  enterRule = `السهم في <strong>تشبع بيعي (RSI ${rsiVal.toFixed(0)})</strong> قرب قاع قريب. الدخول يكون <strong>بكمية صغيرة (مضاربة سريعة)</strong> عند <strong>${fmt(entryLo)} – ${fmt(entryHi)}</strong> بعد تأكيد إغلاق شمعة خضراء.`;
-  exitRule = `دي صفقة ارتداد سريعة: <strong>بيع 60%</strong> عند متوسط EMA20 قرب <strong>${fmt(tp1)}</strong>، والباقي عند <strong>${fmt(tp2)}</strong>، والتزم الصرامة بالخروج الفوري لو كسر <strong>${fmt(sl)}</strong>.`;
-} else {
-  verdict = "sell";
-  verdictTxt = stJustSell ? "🔴 إشارة خروج / جني أرباح الآن" : "🔴 لا تدخل الآن — ضغط بيعي";
-  const breakoutLvl = Math.max(ema20, stLine > curP ? stLine : ema20 * 1.012);
-  entryLo = breakoutLvl;
-  entryHi = breakoutLvl * 1.008;
-  const entryMid = breakoutLvl;
-  sl = Math.min(recLow * 0.992, curP - atrRaw * 1.3);
-  if (sl >= curP * 0.99) sl = curP * 0.97;
-  tp1 = nearRes && nearRes > entryMid * 1.015 ? nearRes : entryMid + atrRaw * tp1Mult;
-  tp2 = tp1 + atrRaw * (tp2Mult - tp1Mult);
-  entrySub = "انتظر اختراق هذا السعر أولاً";
-  enterRule = `السهم حالياً تحت الضغط البيعي وأسفل <strong>EMA20 (${fmt(ema20)})</strong> (RSI: <strong>${rsiVal.toFixed(0)}</strong>). <strong>الأفضل عدم الشراء الآن</strong>؛ لا تدخل إلا بعد اختراق وثبات السعر فوق <strong>${fmt(breakoutLvl)}</strong> أو تكوين قاع ارتداد واضح.`;
-  exitRule = `لو شاري السهم بالفعل: <strong>خفّف الكمية أو اخرج</strong> مع أي ارتداد قريب من <strong>${fmt(Math.max(curP * 1.01, ema20))}</strong>، وكسر <strong>${fmt(sl)}</strong> هو إشارة خروج نهائي لحماية رأس مالك.`;
-}
-
-const baseForPct = verdict === "sell" ? ((entryLo + entryHi) / 2) : curP;
-const tp1Pct = ((tp1 - baseForPct) / Math.max(0.01, baseForPct)) * 100;
-const tp2Pct = ((tp2 - baseForPct) / Math.max(0.01, baseForPct)) * 100;
-const slPct = ((sl - curP) / Math.max(0.01, curP)) * 100;
-const rrVal = Math.abs(tp1 - baseForPct) / Math.max(0.001, Math.abs(baseForPct - sl));
-
-const vPill = $("scalpVerdictPill");
-if (vPill) { vPill.className = "scalp-verdict-pill " + verdict; vPill.textContent = verdictTxt; }
-if ($("scalpMetaLine")) {
-  const tfTxt = currentProMeta.actualTfLabel || tfLabelAr(state.tf);
-  const trTxt = stDir === 1 ? "اتجاه صاعد" : "اتجاه هابط";
-  $("scalpMetaLine").textContent = `فريم ${tfTxt} • ${trTxt} • RSI ${rsiVal.toFixed(0)} • العائد للمخاطرة 1 : ${Math.max(0.5, Math.min(9.9, rrVal)).toFixed(1)}`;
-}
-if ($("scalpEntryVal")) $("scalpEntryVal").textContent = `${unit}${fmt(entryLo)} - ${fmt(entryHi)}`;
-if ($("scalpEntrySub")) $("scalpEntrySub").textContent = entrySub;
-if ($("scalpTp1Val")) $("scalpTp1Val").textContent = `${unit}${fmt(tp1)}`;
-if ($("scalpTp1Pct")) $("scalpTp1Pct").textContent = `+${Math.max(0.2, tp1Pct).toFixed(1)}% • بيع 50%`;
-if ($("scalpTp2Val")) $("scalpTp2Val").textContent = `${unit}${fmt(tp2)}`;
-if ($("scalpTp2Pct")) $("scalpTp2Pct").textContent = `+${Math.max(0.5, tp2Pct).toFixed(1)}% • خروج كامل`;
-if ($("scalpSlVal")) $("scalpSlVal").textContent = `${unit}${fmt(sl)}`;
-if ($("scalpSlPct")) $("scalpSlPct").textContent = `${slPct.toFixed(1)}% • خروج فوري`;
-if ($("scalpEnterRule")) $("scalpEnterRule").innerHTML = enterRule;
-if ($("scalpExitRule")) $("scalpExitRule").innerHTML = exitRule;
-if ($("scalpLinesToggleBtn")) $("scalpLinesToggleBtn").classList.toggle("active", !!state.scalpShowLevels);
-
-// Draw Entry / TP1 / TP2 / SL lines cleanly on Pro Chart when toggle is ON
-clearProScalpLines();
-if (state.scalpShowLevels && proCandleSeries) {
-  const linesSpec = [
-    { price: (entryLo + entryHi) / 2, title: verdict === "sell" ? "اختراق للدخول" : "دخول", color: "#60a5fa", style: 2, width: 1 },
-    { price: tp1, title: "هدف 1 (بيع 50%)", color: "#22c55e", style: 2, width: 1 },
-    { price: tp2, title: "هدف 2 (خروج)", color: "#10b981", style: 1, width: 1 },
-    { price: sl,  title: "وقف خسارة (خروج)", color: "#ef4444", style: 0, width: 2 }
-  ];
-  linesSpec.forEach(ls => {
-    if (!Number.isFinite(ls.price) || ls.price <= 0) return;
-    try {
-      const pl = proCandleSeries.createPriceLine({
-        price: ls.price, color: ls.color, lineWidth: ls.width, lineStyle: ls.style,
-        axisLabelVisible: true, title: ls.title
-      });
-      proScalpPriceLines.push(pl);
-    } catch {}
-  });
-}
-lastScalpEvalAt = Date.now();
-}
-
-function syncFibControlsUI() {
-document.querySelectorAll("#proFibControls [data-fib-len]").forEach(b => {
-b.classList.toggle("active", Number(b.dataset.fibLen) === Number(state.fibLookback));
-});
-if ($("fibExtToggleBtn")) $("fibExtToggleBtn").classList.toggle("active", !!state.fibShowExt);
-if ($("proFibBar")) $("proFibBar").classList.toggle("show", state.chartMode === "pro" && state.activeProScripts.includes("auto_fib"));
-}
-window.__setSahmFibReport = function(r) {
-const el = $("proFibSummary");
-if (!el || !r) return;
-const fmt = v => v < 2 ? Number(v).toFixed(3) : Number(v).toFixed(2);
-const dirCls = r.isBull ? "up" : "down";
-const dirTxt = r.isBull ? "موجة صاعدة ▲" : "موجة هابطة ▼";
-const zonePill = r.inGoldenZone
-? `<span class="pro-fib-tag gold">★ المنطقة الذهبية (${r.curRetPct.toFixed(1)}%)</span>`
-: `<span class="pro-fib-tag gold">61.8%: <span dir="ltr">${fmt(r.golden618)}</span></span>`;
-const supPill = r.nearSup ? `<span class="pro-fib-tag up">دعم ${r.nearSup.label}: <span dir="ltr">${fmt(r.nearSup.price)}</span></span>` : "";
-const resPill = r.nearRes ? `<span class="pro-fib-tag down">مقاومة ${r.nearRes.label}: <span dir="ltr">${fmt(r.nearRes.price)}</span></span>` : "";
-el.innerHTML = `<span class="pro-fib-tag ${dirCls}">${dirTxt}</span>${zonePill}${supPill}${resPill}`;
-};
 function runActiveProScripts(previewOverride = null) {
 if (!proChart || !proCandleSeries || !currentProBars.length) return;
 clearProOverlays();
-window.__sahmFibCfg = { lookback: state.fibLookback, showExt: state.fibShowExt };
-syncFibControlsUI();
 const scriptsToRun = state.proScripts
 .filter(s => state.activeProScripts.includes(s.id))
 .map(s => (previewOverride && previewOverride.id === s.id) ? { ...s, code: previewOverride.code } : s);
@@ -7327,7 +6558,7 @@ proSubChart = LightweightCharts.createChart(subContainer, {
 width: subContainer.clientWidth || ($("proChartContainer").clientWidth || 340),
 height: subContainer.clientHeight || 155,
 layout: {
-background: { type: "solid", color: isDark ? "#000000" : "#ffffff" },
+background: { type: "solid", color: isDark ? "#0b1120" : "#ffffff" },
 textColor: isDark ? "#94a3b8" : "#334155",
 fontFamily: "'Cairo', system-ui, sans-serif"
 },
@@ -7444,7 +6675,6 @@ con.textContent = allLogs.length
 ? `${allLogs.join(" | ")}`
 : `تم تشغيل ${scriptsToRun.length} مؤشر — ${proOverlaySeries.length} خطوط | ${buys} شراء | ${sells} بيع`;
 }
-computeAndRenderProScalpGuide(currentProBars);
 }
 async function renderProChart(forceRefresh = false) {
 const container = $("proChartContainer");
@@ -7474,7 +6704,7 @@ proChart = LightweightCharts.createChart(container, {
 width: container.clientWidth || 340,
 height: container.clientHeight || 420,
 layout: {
-background: { type: "solid", color: isDark ? "#000000" : "#ffffff" },
+background: { type: "solid", color: isDark ? "#0b1120" : "#ffffff" },
 textColor: isDark ? "#94a3b8" : "#334155",
 fontFamily: "'Cairo', system-ui, sans-serif"
 },
@@ -7557,7 +6787,7 @@ new TradingView.widget({
 container_id: "tvChartContainer", autosize: true, symbol: getTvSymbol(state.ticker),
 interval: state.tf, timezone: "Africa/Cairo", theme: state.theme, style: "1",
 locale: state.lang === "ar" ? "ar_AE" : "en",
-toolbar_bg: state.theme === "dark" ? "#000000" : "#ffffff",
+toolbar_bg: state.theme === "dark" ? "#0b1120" : "#ffffff",
 enable_publishing: false, allow_symbol_change: true, withdateranges: true,
 hide_side_toolbar: false, save_image: true, details: false, hotlist: false, calendar: false,
 studies: [...state.indicators]
@@ -8536,7 +7766,6 @@ last.high = Math.max(last.high, liveP);
 last.low  = Math.min(last.low, liveP);
 last.close = liveP;
 try { proCandleSeries.update({ time: last.time, open: last.open, high: last.high, low: last.low, close: last.close }); } catch {}
-if (Date.now() - lastScalpEvalAt > 6000) computeAndRenderProScalpGuide(currentProBars);
 }
 function applyLiveQuoteToHeader(q) {
 if (!q || !Number.isFinite(Number(q.price))) return;
@@ -9620,20 +8849,375 @@ function savePortfolioState() {
   syncUserToCloud(true);
 }
 
+const PF_PERIODS = [
+  { key: "1D",  ar: "اليوم",      interval: "15m", range: "5d",  intraday: true  },
+  { key: "1W",  ar: "آخر أسبوع",  interval: "60m", range: "5d",  intraday: true  },
+  { key: "1M",  ar: "آخر شهر",    interval: "1d",  range: "1mo", intraday: false },
+  { key: "3M",  ar: "آخر 3 شهور", interval: "1d",  range: "3mo", intraday: false },
+  { key: "6M",  ar: "آخر 6 شهور", interval: "1d",  range: "6mo", intraday: false },
+  { key: "1Y",  ar: "آخر سنة",    interval: "1d",  range: "1y",  intraday: false },
+  { key: "ALL", ar: "الكل",       interval: "1wk", range: "2y",  intraday: false }
+];
+const pfStockHistCache = new Map();
+let pfChartState = { pts: [], baseVal: 0, totalVal: 0, totalCost: 0, totalDayDelta: 0, coords: [], timeMode: "time", isUp: true, period: "1D" };
+let pfLastSvgSig = "";
+let pfLoadToken = 0;
+
+function formatPfMoney(v, decimals = 2) {
+  const n = Number(v || 0);
+  if (!Number.isFinite(n)) return "0";
+  return n.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+}
+
+function updatePfHeaderNumbers(scrubIdx = null) {
+  const st = pfChartState;
+  const pKey = state.pfChartPeriod || "1D";
+  const pMeta = PF_PERIODS.find(x => x.key === pKey) || PF_PERIODS[0];
+  const valEl = $("pfTotalVal");
+  const chgLine = $("pfChgLine");
+  const pnlEl = $("pfTotalPnl");
+  const perEl = $("pfChgPeriod");
+  const scrubEl = $("pfScrubTime");
+
+  if (!state.portfolio.length) {
+    if (valEl) valEl.textContent = "0.00";
+    if (chgLine) chgLine.className = "pf-telda-chg-line flat";
+    if (pnlEl) pnlEl.textContent = "0 ج.م (0.00%)";
+    if (perEl) perEl.textContent = "• أضف أسهمك للبدء";
+    if (scrubEl) scrubEl.classList.remove("show");
+    return;
+  }
+
+  const pts = st.pts || [];
+  let showVal = st.totalVal;
+  let baseVal = st.baseVal;
+  let tsSec = null;
+
+  if (scrubIdx != null && pts[scrubIdx]) {
+    showVal = pts[scrubIdx].v;
+    tsSec = pts[scrubIdx].ts;
+  } else if (pts.length >= 2) {
+    showVal = pts[pts.length - 1].v;
+  }
+
+  if (!(baseVal > 0)) baseVal = st.totalCost > 0 ? st.totalCost : showVal;
+  const diff = showVal - baseVal;
+  const pct = baseVal > 0 ? (diff / baseVal) * 100 : 0;
+  const cls = diff > 0.01 ? "up" : diff < -0.01 ? "down" : "flat";
+  const sign = diff > 0 ? "+" : diff < 0 ? "-" : "";
+  const tri = cls === "up" ? " ▲" : cls === "down" ? " ▼" : "";
+
+  if (valEl) valEl.textContent = formatPfMoney(showVal, showVal >= 10000 ? 0 : 2);
+  if (chgLine) chgLine.className = `pf-telda-chg-line ${cls}`;
+  if (pnlEl) pnlEl.textContent = `${sign}${formatPfMoney(Math.abs(diff), Math.abs(diff) >= 1000 ? 0 : 2)} ج.م (${Math.abs(pct).toFixed(2)}%${tri})`;
+  if (perEl) perEl.textContent = scrubIdx != null ? "" : `• ${pMeta.ar}`;
+  if (scrubEl) {
+    if (scrubIdx != null && tsSec) {
+      scrubEl.textContent = formatCleanPointDate(tsSec, st.timeMode || "date");
+      scrubEl.classList.add("show");
+    } else {
+      scrubEl.classList.remove("show");
+    }
+  }
+  document.querySelectorAll("#pfTfRow .pf-tf-btn").forEach(b => {
+    const act = b.dataset.pfTf === pKey;
+    b.classList.toggle("active", act);
+    b.classList.toggle("down", act && cls === "down");
+  });
+}
+
+function drawPortfolioAreaChart(points, baseVal, scrubIdx = null) {
+  const svg = $("pfAreaSvg");
+  const box = $("pfCanvasBox");
+  const hiPill = $("pfHiPill");
+  const loPill = $("pfLoPill");
+  if (!svg || !box) return;
+
+  if (!state.portfolio.length) {
+    pfLastSvgSig = "NO_PF";
+    box.classList.remove("down-bg");
+    svg.innerHTML = `<text x="300" y="108" text-anchor="middle" fill="#94a3b8" font-size="13.5" font-weight="700" font-family="Cairo, sans-serif">أضف أسهمك بالأسفل لرؤية منحنى أداء محفظتك لحظياً</text>`;
+    if (hiPill) hiPill.style.display = "none";
+    if (loPill) loPill.style.display = "none";
+    pfChartState.coords = [];
+    return;
+  }
+
+  if (!points || points.length < 2) {
+    pfLastSvgSig = "EMPTY";
+    svg.innerHTML = `<text x="300" y="108" text-anchor="middle" fill="#64748b" font-size="13" font-family="Cairo, sans-serif">جاري تجهيز منحنى المحفظة...</text>`;
+    if (hiPill) hiPill.style.display = "none";
+    if (loPill) loPill.style.display = "none";
+    pfChartState.coords = [];
+    return;
+  }
+
+  const pKey = state.pfChartPeriod || "1D";
+  const lastVal = points[points.length - 1].v;
+  const refVal = (baseVal && baseVal > 0) ? baseVal : points[0].v;
+  const sig = `${pKey}|${points.length}|${points[0].ts}|${points[points.length - 1].ts}|${points[0].v.toFixed(1)}|${lastVal.toFixed(1)}|${refVal.toFixed(1)}|${scrubIdx ?? -1}`;
+  if (sig === pfLastSvgSig) return;
+  pfLastSvgSig = sig;
+
+  const isUp = lastVal >= refVal;
+  const strokeCol = isUp ? "#10b981" : "#f43f5e";
+  const gradTop = isUp ? "rgba(16, 185, 129, 0.30)" : "rgba(244, 63, 94, 0.28)";
+  const gradBot = isUp ? "rgba(16, 185, 129, 0.0)"  : "rgba(244, 63, 94, 0.0)";
+  const glowCol = isUp ? "rgba(16, 185, 129, 0.38)" : "rgba(244, 63, 94, 0.38)";
+  box.classList.toggle("down-bg", !isUp);
+
+  const vals = points.map(p => p.v);
+  const rawMax = Math.max(...vals), rawMin = Math.min(...vals);
+  const maxWithBase = Math.max(rawMax, refVal), minWithBase = Math.min(rawMin, refVal);
+  const span = Math.max(maxWithBase - minWithBase, rawMax * 0.004 || 1);
+
+  const W = 600, H = 210;
+  const timeMode = detectSeriesTimeMode(points.map(p => ({ ts: p.ts, c: p.v })));
+  const padT = 18, padB = 26, padL = 8, padR = 14;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const yOf = (v) => padT + ((maxWithBase - v) / span) * plotH;
+  const xOf = (i) => (W - padR) - (i / (points.length - 1)) * plotW;
+
+  const coords = points.map((p, i) => ({ x: xOf(i), y: yOf(p.v), v: p.v, ts: p.ts }));
+  pfChartState.pts = points;
+  pfChartState.baseVal = refVal;
+  pfChartState.coords = coords;
+  pfChartState.timeMode = timeMode;
+  pfChartState.isUp = isUp;
+  pfChartState.period = pKey;
+
+  const linePath = coords.map((pt, i) => `${i === 0 ? "M" : "L"}${pt.x.toFixed(1)},${pt.y.toFixed(1)}`).join(" ");
+  const areaBottom = H - 14;
+  const areaPath = `${linePath} L${coords[coords.length - 1].x.toFixed(1)},${areaBottom} L${coords[0].x.toFixed(1)},${areaBottom} Z`;
+  const baseY = yOf(refVal);
+  const endPt = coords[coords.length - 1];
+
+  const refLabel = pKey === "ALL" ? `التكلفة ${formatCompactNum(refVal)}` : formatCompactNum(refVal);
+  const refPillY = Math.max(14, Math.min(areaBottom - 10, baseY));
+  const refPillW = pKey === "ALL" ? 84 : 58;
+  const refPillSvg = `
+    <rect x="${W - refPillW - 4}" y="${(refPillY - 9).toFixed(1)}" width="${refPillW}" height="18" rx="6" fill="rgba(11,17,32,0.88)" stroke="rgba(148,163,184,0.3)" stroke-width="1" />
+    <text x="${W - refPillW / 2 - 4}" y="${(refPillY + 3.5).toFixed(1)}" text-anchor="middle" fill="#cbd5e1" font-size="9.5" font-weight="800" font-family="Cairo, sans-serif">${refLabel}</text>
+  `;
+
+  let markerSvg = `
+    <circle cx="${endPt.x.toFixed(1)}" cy="${endPt.y.toFixed(1)}" r="7.5" fill="${glowCol}" />
+    <circle cx="${endPt.x.toFixed(1)}" cy="${endPt.y.toFixed(1)}" r="3.8" fill="#ffffff" stroke="${strokeCol}" stroke-width="2.2" />
+  `;
+  if (scrubIdx != null && coords[scrubIdx]) {
+    const sp = coords[scrubIdx];
+    markerSvg = `
+      <line x1="${sp.x.toFixed(1)}" y1="6" x2="${sp.x.toFixed(1)}" y2="${areaBottom}" stroke="rgba(255,255,255,0.28)" stroke-width="1.2" stroke-dasharray="3 3" />
+      <circle cx="${sp.x.toFixed(1)}" cy="${sp.y.toFixed(1)}" r="8" fill="${glowCol}" />
+      <circle cx="${sp.x.toFixed(1)}" cy="${sp.y.toFixed(1)}" r="4" fill="#ffffff" stroke="${strokeCol}" stroke-width="2.2" />
+    `;
+  }
+
+  svg.innerHTML = `
+    <defs>
+      <linearGradient id="pfAreaGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="${gradTop}" />
+        <stop offset="100%" stop-color="${gradBot}" />
+      </linearGradient>
+    </defs>
+    <line x1="${padL}" y1="${baseY.toFixed(1)}" x2="${W - padR}" y2="${baseY.toFixed(1)}" stroke="rgba(148,163,184,0.38)" stroke-width="1.2" stroke-dasharray="3 4" />
+    <path d="${areaPath}" fill="url(#pfAreaGrad)" />
+    <path d="${linePath}" fill="none" stroke="${strokeCol}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+    ${refPillSvg}
+    ${markerSvg}
+  `;
+
+  if (hiPill) { hiPill.textContent = `أعلى ${formatCompactNum(rawMax)}`; hiPill.style.display = "block"; }
+  if (loPill) { loPill.textContent = `أدنى ${formatCompactNum(rawMin)}`; loPill.style.display = "block"; }
+}
+
+async function fetchPortfolioStockSeries(ticker, periodKey, force = false) {
+  const t = String(ticker || "").toUpperCase();
+  const pKey = periodKey || "1D";
+  const pMeta = PF_PERIODS.find(x => x.key === pKey) || PF_PERIODS[0];
+  const cacheKey = `${t}_${pKey}`;
+  const ttl = pKey === "1D" ? 30000 : 300000;
+  const cached = pfStockHistCache.get(cacheKey);
+  if (!force && cached && Date.now() - cached.at < ttl && cached.pts.length >= 2) return cached.pts;
+
+  const extract = (r) => {
+    if (!r?.timestamp || !r.indicators?.quote?.[0]?.close) return [];
+    const ts = r.timestamp, closes = r.indicators.quote[0].close, out = [];
+    for (let i = 0; i < ts.length; i++) {
+      const c = closes[i];
+      if (typeof c === "number" && Number.isFinite(c) && c > 0) out.push({ ts: Math.floor(ts[i]), c });
+    }
+    return out;
+  };
+
+  let pts = [];
+  if (pKey === "1D") {
+    const r = await fetchYahooChartRaw(t, "15m", "5d", true);
+    const raw = extract(r);
+    if (raw.length >= 2) {
+      const lastDay = formatCairoDate(raw[raw.length - 1].ts);
+      const same = raw.filter(p => formatCairoDate(p.ts) === lastDay);
+      pts = same.length >= 2 ? same : raw.slice(-16);
+    }
+  } else {
+    const r = await fetchYahooChartRaw(t, pMeta.interval, pMeta.range, false);
+    pts = extract(r);
+    if (pts.length < 3 && pKey === "1W") {
+      const r2 = await fetchYahooChartRaw(t, "1d", "1mo", false);
+      pts = extract(r2).slice(-7);
+    }
+  }
+  if (pts.length >= 2) pfStockHistCache.set(cacheKey, { pts, at: Date.now() });
+  return pts;
+}
+
+async function loadPortfolioChartPeriod(periodKey = null, force = false) {
+  const pKey = periodKey || state.pfChartPeriod || "1D";
+  state.pfChartPeriod = pKey;
+  document.querySelectorAll("#pfTfRow .pf-tf-btn").forEach(b => b.classList.toggle("active", b.dataset.pfTf === pKey));
+
+  if (!state.portfolio.length) {
+    drawPortfolioAreaChart([], 0, null);
+    updatePfHeaderNumbers(null);
+    return;
+  }
+
+  const myToken = ++pfLoadToken;
+  if ($("pfChartLoading")) $("pfChartLoading").classList.add("show");
+
+  // Compute current snapshot totals
+  let totalCost = 0, totalVal = 0, totalPrevVal = 0;
+  const holdings = state.portfolio.map(item => {
+    const live = getLivePriceForPortfolio(item.ticker);
+    const curP = live && live.price > 0 ? live.price : item.buyPrice;
+    const dayPct = live ? Number(live.chg || 0) : 0;
+    const prevP = dayPct !== -100 ? curP / (1 + dayPct / 100) : curP;
+    totalCost += item.qty * item.buyPrice;
+    totalVal += item.qty * curP;
+    totalPrevVal += item.qty * prevP;
+    return { ...item, curP, prevP, dayPct };
+  });
+
+  pfChartState.totalVal = totalVal;
+  pfChartState.totalCost = totalCost;
+  pfChartState.totalDayDelta = totalVal - totalPrevVal;
+
+  // Fetch historical series in parallel (up to 15 holdings)
+  const fetched = await Promise.all(
+    holdings.slice(0, 15).map(h => fetchPortfolioStockSeries(h.ticker, pKey, force).catch(() => []))
+  );
+  if (myToken !== pfLoadToken) return;
+  if ($("pfChartLoading")) $("pfChartLoading").classList.remove("show");
+
+  // Build aligned timeline across all holdings
+  const tsSet = new Set();
+  const seriesMaps = holdings.map((h, idx) => {
+    const arr = fetched[idx] || [];
+    const bucketSize = pKey === "1D" ? 900 : (pKey === "1W" ? 3600 : 86400);
+    const m = new Map();
+    for (const p of arr) {
+      const b = pKey === "1D" || pKey === "1W" ? Math.floor(p.ts / bucketSize) * bucketSize : Math.floor(Date.parse(formatCairoDate(p.ts) + "T12:00:00Z") / 1000);
+      m.set(b, p.c);
+      tsSet.add(b);
+    }
+    return { h, map: m, firstVal: arr.length ? arr[0].c : h.curP };
+  });
+
+  let sortedTs = Array.from(tsSet).sort((a, b) => a - b);
+  let portfolioPts = [];
+  const nowSec = Math.floor(Date.now() / 1000);
+
+  if (sortedTs.length >= 2) {
+    const lastKnown = seriesMaps.map(sm => sm.firstVal);
+    portfolioPts = sortedTs.map(ts => {
+      let sum = 0;
+      for (let k = 0; k < seriesMaps.length; k++) {
+        const sm = seriesMaps[k];
+        if (sm.map.has(ts)) lastKnown[k] = sm.map.get(ts);
+        sum += lastKnown[k] * sm.h.qty;
+      }
+      return { ts, v: sum };
+    });
+    // Ensure final point matches live totalVal
+    const lastPt = portfolioPts[portfolioPts.length - 1];
+    if (nowSec - lastPt.ts > (pKey === "1D" ? 300 : 43200)) {
+      portfolioPts.push({ ts: nowSec, v: totalVal });
+    } else {
+      lastPt.v = totalVal;
+    }
+    // For 1D, prepend previous close anchor if session opened cleanly
+    if (pKey === "1D" && totalPrevVal > 0 && portfolioPts.length >= 2) {
+      const openTs = portfolioPts[0].ts - 900;
+      portfolioPts.unshift({ ts: openTs, v: totalPrevVal });
+    }
+  } else {
+    // Fallback curve when historical API is sparse
+    const startVal = pKey === "1D" ? totalPrevVal : totalCost;
+    const daysMap = { "1D": 0.2, "1W": 7, "1M": 30, "3M": 90, "6M": 180, "1Y": 365, "ALL": 365 };
+    const spanSec = Math.round((daysMap[pKey] || 30) * 86400);
+    const steps = 12;
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const wave = Math.sin(t * Math.PI * 2.2) * (Math.abs(totalVal - startVal) * 0.08);
+      const val = i === 0 ? startVal : (i === steps ? totalVal : startVal + (totalVal - startVal) * t + wave);
+      portfolioPts.push({ ts: nowSec - Math.round((1 - t) * spanSec), v: Math.max(0.01, val) });
+    }
+  }
+
+  const baseVal = pKey === "ALL" ? (totalCost > 0 ? totalCost : portfolioPts[0].v) : (pKey === "1D" ? totalPrevVal : portfolioPts[0].v);
+  pfLastSvgSig = "";
+  drawPortfolioAreaChart(portfolioPts, baseVal, null);
+  updatePfHeaderNumbers(null);
+}
+
+function bindPortfolioChartScrub() {
+  const box = $("pfCanvasBox");
+  if (!box || box.__pfScrubBound) return;
+  box.__pfScrubBound = true;
+  let scrubbing = false;
+  const scrubAt = (clientX) => {
+    const coords = pfChartState.coords || [];
+    if (coords.length < 2) return;
+    const rect = box.getBoundingClientRect();
+    const rel = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)));
+    const targetX = rel * 600;
+    let idx = 0, bestDist = Infinity;
+    for (let i = 0; i < coords.length; i++) {
+      const d = Math.abs(coords[i].x - targetX);
+      if (d < bestDist) { bestDist = d; idx = i; }
+    }
+    drawPortfolioAreaChart(pfChartState.pts, pfChartState.baseVal, idx);
+    updatePfHeaderNumbers(idx);
+  };
+  const endScrub = () => {
+    if (!scrubbing) return;
+    scrubbing = false;
+    drawPortfolioAreaChart(pfChartState.pts, pfChartState.baseVal, null);
+    updatePfHeaderNumbers(null);
+  };
+  box.addEventListener("pointerdown", e => { scrubbing = true; scrubAt(e.clientX); });
+  box.addEventListener("pointermove", e => { if (scrubbing || e.pointerType === "mouse") scrubAt(e.clientX); });
+  box.addEventListener("pointerup", endScrub);
+  box.addEventListener("pointercancel", endScrub);
+  box.addEventListener("pointerleave", endScrub);
+}
+
 function renderPortfolioPage() {
   const listEl = $("pfHoldingsList");
   const donutWrap = $("pfDonutWrap");
   if (!listEl) return;
+  bindPortfolioChartScrub();
   if ($("menuPfCount")) $("menuPfCount").textContent = String(state.portfolio.length);
   if ($("pfStocksCount")) $("pfStocksCount").textContent = String(state.portfolio.length);
 
   if (!state.portfolio.length) {
-    if ($("pfTotalVal")) $("pfTotalVal").textContent = "0";
     if ($("pfTotalCost")) $("pfTotalCost").textContent = "0 ج.م";
     if ($("pfDayChange")) { $("pfDayChange").textContent = "0 ج.م"; $("pfDayChange").className = "pf-mini-val"; }
-    if ($("pfTotalPnl")) { $("pfTotalPnl").textContent = "0 ج.م (0.0%)"; $("pfTotalPnl").className = "pf-pnl-pill"; }
+    if ($("pfOverallPnlStat")) { $("pfOverallPnlStat").textContent = "0 ج.م"; $("pfOverallPnlStat").className = "pf-mini-val"; }
     if (donutWrap) donutWrap.style.display = "none";
-    listEl.innerHTML = `<div class="movers-empty" style="padding:26px 12px;">💼 محفظتك فارغة حالياً — أضف أول سهم فوق وهنحسبلك الأرباح اليومية والإجمالية وتوزيع القطاعات لحظياً.</div>`;
+    listEl.innerHTML = `<div class="movers-empty" style="padding:26px 12px;">💼 محفظتك فارغة حالياً — أضف أول سهم فوق وهنرسملك منحنى التغير والأرباح اليومية والإجمالية لحظياً.</div>`;
+    drawPortfolioAreaChart([], 0, null);
+    updatePfHeaderNumbers(null);
     return;
   }
 
@@ -9658,37 +9242,29 @@ function renderPortfolioPage() {
     const sec = info.sector || "أخرى";
     sectorTotals.set(sec, (sectorTotals.get(sec) || 0) + val);
 
-    const cls = pnl > 0 ? "up" : pnl < 0 ? "down" : "flat";
+    const cls = pnl > 0.01 ? "up" : pnl < -0.01 ? "down" : "flat";
     const sign = pnl > 0 ? "+" : "";
-    const dCls = dayPct > 0 ? "up" : dayPct < 0 ? "down" : "flat";
+    const tri = cls === "up" ? " ▲" : cls === "down" ? " ▼" : "";
     const dSign = dayPct > 0 ? "+" : "";
-    return `<div class="pf-card-item">
-      <div class="pf-card-top">
-        <div class="pf-item-left" data-pf-open="${item.ticker}">
-          ${buildStockLogoHtml(item.ticker)}
-          <div class="scr-info">
-            <div class="scr-name">${info.name}</div>
-            <div class="scr-meta"><span class="row-ticker">${item.ticker}</span><span>• ${item.qty.toLocaleString("en-US")} سهم</span><span class="mover-chg ${dCls}" style="font-size:9.5px;padding:1px 5px;">اليوم ${dSign}${dayPct.toFixed(2)}%</span></div>
+    return `<div class="pf-telda-row">
+      <div class="pf-telda-row-right" data-pf-open="${item.ticker}">
+        ${buildStockLogoHtml(item.ticker, "xl")}
+        <div class="pf-telda-row-info">
+          <div class="pf-telda-row-top">
+            <span class="pf-telda-tk" dir="ltr">${item.ticker}</span>
+            <span class="pf-telda-qty">${item.qty.toLocaleString("en-US")} سهم</span>
           </div>
-        </div>
-        <div style="display:inline-flex;align-items:center;gap:6px;flex-shrink:0;">
-          <span class="stock-spark-pill ${dCls}" style="width:54px;height:26px;">${buildMiniSparklineHtml(dayPct, item.ticker, "md")}</span>
-          <button type="button" class="pf-del-btn" data-pf-del="${idx}" title="حذف من المحفظة">✕</button>
+          <div class="pf-telda-name">${info.name}</div>
+          <div class="pf-telda-avg">متوسط ${formatEgpPrice(item.buyPrice)} ← حالي ${formatEgpPrice(curP)}</div>
         </div>
       </div>
-      <div class="pf-card-bottom">
-        <div class="pf-cell">
-          <span class="pf-cell-lbl">متوسط / الحالي</span>
-          <span class="pf-cell-val">${item.buyPrice.toFixed(2)} → ${curP.toFixed(2)}</span>
+      <div class="pf-telda-row-left">
+        <div class="pf-telda-nums">
+          <span class="pf-telda-val" dir="ltr">EGP ${formatPfMoney(val, val >= 10000 ? 0 : 2)}</span>
+          <span class="pf-telda-pnl ${cls}" dir="ltr">${sign}${Math.round(pnl).toLocaleString("en-US")} (${Math.abs(pnlPct).toFixed(1)}%${tri})</span>
+          <span class="pf-telda-day" dir="ltr">اليوم ${dSign}${dayPct.toFixed(2)}%</span>
         </div>
-        <div class="pf-cell">
-          <span class="pf-cell-lbl">القيمة الحالية</span>
-          <span class="pf-cell-val">${Math.round(val).toLocaleString("en-US")} ج</span>
-        </div>
-        <div class="pf-cell">
-          <span class="pf-cell-lbl">الربح / الخسارة</span>
-          <span class="pf-cell-val ${cls}">${sign}${Math.round(pnl).toLocaleString("en-US")} (${sign}${pnlPct.toFixed(1)}%)</span>
-        </div>
+        <button type="button" class="pf-del-btn" data-pf-del="${idx}" title="حذف من المحفظة">✕</button>
       </div>
     </div>`;
   }).join("");
@@ -9700,19 +9276,22 @@ function renderPortfolioPage() {
   const sign = totalPnl > 0 ? "+" : "";
   const daySign = totalDayDelta > 0 ? "+" : "";
 
-  if ($("pfTotalVal")) $("pfTotalVal").textContent = Math.round(totalVal).toLocaleString("en-US");
+  pfChartState.totalVal = totalVal;
+  pfChartState.totalCost = totalCost;
+  pfChartState.totalDayDelta = totalDayDelta;
+
   if ($("pfTotalCost")) $("pfTotalCost").textContent = `${Math.round(totalCost).toLocaleString("en-US")} ج.م`;
   if ($("pfDayChange")) {
     $("pfDayChange").textContent = `${daySign}${Math.round(totalDayDelta).toLocaleString("en-US")} ج`;
     $("pfDayChange").className = "pf-mini-val " + (totalDayDelta > 0 ? "up" : totalDayDelta < 0 ? "down" : "");
   }
-  if ($("pfTotalPnl")) {
-    $("pfTotalPnl").textContent = `${sign}${Math.round(totalPnl).toLocaleString("en-US")} ج.م (${sign}${totalPnlPct.toFixed(2)}%)`;
-    $("pfTotalPnl").className = "pf-pnl-pill " + (totalPnl > 0 ? "up" : totalPnl < 0 ? "down" : "");
+  if ($("pfOverallPnlStat")) {
+    $("pfOverallPnlStat").textContent = `${sign}${Math.round(totalPnl).toLocaleString("en-US")} (${sign}${totalPnlPct.toFixed(1)}%)`;
+    $("pfOverallPnlStat").className = "pf-mini-val " + (totalPnl > 0 ? "up" : totalPnl < 0 ? "down" : "");
   }
   if ($("pfLastUpdatedTxt")) {
     const tStr = new Intl.DateTimeFormat("ar-EG", { timeZone: "Africa/Cairo", hour: "2-digit", minute: "2-digit" }).format(new Date());
-    $("pfLastUpdatedTxt").textContent = `آخر تحديث ${tStr}`;
+    $("pfLastUpdatedTxt").textContent = `آخر تحديث ${tStr} • اسحب على الشارت لرؤية التغير في أي وقت`;
   }
 
   // Render Donut Chart + Sector Percentage Bars
@@ -9737,6 +9316,8 @@ function renderPortfolioPage() {
     if ($("pfDonutSvg")) $("pfDonutSvg").innerHTML = circles.join("");
     if ($("pfSectorLegend")) $("pfSectorLegend").innerHTML = legRows.join("");
   }
+
+  loadPortfolioChartPeriod(state.pfChartPeriod, false);
 }
 
 function openPortfolioPage() {
@@ -9744,6 +9325,7 @@ function openPortfolioPage() {
   if (dl && !dl.children.length) {
     dl.innerHTML = STOCKS.map(s => `<option value="${s.ticker}">${s.name}</option>`).join("");
   }
+  bindPortfolioChartScrub();
   if (!state.moversData) fetchMarketMovers(false, true).then(renderPortfolioPage);
   else renderPortfolioPage();
 }
@@ -9853,31 +9435,6 @@ markLocalChange(true); syncUserToCloud(true);
 renderProScriptsUI();
 runActiveProScripts();
 };
-if ($("proFibControls")) {
-$("proFibControls").onclick = e => {
-const lenBtn = e.target.closest("[data-fib-len]");
-if (lenBtn) {
-state.fibLookback = Number(lenBtn.dataset.fibLen) || 90;
-localStorage.setItem(LS.FIB_LEN, String(state.fibLookback));
-syncFibControlsUI();
-runActiveProScripts();
-return;
-}
-if (e.target.closest("#fibExtToggleBtn")) {
-state.fibShowExt = !state.fibShowExt;
-localStorage.setItem(LS.FIB_EXT, state.fibShowExt ? "1" : "0");
-syncFibControlsUI();
-runActiveProScripts();
-}
-};
-}
-if ($("scalpLinesToggleBtn")) {
-$("scalpLinesToggleBtn").onclick = () => {
-state.scalpShowLevels = !state.scalpShowLevels;
-localStorage.setItem(LS.SCALP_LINES, state.scalpShowLevels ? "1" : "0");
-computeAndRenderProScalpGuide(currentProBars);
-};
-}
 $("proCodeArea").addEventListener("keydown", e => {
 if (e.key === "Tab") {
 e.preventDefault();
@@ -10093,7 +9650,13 @@ if ($("pfRefreshPricesBtn")) $("pfRefreshPricesBtn").onclick = async () => {
   b.textContent = "⏳...";
   await fetchMarketMovers(true, true);
   renderPortfolioPage();
+  await loadPortfolioChartPeriod(state.pfChartPeriod, true);
   b.textContent = "↻ تحديث";
+};
+if ($("pfTfRow")) $("pfTfRow").onclick = e => {
+  const btn = e.target.closest("[data-pf-tf]");
+  if (!btn) return;
+  loadPortfolioChartPeriod(btn.dataset.pfTf, false);
 };
 if ($("pfTickerInput")) $("pfTickerInput").oninput = () => {
   const tk = ($("pfTickerInput").value || "").trim().toUpperCase().replace(/^EGX:/i, "").replace(/[^A-Z0-9]/g, "");
