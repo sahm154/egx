@@ -178,23 +178,19 @@
     .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
     .indices-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
     @media (max-width: 820px) { .indices-grid { grid-template-columns: repeat(2, 1fr); } }
-    .index-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 13px; padding: 10px 11px; display: flex; flex-direction: column; gap: 7px; cursor: pointer; transition: 0.2s; min-width: 0; }
+    .index-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 13px; padding: 10px 11px; display: flex; flex-direction: row; align-items: stretch; justify-content: space-between; gap: 8px; cursor: pointer; transition: 0.2s; min-width: 0; }
     .index-card:hover { border-color: var(--border-strong); transform: translateY(-1px); }
     .index-card.active { border-color: var(--emerald); background: linear-gradient(135deg, var(--bg-card), rgba(16, 185, 129, 0.1)); }
     .index-card.shariah.active { border-color: var(--gold); background: linear-gradient(135deg, var(--bg-card), rgba(245, 158, 11, 0.11)); }
-    .index-card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; }
-    .index-card-bottom {
-      display: flex; align-items: center; justify-content: space-between; gap: 6px;
-      direction: rtl; padding-top: 6px; border-top: 1px dashed rgba(255, 255, 255, 0.07);
-    }
-    [data-theme="light"] .index-card-bottom { border-top-color: rgba(15, 23, 42, 0.08); }
-    .index-pts-wrap { display: inline-flex; align-items: baseline; gap: 4px; min-width: 0; }
-    .index-pts-val { font-size: 13.5px; font-weight: 800; color: var(--text); direction: ltr; }
-    .index-pts-lbl { font-size: 9.5px; font-weight: 700; color: var(--text-muted); }
-    .index-info { min-width: 0; flex: 1; }
-    .index-name { font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .index-card-right { display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 7px; min-width: 0; flex: 1; }
+    .index-card-quote { display: flex; flex-direction: column; align-items: flex-end; justify-content: flex-start; gap: 5px; flex-shrink: 0; text-align: left; }
+    .index-card-quote .mover-chg { direction: ltr; padding: 2px 7px; font-size: 10.5px; }
+    .idx-spark-under { display: inline-flex; align-items: center; justify-content: flex-start; margin-top: 1px; }
+    .index-pts-val { font-size: 13.5px; font-weight: 800; color: var(--text); direction: ltr; line-height: 1.25; white-space: nowrap; }
+    .index-info { min-width: 0; width: 100%; }
+    .index-name { font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.25; }
     .index-card.shariah .index-name { color: var(--gold); }
-    .index-sub { font-size: 10.5px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .index-sub { font-size: 10.5px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
     .index-filter-btn { padding: 4px 9px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--bg-elevated); font-size: 11px; font-weight: 700; cursor: pointer; flex-shrink: 0; transition: 0.15s; }
     .index-filter-btn:hover { background: var(--emerald); color: #04130d; border-color: var(--emerald); }
     .chart-topbar { padding: 10px 12px; border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; background: var(--bg-elevated); }
@@ -1208,11 +1204,14 @@
       .market-pill .mkt-timer { display: none; }
       .home-pref-btn { height: 29px; padding: 0 8px; font-size: 10.5px; }
       .indices-grid, .macro-grid, .movers-dual-grid { gap: 6px; }
-      .index-card { padding: 8px 9px; gap: 5px; }
-      .index-name, .macro-name { font-size: 12px; }
-      .index-sub { font-size: 10px; }
+      .index-card { padding: 9px 9px; gap: 5px; }
+      .index-card-right { gap: 6px; }
+      .index-card-quote { gap: 4px; }
+      .index-card-quote .mover-chg { font-size: 10px; padding: 2px 6px; }
+      .index-name, .macro-name { font-size: 11.8px; }
+      .index-sub { font-size: 9.8px; }
       .index-filter-btn { padding: 3px 7px; font-size: 10px; }
-      .index-pts-val, .chart-live-price { font-size: 12.5px; }
+      .index-pts-val, .chart-live-price { font-size: 12.2px; }
       .index-pts-lbl, .pulse-live-badge span.en { display: none; }
       .macro-card { padding: 9px; gap: 4px; }
       .macro-ico { width: 22px; height: 22px; font-size: 12px; }
@@ -2143,42 +2142,46 @@
         </div>
       </div>
 
-    <!-- المؤشرات (النقط تحت ع اليمين + نسبة التغير تحت ع الشمال) -->
+    <!-- المؤشرات (اليمين: الاسم وتحته شكل المنحنى | اليسار: السعر وتحته نسبة التغير) -->
     <section class="indices-grid" id="indicesGrid">
       <div class="index-card" data-index-ticker="EGX30">
-        <div class="index-card-top">
+        <div class="index-card-right">
           <div class="index-info"><div class="index-name">EGX 30</div><div class="index-sub">المؤشر الرئيسي</div></div>
+          <span class="mini-spark-slot idx-spark-under" id="idxSpark-EGX30"></span>
         </div>
-        <div class="index-card-bottom">
-          <span class="index-pts-wrap"><span class="index-pts-val" id="idxPts-EGX30">—</span><span class="index-pts-lbl">نقطة</span></span>
-          <span class="idx-chg-group"><span class="mini-spark-slot" id="idxSpark-EGX30"></span><span class="mover-chg flat" id="idxChg-EGX30">—</span></span>
+        <div class="index-card-quote">
+          <span class="index-pts-val" id="idxPts-EGX30">—</span>
+          <span class="mover-chg flat" id="idxChg-EGX30" dir="ltr">—</span>
         </div>
       </div>
       <div class="index-card" data-index-ticker="EGX70EWI">
-        <div class="index-card-top">
+        <div class="index-card-right">
           <div class="index-info"><div class="index-name">EGX 70 EWI</div><div class="index-sub">المتوسطة والصغيرة</div></div>
+          <span class="mini-spark-slot idx-spark-under" id="idxSpark-EGX70EWI"></span>
         </div>
-        <div class="index-card-bottom">
-          <span class="index-pts-wrap"><span class="index-pts-val" id="idxPts-EGX70EWI">—</span><span class="index-pts-lbl">نقطة</span></span>
-          <span class="idx-chg-group"><span class="mini-spark-slot" id="idxSpark-EGX70EWI"></span><span class="mover-chg flat" id="idxChg-EGX70EWI">—</span></span>
+        <div class="index-card-quote">
+          <span class="index-pts-val" id="idxPts-EGX70EWI">—</span>
+          <span class="mover-chg flat" id="idxChg-EGX70EWI" dir="ltr">—</span>
         </div>
       </div>
       <div class="index-card" data-index-ticker="EGX100EWI">
-        <div class="index-card-top">
+        <div class="index-card-right">
           <div class="index-info"><div class="index-name">EGX 100 EWI</div><div class="index-sub">الأوسع نطاقاً</div></div>
+          <span class="mini-spark-slot idx-spark-under" id="idxSpark-EGX100EWI"></span>
         </div>
-        <div class="index-card-bottom">
-          <span class="index-pts-wrap"><span class="index-pts-val" id="idxPts-EGX100EWI">—</span><span class="index-pts-lbl">نقطة</span></span>
-          <span class="idx-chg-group"><span class="mini-spark-slot" id="idxSpark-EGX100EWI"></span><span class="mover-chg flat" id="idxChg-EGX100EWI">—</span></span>
+        <div class="index-card-quote">
+          <span class="index-pts-val" id="idxPts-EGX100EWI">—</span>
+          <span class="mover-chg flat" id="idxChg-EGX100EWI" dir="ltr">—</span>
         </div>
       </div>
       <div class="index-card shariah" data-index-ticker="SHARIAH">
-        <div class="index-card-top">
+        <div class="index-card-right">
           <div class="index-info"><div class="index-name">EGX 33 الشريعة</div><div class="index-sub">المتوافق شرعياً</div></div>
+          <span class="mini-spark-slot idx-spark-under" id="idxSpark-SHARIAH"></span>
         </div>
-        <div class="index-card-bottom">
-          <span class="index-pts-wrap"><span class="index-pts-val" id="idxPts-SHARIAH">—</span><span class="index-pts-lbl">نقطة</span></span>
-          <span class="idx-chg-group"><span class="mini-spark-slot" id="idxSpark-SHARIAH"></span><span class="mover-chg flat" id="idxChg-SHARIAH">—</span></span>
+        <div class="index-card-quote">
+          <span class="index-pts-val" id="idxPts-SHARIAH">—</span>
+          <span class="mover-chg flat" id="idxChg-SHARIAH" dir="ltr">—</span>
         </div>
       </div>
     </section>
@@ -2789,7 +2792,7 @@
       <section class="card">
         <div class="section-head">
           <div class="section-title">📈 أسهمي الحالية</div>
-          <span class="section-sub">اضغط على تعديل لتحديث الكمية أو متوسط السعر</span>
+          <span class="section-sub">اضغط على السهم لفتح شارته أو ✏️ للتعديل</span>
         </div>
         <div class="pf-section-pad">
           <div class="pf-list" id="pfHoldingsList"></div>
@@ -7626,7 +7629,7 @@ const ptsEl = $("idxPts-" + key);
 const chgEl = $("idxChg-" + key);
 if (!item || !ptsEl || !chgEl) return;
 if (key === "SHARIAH" && item.tvSymbol && INDICES_META.SHARIAH) INDICES_META.SHARIAH.tvSymbol = item.tvSymbol;
-const lblEl = ptsEl.nextElementSibling;
+const lblEl = ptsEl.nextElementSibling && ptsEl.nextElementSibling.classList && ptsEl.nextElementSibling.classList.contains("index-pts-lbl") ? ptsEl.nextElementSibling : null;
 if (item.points != null && Number.isFinite(Number(item.points)) && Number(item.points) > 0) {
 ptsEl.textContent = Number(item.points).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 if (lblEl) lblEl.style.display = "";
@@ -7641,7 +7644,7 @@ chgEl.textContent = `${chg > 0 ? "+" : ""}${chg.toFixed(2)}%`;
 const spEl = $("idxSpark-" + key);
 if (spEl && spEl.dataset.dir !== dir) {
 spEl.dataset.dir = dir;
-spEl.innerHTML = buildMiniSparklineHtml(chg, key, "xs");
+spEl.innerHTML = buildMiniSparklineHtml(chg, key, "md");
 }
 });
 }
@@ -9400,7 +9403,7 @@ function renderPortfolioPage(skipChartLoad = false) {
       </div>` : "";
     return `<div class="pf-telda-item">
       <div class="pf-telda-row">
-        <div class="pf-telda-row-right" data-pf-edit-toggle="${idx}" title="اضغط لتعديل الكمية أو السعر">
+        <div class="pf-telda-row-right" data-pf-open="${item.ticker}" title="اضغط لفتح شاشة السهم">
           ${buildStockLogoHtml(item.ticker, "xl")}
           <div class="pf-telda-row-info">
             <div class="pf-telda-row-top">
@@ -9412,7 +9415,7 @@ function renderPortfolioPage(skipChartLoad = false) {
           </div>
         </div>
         <div class="pf-telda-row-left">
-          <div class="pf-telda-nums">
+          <div class="pf-telda-nums" data-pf-open="${item.ticker}" style="cursor:pointer;" title="اضغط لفتح شاشة السهم">
             <span class="pf-telda-val" dir="ltr">EGP ${formatPfMoney(val, val >= 10000 ? 0 : 2)}</span>
             <span class="pf-telda-pnl ${cls}" dir="ltr">${sign}${Math.round(pnl).toLocaleString("en-US")} (${Math.abs(pnlPct).toFixed(1)}%${tri})</span>
             <span class="pf-telda-day" dir="ltr">اليوم ${dSign}${dayPct.toFixed(2)}%</span>
@@ -9891,6 +9894,11 @@ if ($("pfHoldingsList")) $("pfHoldingsList").onclick = e => {
     if (pfEditingIdx !== null) {
       setTimeout(() => $(`pfEditQty-${pfEditingIdx}`)?.focus(), 30);
     }
+    return;
+  }
+  const openEl = e.target.closest("[data-pf-open]");
+  if (openEl) {
+    selectStock(openEl.dataset.pfOpen, true, true, true);
   }
 };
 if ($("pfAskAiBtn")) $("pfAskAiBtn").onclick = () => {
