@@ -1334,8 +1334,10 @@ const stripped=String(code||"")
 .replace(/\/\*[\s\S]*?\*\//g,"")
 .replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g,'""');
 if(/\/\/@version\s*=/.test(code))return true;
-if(/\b(study|indicator|strategy|plotshape|plotchar|alertcondition|bgcolor|barcolor|fill|plotcandle|plotbar)\s*\(/.test(stripped))return true;
-if(/\b(ta|math|input|color|shape|location|size|strategy|barstate|syminfo|timeframe|label|line|box|table|array|request|str|ticker)\.[a-zA-Z_]/.test(stripped))return true;
+if(/^\s*import\s+[A-Za-z_][\w./]*\s+as\s+[a-zA-Z_]\w*/m.test(stripped))return true;
+if(/^\s*method\s+[a-zA-Z_]\w*\s*\(/m.test(stripped))return true;
+if(/\b(study|indicator|strategy|plotshape|plotchar|alertcondition|bgcolor|barcolor|fill|plotcandle|plotbar|polyline)\s*\(/.test(stripped))return true;
+if(/\b(ta|math|input|color|shape|location|size|strategy|barstate|syminfo|timeframe|label|line|box|table|array|map|matrix|request|str|ticker|polyline)\.[a-zA-Z_]/.test(stripped))return true;
 if(/\binput\s*\(/.test(stripped))return true;
 if(/:=/.test(stripped))return true;
 if(/=\s*#[0-9a-fA-F]{6,8}\b/.test(stripped))return true;
@@ -2828,6 +2830,21 @@ console.warn("Pine stmt skip:",text.slice(0,80),stmtErr);
 }
 return lastVal;
 };
+const importedLibs=[];
+code=code.replace(/^[ \t]*import\s+([A-Za-z_][\w./]*)\s+as\s+([a-zA-Z_]\w*).*$/gm,(_,libPath,alias)=>{
+importedLibs.push({libPath,alias});
+return "// [compat] skipped external import: " + libPath + " (" + alias + ")";
+});
+code=code.replace(/^[ \t]*method\s+([a-zA-Z_]\w*)\s*\(([^)]*)\)\s*(=>)?/gm,(full,mName,rawParams,arrow)=>{
+const cleanParams=rawParams.split(",").map(p=>p.trim()).filter(Boolean).map(p=>{
+const parts=p.split(/\s+/);
+return parts[parts.length-1];
+}).join(", ");
+return arrow ? `${mName} = (${cleanParams}) =>` : `function ${mName}(${cleanParams})`;
+});
+code=code.replace(/\binput\.enum\s*\(\s*([^,)]+)/g,"($1)");
+code=code.replace(/\bmap\.new\s*(?:<[^>]+>)?\s*\(\s*\)/g,"[]");
+const hasExternalPatternLib=importedLibs.some(x=>/pattern|zigzag|linewrapper|chartpattern|trendoscope/i.test(x.libPath));
 let syntaxHint="";
 {
 let pBal=0,bBal=0,firstUnclosedLine=-1;
@@ -3352,7 +3369,43 @@ if(plotsAdded)parts.push(`${plotsAdded} خطوط`);
 if(signalsAdded)parts.push(`${signalsAdded} إشارة`);
 if(linesAdded)parts.push(`${linesAdded} مستويات`);
 if(barColorsCount)parts.push(`تلوين ${barColorsCount} شمعة`);
-if(totalDrawn===0&&drawCallsCount===0){
+if(totalDrawn===0&&hasExternalPatternLib&&len>=15){
+const pvt=env.pivots(5,5);
+const lastC=env.close[len-1];
+const resLvls=pvt.highs.map(h=>h.price).filter(v=>v>lastC).sort((a,b)=>a-b);
+const supLvls=pvt.lows.map(l=>l.price).filter(v=>v<lastC).sort((a,b)=>b-a);
+const pickNear=(arr,limit)=>{
+const out=[];
+for(const v of arr){
+if(!out.some(u=>Math.abs(u-v)/Math.max(1e-6,v)<0.02))out.push(v);
+if(out.length>=limit)break;
+}
+return out;
+};
+pickNear(resLvls,2).forEach((lvl,i)=>{env.hline(lvl,{title:"مقاومة "+(i+1),color:"#f43f5e",style:"dashed",width:1});linesAdded++;});
+pickNear(supLvls,2).forEach((lvl,i)=>{env.hline(lvl,{title:"دعم "+(i+1),color:"#10b981",style:"dashed",width:1});linesAdded++;});
+const zigPts=new Array(len).fill(null);
+const combined=[...pvt.highs.map(h=>({...h,dir:1})),...pvt.lows.map(l=>({...l,dir:-1}))].sort((a,b)=>a.index-b.index);
+for(const pt of combined){
+zigPts[pt.index]=pt.price;
+env.mark(pt.index,{
+position:pt.dir>0?"aboveBar":"belowBar",
+color:pt.dir>0?"#f59e0b":"#10b981",
+shape:pt.dir>0?"circle":"circle",
+text:pt.dir>0?"H":"L"
+});
+signalsAdded++;
+}
+const nonNull=combined.map(pt=>({time:env.time[pt.index],value:pt.price}));
+if(nonNull.length>=2){
+const zSeries=new Array(len).fill(null);
+combined.forEach(pt=>{zSeries[pt.index]=pt.price;});
+env.plot(zSeries,{title:"ZigZag بديل",color:"#38bdf8",width:2,style:"solid"});
+plotsAdded++;
+}
+const libNames=importedLibs.map(x=>x.libPath).join(", ");
+env.log(`تم تشغيل وضع التوافق التلقائي (تعويض مكتبات خارجية: ${libNames}) — رسم ${plotsAdded} خط، ${linesAdded} مستويات، ${signalsAdded} قمم/قيعان`);
+}else if(totalDrawn===0&&drawCallsCount===0){
 throw new Error("لم يتم رسم أي إشارة أو خط — تأكد أن الكود منسوخ سليم بدون تداخل سطور");
 }
 if(!parts.length)parts.push("نشط (لا توجد إشارات مطابقة حالياً)");
