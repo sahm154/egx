@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>سهم - Sahm</title>
-  <meta name="theme-color" content="#050811" />
+  <meta name="theme-color" content="#0b0b0d" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -1561,6 +1561,635 @@
     body.auth-locked #menuMcpBtn,
     body.auth-locked #menuRefreshBtn,
     body.auth-locked #moreMenuDropdown .menu-divider { display: none !important; }
+
+    /* ==================== تصميم سهم الأنيق والرايق (Sleek OLED Minimalist) ==================== */
+    :root {
+      --bg: #0b0b0d;
+      --bg-card: #111113;
+      --bg-elevated: #17171a;
+      --bg-input: #151518;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text: #ffffff;
+      --text-muted: #8e8e93;
+      --emerald: #22c55e;
+      --emerald-dim: rgba(34, 197, 94, 0.12);
+      --gold: #eab308;
+      --gold-dim: rgba(234, 179, 8, 0.12);
+      --red: #ef4444;
+      --red-dim: rgba(239, 68, 68, 0.12);
+      --blue: #60a5fa;
+      --blue-dim: rgba(96, 165, 250, 0.12);
+      --purple: #a78bfa;
+      --purple-dim: rgba(167, 139, 250, 0.12);
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+      --radius: 16px;
+    }
+    [data-theme="light"] {
+      --bg: #f5f5f7;
+      --bg-card: #ffffff;
+      --bg-elevated: #f5f5f7;
+      --bg-input: #efeff2;
+      --border: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.14);
+      --text: #111113;
+      --text-muted: #6e6e73;
+      --emerald: #16a34a;
+      --emerald-dim: rgba(22, 163, 74, 0.1);
+      --red: #dc2626;
+      --red-dim: rgba(220, 38, 38, 0.1);
+      --shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    body {
+      background: var(--bg) !important;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* الهيدر العلوي الرايق (بسيط وبدون دوشة) */
+    .header {
+      background: rgba(11, 11, 13, 0.9) !important;
+      border-bottom: 1px solid var(--border);
+      padding: calc(env(safe-area-inset-top, 0px) + 10px) 14px 10px;
+    }
+    [data-theme="light"] .header { background: rgba(245, 245, 247, 0.92) !important; }
+    .icon-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text);
+      border-radius: 50%;
+      width: 36px; height: 36px;
+    }
+    .icon-btn:hover, .icon-btn.active {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: transparent;
+      color: var(--text);
+    }
+    [data-theme="light"] .icon-btn:hover, [data-theme="light"] .icon-btn.active {
+      background: rgba(0, 0, 0, 0.06);
+    }
+    .brand-logo {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: none;
+    }
+    [data-theme="light"] .brand-logo {
+      background: rgba(0, 0, 0, 0.04);
+      border-color: rgba(0, 0, 0, 0.1);
+    }
+    .brand-title .ar-name {
+      background: none !important;
+      -webkit-background-clip: initial !important;
+      background-clip: initial !important;
+      color: var(--text) !important;
+      animation: none !important;
+    }
+    .brand-title .en-name { color: var(--text-muted); font-weight: 700; }
+    .brand-mini-arrow { display: none; }
+
+    .auth-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text);
+      border-radius: 999px;
+      height: 34px;
+    }
+    .auth-btn:hover { background: rgba(255, 255, 255, 0.15); color: var(--text); }
+    .auth-btn.signed-in {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: var(--border);
+      border-radius: 999px;
+    }
+    [data-theme="light"] .auth-btn, [data-theme="light"] .auth-btn.signed-in {
+      background: rgba(0, 0, 0, 0.05);
+      border-color: var(--border);
+      color: var(--text);
+    }
+    .auth-avatar { border-color: rgba(255, 255, 255, 0.25); }
+    .nav-back-btn {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text);
+      border-radius: 999px;
+    }
+    .nav-back-btn:hover { background: rgba(255, 255, 255, 0.15); color: var(--text); }
+
+    /* الكبسولة الزجاجية العائمة في الأسفل (مطابقة للصورة) */
+    .bottom-nav-wrap {
+      padding: 0 14px calc(12px + env(safe-area-inset-bottom, 0px));
+    }
+    .bottom-nav {
+      width: min(440px, 100%);
+      border-radius: 999px;
+      padding: 5px;
+      gap: 2px;
+      background: rgba(26, 26, 29, 0.8) !important;
+      backdrop-filter: blur(28px) saturate(160%);
+      -webkit-backdrop-filter: blur(28px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+    [data-theme="light"] .bottom-nav {
+      background: rgba(255, 255, 255, 0.86) !important;
+      border-color: rgba(15, 23, 42, 0.1);
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    }
+    .bnav-item {
+      border-radius: 999px;
+      padding: 7px 4px 6px;
+      color: #8e8e93;
+      border: 1px solid transparent;
+    }
+    .bnav-item.active,
+    .bnav-item[data-tab-target="ai"].active,
+    .bnav-item[data-tab-target="portfolio"].active {
+      background: rgba(255, 255, 255, 0.13) !important;
+      border-color: rgba(255, 255, 255, 0.14) !important;
+      color: #ffffff !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+    [data-theme="light"] .bnav-item.active,
+    [data-theme="light"] .bnav-item[data-tab-target="ai"].active,
+    [data-theme="light"] .bnav-item[data-tab-target="portfolio"].active {
+      background: #111113 !important;
+      border-color: #111113 !important;
+      color: #ffffff !important;
+    }
+
+    /* صفحة الأسهم + قائمة المتابعة (مطابقة تماماً للصورة: خط أبيض تحت التبويب + فواصل منقطة + سعر EGP ومثلث) */
+    #stocksPageCard {
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
+      overflow: visible !important;
+    }
+    #stocksPageCard .stocks-clean-head {
+      background: transparent;
+      border-bottom: none;
+      padding: 4px 4px 6px;
+    }
+    #stocksPageCard .drawer-controls {
+      padding: 0 2px 6px;
+      border-bottom: none;
+      background: transparent;
+      gap: 10px;
+    }
+    .count-pill {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+    [data-theme="light"] .count-pill {
+      background: rgba(0, 0, 0, 0.06);
+      color: var(--text-muted);
+    }
+
+    /* تبويبات الفلترة بخط سفلي أبيض نظيف زي (استثماراتي | متابعة | اكتشف) */
+    .filter-pills {
+      display: flex !important;
+      align-items: center;
+      gap: 18px !important;
+      overflow-x: auto;
+      scrollbar-width: none;
+      border-bottom: 1px solid var(--border);
+      padding: 2px 4px 0;
+    }
+    .filter-pills::-webkit-scrollbar { display: none; }
+    .filter-pill {
+      position: relative;
+      padding: 8px 2px 11px !important;
+      border-radius: 0 !important;
+      border: none !important;
+      background: transparent !important;
+      color: var(--text-muted) !important;
+      font-size: 14px !important;
+      font-weight: 700 !important;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: color 0.16s;
+    }
+    .filter-pill.active {
+      color: var(--text) !important;
+      font-weight: 800 !important;
+      background: transparent !important;
+    }
+    .filter-pill.active::after {
+      content: "";
+      position: absolute;
+      left: 16%;
+      right: 16%;
+      bottom: 0;
+      height: 2.5px;
+      border-radius: 99px;
+      background: var(--text);
+    }
+
+    /* حقل البحث الهادئ */
+    .search-input {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 36px 10px 32px;
+      font-size: 13px;
+    }
+    .search-input:focus { border-color: rgba(255, 255, 255, 0.28); }
+    [data-theme="light"] .search-input:focus { border-color: rgba(0, 0, 0, 0.3); }
+
+    /* قائمة الأسهم النظيفة بدون مربعات — فواصل منقطة رايقة */
+    .stocks-page-grid {
+      padding: 4px 2px 16px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 24px;
+      row-gap: 0;
+    }
+    @media (max-width: 780px) {
+      .stocks-page-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+    .stock-list {
+      padding: 4px 14px 24px;
+      gap: 0;
+    }
+    .stock-row {
+      background: transparent !important;
+      border: none !important;
+      border-bottom: 1px dotted rgba(255, 255, 255, 0.14) !important;
+      border-radius: 0 !important;
+      padding: 13px 2px !important;
+      gap: 12px !important;
+      align-items: center;
+      transition: background 0.14s ease;
+    }
+    [data-theme="light"] .stock-row {
+      border-bottom-color: rgba(15, 23, 42, 0.13) !important;
+    }
+    .stock-row:hover {
+      background: rgba(255, 255, 255, 0.03) !important;
+    }
+    [data-theme="light"] .stock-row:hover {
+      background: rgba(15, 23, 42, 0.03) !important;
+    }
+    .stock-row.active {
+      background: rgba(255, 255, 255, 0.045) !important;
+    }
+    [data-theme="light"] .stock-row.active {
+      background: rgba(15, 23, 42, 0.045) !important;
+    }
+    .stk-logo.xl {
+      width: 42px; height: 42px;
+      border-color: rgba(255, 255, 255, 0.12);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    }
+    .stk-logo.xl.fallback { font-size: 11px; }
+    .stock-row-main { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 3px; }
+    .stock-row-top { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .stock-row-ticker {
+      font-size: 15px; font-weight: 800; color: var(--text);
+      letter-spacing: 0.3px; line-height: 1.25;
+    }
+    .row-shariah-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--gold); opacity: 0.85; flex-shrink: 0;
+    }
+    .stock-row-sub {
+      margin-top: 0; display: block; min-width: 0;
+    }
+    .stock-row-name {
+      font-size: 12.5px !important;
+      font-weight: 600 !important;
+      color: var(--text-muted) !important;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      display: block; line-height: 1.35;
+    }
+    .stock-row-left {
+      display: inline-flex; align-items: center; gap: 8px;
+      flex-shrink: 0; margin-right: auto;
+    }
+    .stock-quote-col {
+      display: flex; flex-direction: column; align-items: flex-end;
+      text-align: left; gap: 3px; min-width: 78px;
+    }
+    .stock-quote-price {
+      font-size: 14.5px; font-weight: 800; color: var(--text);
+      line-height: 1.25; white-space: nowrap; letter-spacing: 0.1px;
+    }
+    .stock-quote-chg {
+      font-size: 12.5px; font-weight: 700; line-height: 1.2;
+      white-space: nowrap; display: inline-flex; align-items: center; gap: 3px;
+    }
+    .stock-quote-chg.up { color: var(--emerald); }
+    .stock-quote-chg.down { color: var(--red); }
+    .stock-quote-chg.flat { color: var(--text-muted); }
+    .stock-quote-chg .tri { font-size: 9px; line-height: 1; }
+    .stock-quote-sector {
+      font-size: 11px; font-weight: 600; color: var(--text-muted); white-space: nowrap;
+    }
+    .row-star {
+      width: 26px !important; height: 26px !important;
+      border: none !important; background: transparent !important;
+      color: rgba(255, 255, 255, 0.22);
+      font-size: 15px !important; border-radius: 50% !important;
+      transition: color 0.15s, transform 0.15s;
+    }
+    [data-theme="light"] .row-star { color: rgba(15, 23, 42, 0.22); }
+    .row-star:hover { color: var(--text); transform: scale(1.1); }
+    .row-star.active {
+      color: var(--gold) !important;
+      background: transparent !important;
+      border: none !important;
+    }
+
+    /* كروت الرئيسية والشاشة — ألوان هادئة جرافيت وأبيض نظيف */
+    .card, .mover-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      box-shadow: none;
+    }
+    .section-head {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+    }
+    .home-quick-bar {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      box-shadow: none;
+      padding: 8px 12px;
+    }
+    .home-pref-btn {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+    }
+    .home-pref-btn:hover { border-color: rgba(255, 255, 255, 0.28); color: var(--text); }
+
+    .index-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+    .index-card.active, .index-card.shariah.active {
+      background: var(--bg-elevated) !important;
+      border-color: rgba(255, 255, 255, 0.35) !important;
+    }
+    [data-theme="light"] .index-card.active, [data-theme="light"] .index-card.shariah.active {
+      border-color: #111113 !important;
+    }
+    .index-card.shariah .index-name { color: var(--text); }
+    .index-filter-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 999px;
+      padding: 3px 9px;
+    }
+    .index-filter-btn:hover {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+    }
+
+    .macro-card, .macro-card.gold-card, .macro-card.usd-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      box-shadow: none;
+    }
+    .macro-card::before { display: none; }
+    .macro-card.gold-card .macro-name, .macro-card.usd-card .macro-name { color: var(--text); }
+    .macro-card.gold-card .macro-ico, .macro-card.usd-card .macro-ico {
+      background: var(--bg-elevated);
+      border-color: var(--border);
+    }
+    .macro-card:hover, .macro-card.usd-card:hover { border-color: var(--border-strong); }
+    .macro-card.active, .macro-card.usd-card.active { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.4); }
+
+    /* بانر الرادار بأسلوب رايق ومحايد */
+    .home-radar-banner {
+      background: var(--bg-card) !important;
+      border: 1px solid var(--border) !important;
+      box-shadow: none !important;
+    }
+    .home-radar-banner:hover { border-color: var(--border-strong) !important; }
+    .home-radar-cta {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 999px;
+    }
+    [data-theme="light"] .home-radar-cta {
+      background: rgba(15, 23, 42, 0.06);
+      color: var(--text);
+    }
+
+    /* نبض السوق */
+    .pulse-header {
+      background: var(--bg-card) !important;
+      border-bottom: 1px solid var(--border);
+    }
+    .pulse-live-badge {
+      background: var(--bg-elevated);
+      border-color: var(--border);
+    }
+    .pulse-sub-en strong { color: var(--text); }
+    .pulse-bar { background: rgba(255, 255, 255, 0.14); }
+
+    /* الأكثر ربحاً وخسارة وتداولاً — ستايل القائمة الأنيق */
+    .mover-box-head.gainers,
+    .mover-box-head.losers,
+    .mover-box-head.active-head {
+      background: var(--bg-card) !important;
+      border-bottom: 1px solid var(--border) !important;
+    }
+    .mover-box-head.gainers { color: var(--emerald); }
+    .mover-box-head.losers { color: var(--red); }
+    .mover-box-head.active-head { color: var(--text); }
+    .mover-compact-list { padding: 2px 10px 8px; gap: 0; }
+    .mover-compact-row {
+      background: transparent !important;
+      border: none !important;
+      border-bottom: 1px dotted rgba(255, 255, 255, 0.13) !important;
+      border-radius: 0 !important;
+      padding: 9px 2px;
+      gap: 6px;
+    }
+    .mover-compact-row:last-child { border-bottom: none !important; }
+    [data-theme="light"] .mover-compact-row { border-bottom-color: rgba(15, 23, 42, 0.12) !important; }
+    .mover-c-code { font-size: 12px; font-weight: 800; color: var(--text); }
+    .mover-c-name { font-size: 10.5px; font-weight: 600; color: var(--text-muted); }
+    .mover-c-bottom { border-top: none; padding-top: 0; }
+    .mover-chg { background: transparent !important; padding: 0 !important; font-size: 11.5px; font-weight: 700; }
+    .mover-chg.up { color: var(--emerald); }
+    .mover-chg.down { color: var(--red); }
+    .mover-chg.flat { color: var(--text-muted); }
+
+    .movers-active-grid {
+      padding: 2px 14px 10px;
+      column-gap: 20px; row-gap: 0;
+    }
+    .mover-row {
+      background: transparent !important;
+      border: none !important;
+      border-bottom: 1px dotted rgba(255, 255, 255, 0.13) !important;
+      border-radius: 0 !important;
+      padding: 11px 2px;
+    }
+    .mover-row:last-child { border-bottom: none !important; }
+    [data-theme="light"] .mover-row { border-bottom-color: rgba(15, 23, 42, 0.12) !important; }
+    .mover-code-only { font-size: 14px; font-weight: 800; color: var(--text); margin-top: 0; }
+    .mover-name { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+    .mover-nums { flex-direction: column; align-items: flex-end; gap: 2px; }
+    .mover-price { font-size: 13.5px; font-weight: 800; color: var(--text); }
+
+    /* الشارت وأزراره الهادئة */
+    .chart-topbar {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+    }
+    .mode-switch {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 3px;
+    }
+    .mode-btn {
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 9px;
+    }
+    .mode-btn.active {
+      background: #252529 !important;
+      color: #ffffff !important;
+      border-color: rgba(255, 255, 255, 0.14) !important;
+      box-shadow: none !important;
+    }
+    [data-theme="light"] .mode-btn.active {
+      background: #ffffff !important;
+      color: #111113 !important;
+      border-color: rgba(0, 0, 0, 0.1) !important;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06) !important;
+    }
+    .tf-btn.active { background: var(--text); color: var(--bg); }
+    .btn-focus {
+      background: var(--text);
+      color: var(--bg);
+      box-shadow: none;
+    }
+    .perf-stage { background: #0b0b0d; }
+    [data-theme="light"] .perf-stage { background: #ffffff; }
+    .clean-stats-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+    }
+    .clean-tf-btn.active {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.16);
+    }
+    [data-theme="light"] .clean-tf-btn.active {
+      color: #ffffff;
+      background: #111113;
+      border-color: #111113;
+    }
+    .perf-sim-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+    }
+
+    /* كروت Sahm AI والمحفظة بستايل فخم هادئ */
+    .sahm-ai-promo {
+      background: var(--bg-card) !important;
+      border: 1px solid var(--border) !important;
+      box-shadow: none !important;
+    }
+    .sahm-ai-badge-ico {
+      background: var(--bg-elevated);
+      border-color: var(--border-strong);
+      color: var(--text);
+      box-shadow: none;
+    }
+    .sahm-ai-cta {
+      background: #ffffff;
+      color: #0b0b0d;
+      box-shadow: none;
+      border-radius: 12px;
+    }
+    [data-theme="light"] .sahm-ai-cta { background: #111113; color: #ffffff; }
+    .sahm-ai-cta:hover { opacity: 0.92; filter: none; }
+    .send-btn, .btn-primary, .pf-add-btn {
+      background: #ffffff;
+      color: #0b0b0d;
+    }
+    [data-theme="light"] .send-btn, [data-theme="light"] .btn-primary, [data-theme="light"] .pf-add-btn {
+      background: #111113;
+      color: #ffffff;
+    }
+    .msg.user .msg-bubble {
+      background: #232327;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    [data-theme="light"] .msg.user .msg-bubble {
+      background: #111113;
+      color: #ffffff;
+    }
+    .quick-chip {
+      background: var(--bg-elevated);
+      border-color: var(--border);
+      color: var(--text);
+    }
+    .quick-chip:hover { background: var(--text); color: var(--bg); }
+
+    .pf-hero-card {
+      background: var(--bg-card) !important;
+      border: 1px solid var(--border) !important;
+      box-shadow: none !important;
+    }
+    .pf-card-item {
+      background: transparent;
+      border: none;
+      border-bottom: 1px dotted rgba(255, 255, 255, 0.14);
+      border-radius: 0;
+      padding: 12px 2px;
+    }
+    .pf-card-item:last-child { border-bottom: none; }
+
+    /* الخريطة الحرارية والمنسدلات */
+    .hm-stage { background: #0b0b0d; }
+    .hm-sector { border-color: #0b0b0d; background: #111113; }
+    .hm-pill.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+    .more-menu-dropdown, .quick-search-bar {
+      background: rgba(18, 18, 20, 0.96) !important;
+      border-color: var(--border-strong);
+    }
+    [data-theme="light"] .more-menu-dropdown, [data-theme="light"] .quick-search-bar {
+      background: rgba(255, 255, 255, 0.98) !important;
+    }
+    .menu-item:hover { background: rgba(255, 255, 255, 0.06); color: var(--text); }
+
+    /* شاشة الدخول OLED رايقة */
+    .auth-gate { background: #0b0b0d !important; }
+    [data-theme="light"] .auth-gate { background: #f5f5f7 !important; }
+    .gate-orb { opacity: 0.16; }
+    .gate-grid { opacity: 0.4; }
+    .gate-emblem {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: rgba(255, 255, 255, 0.14);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.5);
+    }
+    .gate-title .t-ar {
+      background: none !important;
+      -webkit-background-clip: initial !important;
+      background-clip: initial !important;
+      color: var(--text) !important;
+      filter: none;
+    }
+    .gate-top-bar .icon-btn {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
   </style>
 </head>
 <body class="auth-locked">
@@ -2226,12 +2855,12 @@
     <div class="tab-view" id="tab-stocks" data-tab-view="stocks">
 
       <section class="card" id="stocksPageCard">
-        <div class="section-head">
+        <div class="section-head stocks-clean-head">
           <div class="section-title">
-            <span>🟢 أسهم البورصة المصرية</span>
+            <span>السوق المصري</span>
             <span class="count-pill" id="pageStockCountPill">0</span>
           </div>
-          <button class="btn-sm emerald" id="stocksOpenEgx30Btn">📈 مؤشر EGX 30</button>
+          <button class="btn-sm" id="stocksOpenEgx30Btn">EGX 30</button>
         </div>
 
         <div class="drawer-controls">
@@ -2249,11 +2878,11 @@
           </div>
           <div class="filter-pills" id="pageFilterPills">
             <button class="filter-pill active" data-filter="ALL">الكل</button>
+            <button class="filter-pill" data-filter="FAV">متابعة</button>
             <button class="filter-pill" data-filter="EGX30">EGX 30</button>
             <button class="filter-pill" data-filter="EGX70">EGX 70</button>
             <button class="filter-pill" data-filter="EGX100">EGX 100</button>
             <button class="filter-pill" data-filter="SHARIAH">الشريعة 33</button>
-            <button class="filter-pill" data-filter="FAV">المفضلة ★</button>
           </div>
         </div>
 
@@ -3455,20 +4084,35 @@ const szCls = size ? ` ${size}` : "";
 const sw = size === "lg" ? "2.4" : size === "md" ? "2.2" : "2.1";
 return `<svg class="mini-spark${szCls} ${cls}" data-spark-dir="${cls}" viewBox="0 0 48 20" fill="none" aria-hidden="true"><path class="sp-area" d="${areaD}"/><path class="sp-line" d="${d}" stroke-width="${sw}"/><circle class="sp-dot" cx="${last[0]}" cy="${last[1]}" r="${size === "lg" ? "2.2" : "1.8"}"/></svg>`;
 }
-function getLiveStockChangeQuick(ticker) {
+function formatEgpPrice(p) {
+const n = Number(p);
+if (!Number.isFinite(n) || n <= 0) return "—";
+return n < 2 ? n.toFixed(3) : n.toFixed(2);
+}
+function getLiveStockQuoteQuick(ticker) {
 const t = String(ticker || "").toUpperCase();
-if (state.liveQuote && state.liveQuote.ticker === t && state.liveQuote.changePct != null) return Number(state.liveQuote.changePct);
+if (state.liveQuote && state.liveQuote.ticker === t && state.liveQuote.price != null) {
+return { price: Number(state.liveQuote.price), change: state.liveQuote.changePct != null ? Number(state.liveQuote.changePct) : null };
+}
 const d = state.moversData;
 if (!d) return null;
 if (Array.isArray(d.heatmap)) {
 const h = d.heatmap.find(x => x && x.t === t);
-if (h && h.c != null) return Number(h.c);
+if (h && (h.p != null || h.c != null)) {
+return { price: h.p != null ? Number(h.p) : null, change: h.c != null ? Number(h.c) : null };
+}
 }
 for (const arr of [d.active || [], d.gainers || [], d.losers || []]) {
 const m = arr.find(x => x && x.ticker === t);
-if (m && m.change != null) return Number(m.change);
+if (m && (m.price != null || m.change != null)) {
+return { price: m.price != null ? Number(m.price) : null, change: m.change != null ? Number(m.change) : null };
+}
 }
 return null;
+}
+function getLiveStockChangeQuick(ticker) {
+const q = getLiveStockQuoteQuick(ticker);
+return q && q.change != null ? q.change : null;
 }
 const normalizeAr = s => (s || "").toLowerCase().replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/[\u064B-\u065F]/g, "").trim();
 function toggleFavorite(ticker) {
@@ -6156,7 +6800,7 @@ proSubChart = LightweightCharts.createChart(subContainer, {
 width: subContainer.clientWidth || ($("proChartContainer").clientWidth || 340),
 height: subContainer.clientHeight || 155,
 layout: {
-background: { type: "solid", color: isDark ? "#0b1120" : "#ffffff" },
+background: { type: "solid", color: isDark ? "#111113" : "#ffffff" },
 textColor: isDark ? "#94a3b8" : "#334155",
 fontFamily: "'Cairo', system-ui, sans-serif"
 },
@@ -6302,7 +6946,7 @@ proChart = LightweightCharts.createChart(container, {
 width: container.clientWidth || 340,
 height: container.clientHeight || 420,
 layout: {
-background: { type: "solid", color: isDark ? "#0b1120" : "#ffffff" },
+background: { type: "solid", color: isDark ? "#111113" : "#ffffff" },
 textColor: isDark ? "#94a3b8" : "#334155",
 fontFamily: "'Cairo', system-ui, sans-serif"
 },
@@ -6385,7 +7029,7 @@ new TradingView.widget({
 container_id: "tvChartContainer", autosize: true, symbol: getTvSymbol(state.ticker),
 interval: state.tf, timezone: "Africa/Cairo", theme: state.theme, style: "1",
 locale: state.lang === "ar" ? "ar_AE" : "en",
-toolbar_bg: state.theme === "dark" ? "#0b1120" : "#ffffff",
+toolbar_bg: state.theme === "dark" ? "#111113" : "#ffffff",
 enable_publishing: false, allow_symbol_change: true, withdateranges: true,
 hide_side_toolbar: false, save_image: true, details: false, hotlist: false, calendar: false,
 studies: [...state.indicators]
@@ -6500,25 +7144,32 @@ if ($("menuFavCount")) $("menuFavCount").textContent = String(state.favs.length)
 const emptyHtml = `<div style="grid-column:1/-1;text-align:center;padding:30px 14px;color:var(--text-muted);font-size:12.5px;">لا توجد نتائج — اكتب رمز السهم بالإنجليزية لفتحه مباشرة.</div>`;
 const rowsHtml = !filtered.length ? emptyHtml : filtered.map(s => {
 const isFav = state.favs.includes(s.ticker), isAct = state.ticker === s.ticker;
-const lc = getLiveStockChangeQuick(s.ticker);
-const spCls = lc != null ? (lc > 0.05 ? "up" : lc < -0.05 ? "down" : "flat") : "";
-const sparkHtml = lc != null ? `<span class="stock-spark-pill ${spCls}" data-dir="${spCls}">${buildMiniSparklineHtml(lc, s.ticker, "lg")}</span>` : "";
+const lq = getLiveStockQuoteQuick(s.ticker);
+const hasPrice = lq && Number.isFinite(lq.price) && lq.price > 0;
+const hasChg = lq && lq.change != null && Number.isFinite(lq.change);
+const chgVal = hasChg ? lq.change : 0;
+const chgCls = !hasChg ? "flat" : chgVal > 0.005 ? "up" : chgVal < -0.005 ? "down" : "flat";
+const tri = chgCls === "up" ? "▲" : chgCls === "down" ? "▼" : "";
+const quoteHtml = hasPrice
+? `<div class="stock-quote-col">
+<div class="stock-quote-price" dir="ltr">EGP ${formatEgpPrice(lq.price)}</div>
+<div class="stock-quote-chg ${chgCls}" dir="ltr">${hasChg ? `${Math.abs(chgVal).toFixed(2)}%${tri ? ` <span class="tri">${tri}</span>` : ""}` : "—"}</div>
+</div>`
+: `<div class="stock-quote-col"><div class="stock-quote-sector">${s.sector || "EGX"}</div></div>`;
 return `<div class="stock-row ${isAct ? "active" : ""}" data-ticker="${s.ticker}">
-${buildStockLogoHtml(s.ticker)}
+${buildStockLogoHtml(s.ticker, "xl")}
 <div class="stock-row-main">
 <div class="stock-row-top">
-<span class="stock-row-name">${s.name}</span>
+<span class="stock-row-ticker" dir="ltr">${s.ticker}</span>
+${s.shariah ? `<span class="row-shariah-dot" title="متوافق مع الشريعة"></span>` : ""}
 </div>
 <div class="stock-row-sub">
-<span class="row-ticker">${s.ticker}</span>
-<span>•</span>
-<span>${s.sector}</span>
-${buildIndexBadgesHtml(s, true)}
+<span class="stock-row-name">${s.name}</span>
 </div>
 </div>
 <div class="stock-row-left">
-${sparkHtml}
-<button class="row-star ${isFav ? "active" : ""}" data-star="${s.ticker}">${isFav ? "★" : "☆"}</button>
+${quoteHtml}
+<button class="row-star ${isFav ? "active" : ""}" data-star="${s.ticker}" title="${isFav ? "إزالة من المتابعة" : "إضافة للمتابعة"}">${isFav ? "★" : "☆"}</button>
 </div>
 </div>`;
 }).join("");
@@ -6534,13 +7185,15 @@ if (!qNorm) {
 const quickList = ["EGX30", ...state.favs.filter(x => x !== "EGX30")].slice(0, 6);
 box.innerHTML = quickList.map(t => {
 const s = getStockInfo(t);
+const lq = getLiveStockQuoteQuick(s.ticker);
+const pTxt = lq && lq.price > 0 ? `<div class="stock-quote-col"><div class="stock-quote-price" dir="ltr" style="font-size:13px;">EGP ${formatEgpPrice(lq.price)}</div></div>` : `<span class="stock-quote-sector">فتح ↗</span>`;
 return `<div class="stock-row" data-qsearch-ticker="${s.ticker}">
-${buildStockLogoHtml(s.ticker, "sm")}
+${buildStockLogoHtml(s.ticker, "")}
 <div class="stock-row-main">
-<div class="stock-row-name">${s.name}</div>
-<div class="stock-row-sub"><span class="row-ticker">${s.ticker}</span><span>•</span><span>${s.sector}</span></div>
+<div class="stock-row-top"><span class="stock-row-ticker" dir="ltr" style="font-size:13.5px;">${s.ticker}</span></div>
+<div class="stock-row-sub"><span class="stock-row-name">${s.name}</span></div>
 </div>
-<span class="badge badge-ticker">فتح ↗</span>
+${pTxt}
 </div>`;
 }).join("");
 return;
@@ -6560,14 +7213,20 @@ htmlOut += `<button class="custom-open-btn" data-qsearch-ticker="${qEng}" style=
 </button>`;
 }
 if (matches.length) {
-htmlOut += matches.map(s => `<div class="stock-row" data-qsearch-ticker="${s.ticker}">
-${buildStockLogoHtml(s.ticker, "sm")}
+htmlOut += matches.map(s => {
+const lq = getLiveStockQuoteQuick(s.ticker);
+const pTxt = lq && lq.price > 0
+? `<div class="stock-quote-col"><div class="stock-quote-price" dir="ltr" style="font-size:13px;">EGP ${formatEgpPrice(lq.price)}</div></div>`
+: `<span class="stock-quote-sector">${s.sector}</span>`;
+return `<div class="stock-row" data-qsearch-ticker="${s.ticker}">
+${buildStockLogoHtml(s.ticker, "")}
 <div class="stock-row-main">
-<div class="stock-row-name">${s.name}</div>
-<div class="stock-row-sub"><span class="row-ticker">${s.ticker}</span><span>•</span><span>${s.sector}</span>${buildIndexBadgesHtml(s, true)}</div>
+<div class="stock-row-top"><span class="stock-row-ticker" dir="ltr" style="font-size:13.5px;">${s.ticker}</span></div>
+<div class="stock-row-sub"><span class="stock-row-name">${s.name}</span></div>
 </div>
-<span class="badge badge-ticker">الرسمة ↗</span>
-</div>`).join("");
+${pTxt}
+</div>`;
+}).join("");
 } else if (!htmlOut) {
 htmlOut = `<div style="text-align:center;padding:14px;color:var(--text-muted);font-size:12px;">لا توجد نتائج مطابقة</div>`;
 }
@@ -6748,8 +7407,8 @@ if (row) {
 const pEl = row.querySelector(".mover-price-num");
 const cEl = row.querySelector(".mover-chg");
 const spEl = row.querySelector(".mini-spark-slot");
-if (pEl) pEl.textContent = Number(item.price).toFixed(2);
-if (cEl) { cEl.className = `mover-chg ${cls}`; cEl.textContent = `${sign}${chg.toFixed(2)}%`; }
+if (pEl) pEl.textContent = formatEgpPrice(item.price);
+if (cEl) { cEl.className = `mover-chg ${cls}`; cEl.textContent = `${Math.abs(chg).toFixed(2)}%${chg > 0 ? " ▲" : chg < 0 ? " ▼" : ""}`; }
 if (spEl && spEl.dataset.dir !== cls) {
 spEl.dataset.dir = cls;
 spEl.innerHTML = buildMiniSparklineHtml(chg, item.ticker, "xs");
@@ -6760,16 +7419,15 @@ const tmp = document.createElement("div");
 tmp.innerHTML = `
 <div class="mover-compact-row" data-mover-ticker="${item.ticker}">
 <div class="mover-c-top">
-${buildStockLogoHtml(item.ticker, "sm", item.logoid)}
+${buildStockLogoHtml(item.ticker, "", item.logoid)}
 <div class="mover-c-info">
-<div class="mover-c-name">${displayName}</div>
 <span class="mover-c-code">${item.ticker}</span>
+<div class="mover-c-name">${displayName}</div>
 </div>
-<span class="mini-spark-slot" data-dir="${cls}">${buildMiniSparklineHtml(chg, item.ticker, "xs")}</span>
 </div>
 <div class="mover-c-bottom">
-<span class="mover-price"><span class="mover-price-num">${Number(item.price).toFixed(2)}</span> <span style="font-size:9px;color:var(--text-muted);font-weight:700;">ج.م</span></span>
-<span class="mover-chg ${cls}">${sign}${chg.toFixed(2)}%</span>
+<span class="mover-price" dir="ltr">EGP <span class="mover-price-num">${formatEgpPrice(item.price)}</span></span>
+<span class="mover-chg ${cls}" dir="ltr">${Math.abs(chg).toFixed(2)}%${chg > 0 ? " ▲" : chg < 0 ? " ▼" : ""}</span>
 </div>
 </div>`;
 frag.appendChild(tmp.firstElementChild);
@@ -6799,8 +7457,8 @@ if (row) {
 const pEl = row.querySelector(".mover-price-num");
 const cEl = row.querySelector(".mover-chg");
 const spEl = row.querySelector(".mini-spark-slot");
-if (pEl) pEl.textContent = Number(item.price).toFixed(2);
-if (cEl) { cEl.className = `mover-chg ${cls}`; cEl.textContent = `${sign}${chg.toFixed(2)}%`; }
+if (pEl) pEl.textContent = formatEgpPrice(item.price);
+if (cEl) { cEl.className = `mover-chg ${cls}`; cEl.textContent = `${Math.abs(chg).toFixed(2)}%${chg > 0 ? " ▲" : chg < 0 ? " ▼" : ""}`; }
 if (spEl && spEl.dataset.dir !== cls) {
 spEl.dataset.dir = cls;
 spEl.innerHTML = buildMiniSparklineHtml(chg, item.ticker);
@@ -6811,16 +7469,15 @@ const tmp = document.createElement("div");
 tmp.innerHTML = `
 <div class="mover-row" data-mover-ticker="${item.ticker}">
 <div class="mover-left">
-${buildStockLogoHtml(item.ticker, "", item.logoid)}
+${buildStockLogoHtml(item.ticker, "xl", item.logoid)}
 <div class="mover-info">
-<div class="mover-name">${displayName}</div>
 <span class="mover-code-only">${item.ticker}</span>
+<div class="mover-name">${displayName}</div>
 </div>
-<span class="mini-spark-slot" data-dir="${cls}">${buildMiniSparklineHtml(chg, item.ticker)}</span>
 </div>
 <div class="mover-nums">
-<span class="mover-price"><span class="mover-price-num">${Number(item.price).toFixed(2)}</span> <span style="font-size:9.5px;color:var(--text-muted);font-weight:700;">ج.م</span></span>
-<span class="mover-chg ${cls}">${sign}${chg.toFixed(2)}%</span>
+<span class="mover-price" dir="ltr">EGP <span class="mover-price-num">${formatEgpPrice(item.price)}</span></span>
+<span class="mover-chg ${cls}" dir="ltr">${Math.abs(chg).toFixed(2)}%${chg > 0 ? " ▲" : chg < 0 ? " ▼" : ""}</span>
 </div>
 </div>`;
 frag.appendChild(tmp.firstElementChild);
