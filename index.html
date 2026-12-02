@@ -178,16 +178,20 @@
     .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
     .indices-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
     @media (max-width: 820px) { .indices-grid { grid-template-columns: repeat(2, 1fr); } }
-    .index-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 13px; padding: 10px 11px; display: flex; flex-direction: row; align-items: stretch; justify-content: space-between; gap: 8px; cursor: pointer; transition: 0.2s; min-width: 0; }
+    .index-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 13px; padding: 10px 11px; display: flex; flex-direction: column; justify-content: space-between; gap: 7px; cursor: pointer; transition: 0.2s; min-width: 0; }
     .index-card:hover { border-color: var(--border-strong); transform: translateY(-1px); }
     .index-card.active { border-color: var(--emerald); background: linear-gradient(135deg, var(--bg-card), rgba(16, 185, 129, 0.1)); }
     .index-card.shariah.active { border-color: var(--gold); background: linear-gradient(135deg, var(--bg-card), rgba(245, 158, 11, 0.11)); }
-    .index-card-right { display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 7px; min-width: 0; flex: 1; }
-    .index-card-quote { display: flex; flex-direction: column; align-items: flex-end; justify-content: flex-start; gap: 5px; flex-shrink: 0; text-align: left; }
-    .index-card-quote .mover-chg { direction: ltr; padding: 2px 7px; font-size: 10.5px; }
-    .idx-spark-under { display: inline-flex; align-items: center; justify-content: flex-start; margin-top: 1px; }
-    .index-pts-val { font-size: 13.5px; font-weight: 800; color: var(--text); direction: ltr; line-height: 1.25; white-space: nowrap; }
-    .index-info { min-width: 0; width: 100%; }
+    .index-card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; }
+    .index-card-bottom {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding-top: 7px; border-top: 1px dotted rgba(148, 163, 184, 0.28);
+    }
+    [data-theme="light"] .index-card-bottom { border-top-color: rgba(15, 23, 42, 0.16); }
+    .index-card-bottom .mover-chg { direction: ltr; padding: 2px 7px; font-size: 10.5px; flex-shrink: 0; }
+    .idx-spark-under { display: inline-flex; align-items: center; justify-content: flex-start; }
+    .index-pts-val { font-size: 13.5px; font-weight: 800; color: var(--text); direction: ltr; line-height: 1.25; white-space: nowrap; flex-shrink: 0; }
+    .index-info { min-width: 0; flex: 1; }
     .index-name { font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.25; }
     .index-card.shariah .index-name { color: var(--gold); }
     .index-sub { font-size: 10.5px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
@@ -1204,10 +1208,9 @@
       .market-pill .mkt-timer { display: none; }
       .home-pref-btn { height: 29px; padding: 0 8px; font-size: 10.5px; }
       .indices-grid, .macro-grid, .movers-dual-grid { gap: 6px; }
-      .index-card { padding: 9px 9px; gap: 5px; }
-      .index-card-right { gap: 6px; }
-      .index-card-quote { gap: 4px; }
-      .index-card-quote .mover-chg { font-size: 10px; padding: 2px 6px; }
+      .index-card { padding: 9px 9px; gap: 6px; }
+      .index-card-bottom { padding-top: 6px; }
+      .index-card-bottom .mover-chg { font-size: 10px; padding: 2px 6px; }
       .index-name, .macro-name { font-size: 11.8px; }
       .index-sub { font-size: 9.8px; }
       .index-filter-btn { padding: 3px 7px; font-size: 10px; }
@@ -1363,7 +1366,7 @@
     /* رادار الفرص (Screener) + متابع المحفظة (Portfolio Tracker) */
     .tool-modal { width: min(540px, 100%); max-height: 90dvh; display: flex; flex-direction: column; overflow: hidden; }
     .tool-modal-body { padding: 13px 15px 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
-    .scr-tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    .scr-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .scr-tab {
       padding: 8px 8px; border-radius: 10px; border: 1px solid var(--border-strong);
       background: var(--bg-elevated); color: var(--text-muted); font-size: 11.5px; font-weight: 800;
@@ -1768,15 +1771,15 @@
     .mover-c-name { font-size: 10.5px; font-weight: 600; color: var(--text-muted); }
     .mover-c-bottom {
       border-top: none;
-      padding-top: 2px;
+      padding-top: 4px;
       display: flex !important;
-      flex-direction: column !important;
-      align-items: flex-end !important;
-      justify-content: center !important;
-      gap: 2px !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 6px !important;
     }
-    .mover-c-bottom .mover-price { font-size: 13.5px; font-weight: 800; color: var(--text); line-height: 1.25; }
-    .mover-c-bottom .mover-chg { background: transparent !important; padding: 0 !important; font-size: 12px; font-weight: 800; line-height: 1.2; }
+    .mover-c-bottom .mover-price { font-size: 12.5px; font-weight: 800; color: var(--text); line-height: 1.25; white-space: nowrap; }
+    .mover-c-bottom .mover-chg { background: transparent !important; padding: 0 !important; font-size: 11.5px; font-weight: 800; line-height: 1.2; white-space: nowrap; }
 
     .movers-active-grid {
       padding: 2px 14px 10px;
@@ -2142,45 +2145,45 @@
         </div>
       </div>
 
-    <!-- المؤشرات (اليمين: الاسم وتحته شكل المنحنى | اليسار: السعر وتحته نسبة التغير) -->
+    <!-- المؤشرات (فوق: الاسم يمين + السعر يسار | فاصل منقط | تحت: المنحنى يمين + النسبة يسار) -->
     <section class="indices-grid" id="indicesGrid">
       <div class="index-card" data-index-ticker="EGX30">
-        <div class="index-card-right">
+        <div class="index-card-top">
           <div class="index-info"><div class="index-name">EGX 30</div><div class="index-sub">المؤشر الرئيسي</div></div>
-          <span class="mini-spark-slot idx-spark-under" id="idxSpark-EGX30"></span>
-        </div>
-        <div class="index-card-quote">
           <span class="index-pts-val" id="idxPts-EGX30">—</span>
+        </div>
+        <div class="index-card-bottom">
+          <span class="mini-spark-slot idx-spark-under" id="idxSpark-EGX30"></span>
           <span class="mover-chg flat" id="idxChg-EGX30" dir="ltr">—</span>
         </div>
       </div>
       <div class="index-card" data-index-ticker="EGX70EWI">
-        <div class="index-card-right">
+        <div class="index-card-top">
           <div class="index-info"><div class="index-name">EGX 70 EWI</div><div class="index-sub">المتوسطة والصغيرة</div></div>
-          <span class="mini-spark-slot idx-spark-under" id="idxSpark-EGX70EWI"></span>
-        </div>
-        <div class="index-card-quote">
           <span class="index-pts-val" id="idxPts-EGX70EWI">—</span>
+        </div>
+        <div class="index-card-bottom">
+          <span class="mini-spark-slot idx-spark-under" id="idxSpark-EGX70EWI"></span>
           <span class="mover-chg flat" id="idxChg-EGX70EWI" dir="ltr">—</span>
         </div>
       </div>
       <div class="index-card" data-index-ticker="EGX100EWI">
-        <div class="index-card-right">
+        <div class="index-card-top">
           <div class="index-info"><div class="index-name">EGX 100 EWI</div><div class="index-sub">الأوسع نطاقاً</div></div>
-          <span class="mini-spark-slot idx-spark-under" id="idxSpark-EGX100EWI"></span>
-        </div>
-        <div class="index-card-quote">
           <span class="index-pts-val" id="idxPts-EGX100EWI">—</span>
+        </div>
+        <div class="index-card-bottom">
+          <span class="mini-spark-slot idx-spark-under" id="idxSpark-EGX100EWI"></span>
           <span class="mover-chg flat" id="idxChg-EGX100EWI" dir="ltr">—</span>
         </div>
       </div>
       <div class="index-card shariah" data-index-ticker="SHARIAH">
-        <div class="index-card-right">
+        <div class="index-card-top">
           <div class="index-info"><div class="index-name">EGX 33 الشريعة</div><div class="index-sub">المتوافق شرعياً</div></div>
-          <span class="mini-spark-slot idx-spark-under" id="idxSpark-SHARIAH"></span>
-        </div>
-        <div class="index-card-quote">
           <span class="index-pts-val" id="idxPts-SHARIAH">—</span>
+        </div>
+        <div class="index-card-bottom">
+          <span class="mini-spark-slot idx-spark-under" id="idxSpark-SHARIAH"></span>
           <span class="mover-chg flat" id="idxChg-SHARIAH" dir="ltr">—</span>
         </div>
       </div>
@@ -2219,9 +2222,9 @@
       </div>
     </section>
 
-    <!-- شريط رادار فرص الجلسة القادمة -->
-    <button type="button" class="home-radar-banner" id="homeRadarBannerBtn" title="فتح رادار فرص الجلسة القادمة">
-      <span class="home-radar-title"><span>🎯</span><span>رادار فرص الجلسة القادمة (أعلى 8 + نطاق الدخول)</span></span>
+    <!-- شريط رادار المضاربة -->
+    <button type="button" class="home-radar-banner" id="homeRadarBannerBtn" title="فتح رادار المضاربة">
+      <span class="home-radar-title"><span>🎯</span><span>رادار المضاربة (الزخم • توصية شراء • أسهم عند دعم)</span></span>
       <span class="home-radar-cta">فتح ←</span>
     </button>
 
@@ -2370,7 +2373,6 @@
           </div>
           <span class="badge badge-ticker" id="activeTickerBadge">EGX:EGX30</span>
           <div class="stock-badges" id="activeIndexBadges"></div>
-          <button class="btn-sm" id="shareTickerBtn" title="نسخ رابط مباشر لهذا السهم">🔗 مشاركة</button>
         </div>
         <div class="chart-controls">
           <div class="mode-switch" id="chartModeSwitch">
@@ -2889,8 +2891,8 @@
     <div class="menu-divider"></div>
 
     <button class="menu-item" id="menuScreenerBtn">
-      <span class="menu-item-left"><span>🎯</span><span>رادار فرص الجلسة القادمة</span></span>
-      <span class="menu-item-tag">أعلى 8</span>
+      <span class="menu-item-left"><span>🎯</span><span>رادار المضاربة</span></span>
+      <span class="menu-item-tag">دخول/خروج</span>
     </button>
     <button class="menu-item" id="menuPortfolioBtn">
       <span class="menu-item-left"><span>💼</span><span>محفظتي الاستثمارية</span></span>
@@ -2941,19 +2943,18 @@
     </div>
   </div>
 
-  <!-- نافذة رادار الفرص (أعلى 8 أسهم) -->
+  <!-- نافذة رادار المضاربة (الزخم • توصية شراء • عند دعم) -->
   <div class="modal-backdrop" id="screenerModalBackdrop">
     <div class="modal tool-modal">
       <div class="modal-head">
-        <strong style="font-size:14.5px;">🎯 رادار فرص الجلسة القادمة (أعلى 8)</strong>
+        <strong style="font-size:14.5px;">🎯 رادار المضاربة (دخول وخروج)</strong>
         <button type="button" class="icon-btn" id="closeScreenerModalBtn">✕</button>
       </div>
       <div class="tool-modal-body">
         <div class="scr-tabs" id="screenerTabs">
-          <button type="button" class="scr-tab active" data-scr="breakout">🚀 اختراق وزخم</button>
-          <button type="button" class="scr-tab" data-scr="accum">🧲 تجميع هادئ</button>
-          <button type="button" class="scr-tab" data-scr="oversold">💎 ارتداد من دعم</button>
-          <button type="button" class="scr-tab" data-scr="strong_buy">🟢 أقوى إجماع شراء</button>
+          <button type="button" class="scr-tab active" data-scr="breakout">🚀 الزخم</button>
+          <button type="button" class="scr-tab" data-scr="strong_buy">🟢 توصية شراء</button>
+          <button type="button" class="scr-tab" data-scr="oversold">💎 عند دعم</button>
         </div>
         <div class="scr-list" id="screenerList">
           <div class="movers-empty">⏳ جاري فحص السوق...</div>
@@ -8723,31 +8724,34 @@ function getScreenerPool() {
 function buildScreenerInsight(item, tab) {
   const p = item.price;
   const fmt = (v) => (v < 5 ? v.toFixed(3) : v.toFixed(2));
-  const supRaw = (item.pivS1 && item.pivS1 < p * 0.995 && item.pivS1 > p * 0.91) ? item.pivS1
-    : (item.ema20 && item.ema20 < p * 0.995 && item.ema20 > p * 0.92) ? item.ema20
-    : p * 0.968;
-  const tgtRaw = (item.pivR1 && item.pivR1 > p * 1.03 && item.pivR1 < p * 1.15) ? item.pivR1 : p * 1.065;
+  const supRaw = (item.pivS1 && item.pivS1 < p * 0.998 && item.pivS1 > p * 0.90) ? item.pivS1
+    : (item.ema20 && item.ema20 < p * 0.998 && item.ema20 > p * 0.91) ? item.ema20
+    : (item.ema50 && item.ema50 < p * 0.998 && item.ema50 > p * 0.90) ? item.ema50
+    : p * 0.97;
+  const tgtRaw = (item.pivR1 && item.pivR1 > p * 1.028 && item.pivR1 < p * 1.14) ? item.pivR1 : p * 1.055;
 
-  let entryLoRaw, entryHiRaw, slRaw;
+  let entryLoRaw, entryHiRaw, slRaw, recLabel, recCls;
   if (tab === "breakout") {
-    entryLoRaw = Math.max(supRaw, p * 0.982);
-    entryHiRaw = p * 1.006;
-    slRaw = Math.min(entryLoRaw * 0.965, supRaw * 0.985);
-  } else if (tab === "accum") {
-    entryLoRaw = Math.max(supRaw, p * 0.975);
-    entryHiRaw = p * 1.004;
-    slRaw = entryLoRaw * 0.962;
-  } else if (tab === "oversold") {
-    entryLoRaw = Math.min(supRaw, p * 0.972);
-    entryHiRaw = p * 1.002;
-    slRaw = entryLoRaw * 0.965;
-  } else {
-    entryLoRaw = Math.max(supRaw, p * 0.98);
+    entryLoRaw = Math.max(supRaw, p * 0.985);
     entryHiRaw = p * 1.005;
-    slRaw = entryLoRaw * 0.962;
+    slRaw = Math.min(entryLoRaw * 0.968, supRaw * 0.988);
+    recLabel = "شراء زخم";
+    recCls = "up";
+  } else if (tab === "oversold") {
+    entryLoRaw = Math.min(supRaw, p * 0.976);
+    entryHiRaw = p * 1.003;
+    slRaw = entryLoRaw * 0.968;
+    recLabel = "ارتداد دعم";
+    recCls = "gold";
+  } else {
+    entryLoRaw = Math.max(supRaw, p * 0.982);
+    entryHiRaw = p * 1.004;
+    slRaw = entryLoRaw * 0.966;
+    recLabel = (item.score != null && item.score >= 35) ? "شراء قوي" : "توصية شراء";
+    recCls = "up";
   }
-  if (entryLoRaw > entryHiRaw) { const tmp = entryLoRaw; entryLoRaw = entryHiRaw * 0.985; entryHiRaw = tmp; }
-  slRaw = Math.min(slRaw, entryLoRaw * 0.972);
+  if (entryLoRaw > entryHiRaw) { const tmp = entryLoRaw; entryLoRaw = entryHiRaw * 0.986; entryHiRaw = tmp; }
+  slRaw = Math.min(slRaw, entryLoRaw * 0.974);
 
   const entryLo = fmt(entryLoRaw);
   const entryHi = fmt(entryHiRaw);
@@ -8760,19 +8764,17 @@ function buildScreenerInsight(item, tab) {
   let reason = "";
   let isDip = false;
   if (tab === "breakout") {
-    const vrTxt = item.volRatio != null ? ` بفوليوم ${item.volRatio}x المتوسط` : "";
-    reason = `زخم صاعد${vrTxt} — الدخول الأفضل عند أي تهدئة بين ${entryLo} و ${entryHi} ج لاستهداف ${tgt} ج.`;
-  } else if (tab === "accum") {
-    reason = `تجميع هادئ قرب المتوسطات — مناسب للدخول التدريجي بين ${entryLo} و ${entryHi} ج قبل الاختراق نحو ${tgt} ج.`;
+    const vrTxt = item.volRatio != null ? ` بفوليوم ${item.volRatio}x` : "";
+    reason = `زخم صاعد${vrTxt} — دخول مضاربي بين ${entryLo} و ${entryHi} ج • خروج عند ${tgt} ج • وقف كسر ${sl} ج.`;
   } else if (tab === "oversold") {
     isDip = true;
     const rsiTxt = item.rsi != null ? ` (RSI ${item.rsi})` : "";
-    reason = `تشبع بيعي${rsiTxt} قرب دعم قوي — دخول مضاربي بين ${entryLo} و ${entryHi} ج لارتداد نحو ${tgt} ج.`;
+    reason = `قرب دعم ${sup} ج${rsiTxt} — دخول مضاربي بين ${entryLo} و ${entryHi} ج • خروج عند ${tgt} ج • وقف ${sl} ج.`;
   } else {
     const scTxt = item.score != null ? ` (+${item.score}/100)` : "";
-    reason = `أقوى إجماع شراء فني${scTxt} — منطقة الدخول الجلسة القادمة من ${entryLo} إلى ${entryHi} ج.`;
+    reason = `توصية شراء فنية${scTxt} — دخول من ${entryLo} إلى ${entryHi} ج • خروج وجني أرباح ${tgt} ج • وقف ${sl} ج.`;
   }
-  return { entryLo, entryHi, sup, tgt, tgtPct, sl, slPct, reason, isDip };
+  return { entryLo, entryHi, sup, tgt, tgtPct, sl, slPct, reason, isDip, recLabel, recCls };
 }
 
 function renderScreenerList() {
@@ -8780,10 +8782,11 @@ function renderScreenerList() {
   if (!listEl) return;
   const pool = getScreenerPool();
   if (!pool.length) {
-    listEl.innerHTML = `<div class="movers-empty">⏳ جاري فحص السوق وتجهيز الفرص...</div>`;
+    listEl.innerHTML = `<div class="movers-empty">⏳ جاري فحص السوق وتجهيز فرص المضاربة...</div>`;
     return;
   }
-  const tab = state.screenerTab || "breakout";
+  const tab = (state.screenerTab === "strong_buy" || state.screenerTab === "oversold") ? state.screenerTab : "breakout";
+  state.screenerTab = tab;
   let picked = [];
 
   if (tab === "breakout") {
@@ -8794,27 +8797,30 @@ function renderScreenerList() {
       (x.ema20 == null || x.price >= x.ema20 * 0.99)
     ).sort((a, b) => ((b.volRatio || 1) * 18 + (b.score || 0) + b.change * 2) - ((a.volRatio || 1) * 18 + (a.score || 0) + a.change * 2)).slice(0, 8);
     if (picked.length < 4) picked = pool.filter(x => x.change > 0).sort((a, b) => (b.volRatio || 0) - (a.volRatio || 0) || b.change - a.change).slice(0, 8);
-  } else if (tab === "accum") {
-    picked = pool.filter(x =>
-      x.change >= -1.8 && x.change <= 2.6 &&
-      (x.rsi == null || (x.rsi >= 40 && x.rsi <= 62)) &&
-      (x.ema50 == null || x.price >= x.ema50 * 0.97)
-    ).sort((a, b) => ((b.volRatio || 1) * 20 + (b.score || 0)) - ((a.volRatio || 1) * 20 + (a.score || 0))).slice(0, 8);
-    if (picked.length < 4) picked = pool.filter(x => Math.abs(x.change) <= 3).sort((a, b) => b.turnover - a.turnover).slice(0, 8);
   } else if (tab === "oversold") {
-    const lowRsi = pool.filter(x => x.rsi != null && x.rsi <= 40 && x.turnover >= 300000);
-    picked = (lowRsi.length >= 4 ? lowRsi : pool.filter(x => x.change < -0.5))
-      .sort((a, b) => (a.rsi ?? 50) - (b.rsi ?? 50) || a.change - b.change)
+    const nearSupport = pool.filter(x => {
+      if (x.turnover < 250000) return false;
+      const nearS1 = x.pivS1 != null && x.price >= x.pivS1 * 0.985 && x.price <= x.pivS1 * 1.035;
+      const nearEma = (x.ema20 != null && Math.abs(x.price - x.ema20) / x.price <= 0.025) || (x.ema50 != null && Math.abs(x.price - x.ema50) / x.price <= 0.025);
+      const lowRsi = x.rsi != null && x.rsi <= 42;
+      return nearS1 || nearEma || lowRsi;
+    });
+    picked = (nearSupport.length >= 4 ? nearSupport : pool.filter(x => x.change <= 0.5))
+      .sort((a, b) => {
+        const aNear = a.pivS1 ? Math.abs(a.price - a.pivS1) / a.price : 0.1;
+        const bNear = b.pivS1 ? Math.abs(b.price - b.pivS1) / b.price : 0.1;
+        return ((a.rsi ?? 50) + aNear * 200) - ((b.rsi ?? 50) + bNear * 200);
+      })
       .slice(0, 8);
   } else {
-    picked = pool.filter(x => (x.score != null ? x.score >= 15 : x.signal === "buy") && x.turnover >= 500000)
+    picked = pool.filter(x => (x.score != null ? x.score >= 15 : x.signal === "buy") && x.turnover >= 400000)
       .sort((a, b) => (b.score ?? 0) - (a.score ?? 0) || b.turnover - a.turnover)
       .slice(0, 8);
     if (picked.length < 4) picked = pool.filter(x => x.signal === "buy" || x.change > 0).sort((a, b) => (b.score ?? b.change) - (a.score ?? a.change)).slice(0, 8);
   }
 
   if (!picked.length) {
-    listEl.innerHTML = `<div class="movers-empty">لا توجد فرص مطابقة حالياً — جرّب فلتر آخر.</div>`;
+    listEl.innerHTML = `<div class="movers-empty">لا توجد فرص مطابقة حالياً — جرّب قسم آخر.</div>`;
     return;
   }
 
@@ -8822,33 +8828,33 @@ function renderScreenerList() {
     const cls = item.change > 0 ? "up" : item.change < 0 ? "down" : "flat";
     const sign = item.change > 0 ? "+" : "";
     const ins = buildScreenerInsight(item, tab);
-    const scPill = item.score != null ? `<span class="scr-pill ${item.score >= 15 ? "up" : ""}">التقييم: <strong>${item.score > 0 ? "+" : ""}${item.score}</strong></span>` : "";
-    const rsiPill = item.rsi != null ? `<span class="scr-pill ${item.rsi <= 35 ? "gold" : ""}">RSI: <strong>${item.rsi}</strong></span>` : "";
-    const vrPill = item.volRatio != null ? `<span class="scr-pill ${item.volRatio >= 1.5 ? "up" : ""}">الفوليوم: <strong dir="ltr">${item.volRatio}x</strong></span>` : "";
+    const recPill = `<span class="scr-pill ${ins.recCls}">التوصية: <strong>${ins.recLabel}</strong></span>`;
+    const rsiPill = item.rsi != null ? `<span class="scr-pill ${item.rsi <= 38 ? "gold" : ""}">RSI: <strong>${item.rsi}</strong></span>` : "";
+    const vrPill = item.volRatio != null ? `<span class="scr-pill ${item.volRatio >= 1.4 ? "up" : ""}">الزخم/فوليوم: <strong dir="ltr">${item.volRatio}x</strong></span>` : "";
     return `<div class="scr-row" data-scr-ticker="${item.ticker}">
       <div class="scr-row-top">
         <div class="scr-left">
           ${buildStockLogoHtml(item.ticker, "sm", item.logoid)}
           <div class="scr-info">
             <div class="scr-name">${item.name}</div>
-            <div class="scr-meta"><span class="row-ticker">${item.ticker}</span><span>• السعر الآن ${item.price.toFixed(2)} ج</span></div>
+            <div class="scr-meta"><span class="row-ticker">${item.ticker}</span><span>• السعر ${formatEgpPrice(item.price)} ج</span></div>
           </div>
         </div>
         <div class="scr-right" style="flex-direction:row;align-items:center;gap:7px;">
           <span class="stock-spark-pill ${cls}" style="width:52px;height:26px;">${buildMiniSparklineHtml(item.change, item.ticker, "md")}</span>
           <div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px;">
-            <span class="mover-price">${item.price.toFixed(2)} ج.م</span>
-            <span class="mover-chg ${cls}">${sign}${item.change.toFixed(2)}%</span>
+            <span class="mover-price" dir="ltr">EGP ${formatEgpPrice(item.price)}</span>
+            <span class="mover-chg ${cls}" dir="ltr">${sign}${item.change.toFixed(2)}%</span>
           </div>
         </div>
       </div>
       <div class="scr-plan-grid">
         <div class="scr-plan-box entry">
-          <span class="scr-plan-lbl">🎯 نطاق الدخول</span>
+          <span class="scr-plan-lbl">🎯 الدخول</span>
           <span class="scr-plan-val">${ins.entryLo} - ${ins.entryHi}</span>
         </div>
         <div class="scr-plan-box target">
-          <span class="scr-plan-lbl">📈 الهدف (+${ins.tgtPct}%)</span>
+          <span class="scr-plan-lbl">🚪 الخروج (+${ins.tgtPct}%)</span>
           <span class="scr-plan-val">${ins.tgt} ج</span>
         </div>
         <div class="scr-plan-box stop">
@@ -8857,7 +8863,7 @@ function renderScreenerList() {
         </div>
       </div>
       <div class="scr-reason ${ins.isDip ? "dip" : ""}">${ins.reason}</div>
-      <div class="scr-badges">${scPill}${rsiPill}${vrPill}<span class="scr-pill blue">السيولة: <strong>${formatCompactNum(item.turnover)}</strong></span></div>
+      <div class="scr-badges">${recPill}${rsiPill}${vrPill}<span class="scr-pill blue">السيولة: <strong>${formatCompactNum(item.turnover)}</strong></span></div>
     </div>`;
   }).join("");
 }
@@ -10118,7 +10124,7 @@ $("copyMcpUrlOnlyBtn").onclick = async () => {
 await copyText(getFullMcpUrl());
 $("mcpStatusMsg").className = "test-result ok"; $("mcpStatusMsg").textContent = "تم نسخ رابط MCP بنجاح";
 };
-$("shareTickerBtn").onclick = async () => {
+if ($("shareTickerBtn")) $("shareTickerBtn").onclick = async () => {
 const u = new URL(window.location.origin + window.location.pathname); u.searchParams.set("share", "1"); u.searchParams.set("ticker", state.ticker);
 await copyText(u.toString());
 const b = $("shareTickerBtn"); const prevH = b.innerHTML; b.textContent = "تم النسخ";
