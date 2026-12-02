@@ -3,7 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <title>سهم - Sahm</title>
+  <script>try{if("scrollRestoration" in history)history.scrollRestoration="manual";}catch(e){}</script>
   <meta name="theme-color" content="#050811" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -827,32 +831,34 @@
       font-size: 10px; font-weight: 700; color: var(--text-muted);
     }
     .mover-compact-list {
-      padding: 7px;
-      display: flex; flex-direction: column; gap: 6px;
+      padding: 2px 7px 7px;
+      display: flex; flex-direction: column; gap: 0;
       min-width: 0;
     }
     .mover-compact-row {
-      display: flex; flex-direction: column; gap: 5px;
-      padding: 7px 8px; border-radius: 11px;
-      background: var(--bg-elevated); border: 1px solid var(--border);
+      display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 9px 2px; border-radius: 0;
+      background: transparent; border: none; border-bottom: 1px dotted rgba(148, 163, 184, 0.2);
       cursor: pointer; transition: 0.15s; min-width: 0;
     }
-    .mover-compact-row:hover { border-color: var(--emerald); }
+    .mover-compact-row:hover { background: rgba(16, 185, 129, 0.04); }
     .mover-c-top {
-      display: flex; align-items: center; gap: 6px; min-width: 0;
+      display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1;
     }
-    .mover-c-info { min-width: 0; flex: 1; }
+    .mover-c-info {
+      min-width: 0; flex: 1; display: flex; flex-direction: column; align-items: flex-start; text-align: right;
+    }
     .mover-c-name {
-      font-size: 11px; font-weight: 800; color: var(--text);
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.3;
+      width: 100%; font-size: 10px; font-weight: 600; color: var(--text-muted);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; text-align: right;
     }
     .mover-c-code {
-      font-size: 10px; font-weight: 800; color: var(--emerald);
-      direction: ltr; display: inline-block; line-height: 1.2;
+      width: 100%; font-size: 12px; font-weight: 800; color: var(--text);
+      direction: rtl; text-align: right; display: block; line-height: 1.2; letter-spacing: 0.2px;
     }
     .mover-c-bottom {
-      display: flex; align-items: center; justify-content: space-between; gap: 4px;
-      direction: rtl; padding-top: 4px; border-top: 1px dashed rgba(255, 255, 255, 0.06);
+      display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 2px;
+      flex-shrink: 0;
     }
     [data-theme="light"] .mover-c-bottom { border-top-color: rgba(15, 23, 42, 0.07); }
     .mover-price { font-size: 11.5px; font-weight: 800; color: var(--text); }
@@ -1226,12 +1232,7 @@
       .btn-focus { padding: 5px 10px; font-size: 11px; }
       .section-head { padding: 9px 11px; }
       .mover-box-head { padding: 8px 6px; font-size: 11.5px; }
-      .mover-compact-list { padding: 5px; gap: 5px; }
-      .mover-compact-row { padding: 6px; }
       .stk-logo.sm { width: 22px; height: 22px; }
-      .mover-c-name { font-size: 10.5px; }
-      .mover-c-code { font-size: 9.5px; }
-      .mover-price { font-size: 11px; }
       .mover-chg { font-size: 9.5px; padding: 1px 5px; }
       .msg-bubble { font-size: 12.5px; padding: 9px 11px; }
       .perf-stage { padding: 11px 10px 13px; gap: 10px; }
@@ -1364,7 +1365,29 @@
     /* رادار الفرص (Screener) + متابع المحفظة (Portfolio Tracker) */
     .tool-modal { width: min(540px, 100%); max-height: 90dvh; display: flex; flex-direction: column; overflow: hidden; }
     .tool-modal-body { padding: 13px 15px 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
-    .scr-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .scr-prep-banner {
+      padding: 9px 11px; border-radius: 12px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(56, 189, 248, 0.08));
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      display: flex; flex-direction: column; gap: 3px;
+    }
+    .scr-prep-banner.close-win {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(16, 185, 129, 0.12));
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+    .scr-prep-title { font-size: 12px; font-weight: 800; color: var(--emerald); display: flex; align-items: center; gap: 6px; }
+    .scr-prep-banner.close-win .scr-prep-title { color: var(--gold); }
+    .scr-prep-sub { font-size: 10.8px; font-weight: 600; color: var(--text-muted); line-height: 1.5; }
+    .scr-tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    .scr-copy-btn {
+      padding: 3px 9px; border-radius: 8px;
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      background: var(--blue-dim); color: var(--blue);
+      font-size: 10.5px; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 4px; margin-right: auto;
+      transition: 0.15s;
+    }
+    .scr-copy-btn:hover { background: var(--blue); color: #050811; }
     .scr-tab {
       padding: 8px 8px; border-radius: 10px; border: 1px solid var(--border-strong);
       background: var(--bg-elevated); color: var(--text-muted); font-size: 11.5px; font-weight: 800;
@@ -1463,7 +1486,7 @@
 
     /* خطة الدخول في رادار فرص الجلسة القادمة (دخول من..إلى + هدف + وقف) */
     .scr-plan-grid {
-      display: grid; grid-template-columns: 1.35fr 1fr 1fr; gap: 5px;
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px;
     }
     .scr-plan-box {
       padding: 6px 7px; border-radius: 9px; background: var(--bg-card);
@@ -1753,27 +1776,39 @@
       border: none !important;
     }
 
-    /* كروت الأكثر ربحاً وخسارة وتداولاً (فواصل منقطة + السعر على الشمال فوق النسبة مثل الأكثر تداولاً) */
-    .mover-compact-list { padding: 2px 8px 8px; gap: 0; }
+    /* كروت الأكثر ربحاً وخسارة وتداولاً (فواصل منقطة + اللوجو والرمز والاسم يمين + السعر فوق النسبة يسار) */
+    .mover-compact-list { padding: 2px 7px 6px !important; gap: 0 !important; }
     .mover-compact-row {
       background: transparent !important;
       border: none !important;
       border-bottom: 1px dotted rgba(148, 163, 184, 0.2) !important;
       border-radius: 0 !important;
-      padding: 9px 2px !important;
+      padding: 8px 2px !important;
       display: flex !important;
       flex-direction: row !important;
       align-items: center !important;
       justify-content: space-between !important;
-      gap: 6px !important;
+      gap: 5px !important;
+      direction: rtl !important;
     }
     .mover-compact-row:last-child { border-bottom: none !important; }
     [data-theme="light"] .mover-compact-row { border-bottom-color: rgba(15, 23, 42, 0.12) !important; }
     .mover-c-top {
-      display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1;
+      display: flex !important; align-items: center; gap: 6px; min-width: 0; flex: 1; direction: rtl !important;
     }
-    .mover-c-code { font-size: 12px; font-weight: 800; color: var(--text); line-height: 1.2; display: block; }
-    .mover-c-name { font-size: 10px; font-weight: 600; color: var(--text-muted); line-height: 1.25; margin-top: 1px; }
+    .mover-c-info {
+      min-width: 0; flex: 1; display: flex !important; flex-direction: column; align-items: flex-start; text-align: right !important;
+    }
+    .mover-c-code {
+      font-size: 11.5px !important; font-weight: 800; color: var(--text) !important;
+      line-height: 1.2; display: block !important; width: 100%;
+      text-align: right !important; direction: rtl !important; letter-spacing: 0.2px;
+    }
+    .mover-c-name {
+      font-size: 9.8px !important; font-weight: 600; color: var(--text-muted) !important;
+      line-height: 1.3; margin-top: 1px; display: block; width: 100%;
+      text-align: right !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
     .mover-c-bottom {
       border-top: none !important;
       padding-top: 0 !important;
@@ -1784,8 +1819,9 @@
       gap: 2px !important;
       flex-shrink: 0;
     }
-    .mover-c-bottom .mover-price { font-size: 11.5px; font-weight: 800; color: var(--text); line-height: 1.25; white-space: nowrap; }
-    .mover-c-bottom .mover-chg { background: transparent !important; padding: 0 !important; font-size: 10.5px; font-weight: 800; line-height: 1.2; white-space: nowrap; }
+    .mover-c-bottom .mover-price { font-size: 11.5px !important; font-weight: 800; color: var(--text); line-height: 1.25; white-space: nowrap; }
+    .egp-tag { font-size: 8.5px; font-weight: 700; color: var(--text-muted); margin-right: 2px; }
+    .mover-c-bottom .mover-chg { background: transparent !important; padding: 0 !important; font-size: 10.5px !important; font-weight: 800; line-height: 1.2; white-space: nowrap; }
 
     .movers-active-grid {
       padding: 2px 14px 10px;
@@ -1800,8 +1836,9 @@
     }
     .mover-row:last-child { border-bottom: none !important; }
     [data-theme="light"] .mover-row { border-bottom-color: rgba(15, 23, 42, 0.12) !important; }
-    .mover-code-only { font-size: 14px; font-weight: 800; color: var(--text); margin-top: 0; }
-    .mover-name { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+    .mover-info { display: flex; flex-direction: column; align-items: flex-start; text-align: right !important; min-width: 0; flex: 1; }
+    .mover-code-only { font-size: 14px; font-weight: 800; color: var(--text) !important; margin-top: 0; display: block !important; width: 100%; text-align: right !important; direction: rtl !important; }
+    .mover-name { font-size: 12px; font-weight: 600; color: var(--text-muted); text-align: right !important; width: 100%; }
     .mover-nums { flex-direction: column; align-items: flex-end; gap: 2px; }
     .mover-price { font-size: 13.5px; font-weight: 800; color: var(--text); }
     .mover-nums .mover-chg { background: transparent !important; padding: 0 !important; font-size: 12px; font-weight: 800; }
@@ -2228,9 +2265,9 @@
       </div>
     </section>
 
-    <!-- شريط رادار المضاربة -->
-    <button type="button" class="home-radar-banner" id="homeRadarBannerBtn" title="فتح رادار المضاربة">
-      <span class="home-radar-title"><span>🎯</span><span>رادار المضاربة (الزخم • توصية شراء • أسهم عند دعم)</span></span>
+    <!-- شريط تحضير الجلسة ورادار المضاربة -->
+    <button type="button" class="home-radar-banner" id="homeRadarBannerBtn" title="تحضير الجلسة ورادار المضاربة">
+      <span class="home-radar-title"><span>🎯</span><span>تحضير الجلسة والمضاربة (فرص الإغلاق • دخول وخروج)</span></span>
       <span class="home-radar-cta">فتح ←</span>
     </button>
 
@@ -2317,7 +2354,7 @@
       </div>
     </section>
 
-    <!-- الأكثر ربحاً والأكثر خسارة (جنب بعض — 8 لكل قسم) -->
+    <!-- الأكثر ربحاً والأكثر خسارة (جنب بعض — 10 لكل قسم) -->
     <section class="movers-dual-grid" id="moversDualSection">
       <div class="mover-box">
         <div class="mover-box-head gainers">
@@ -2338,7 +2375,7 @@
       </div>
     </section>
 
-    <!-- الأكثر تداولاً (تحتهم بعناون متسنتر — 8 أسهم) -->
+    <!-- الأكثر تداولاً (تحتهم بعنوان متسنتر — 10 أسهم) -->
     <section class="mover-box" id="moversActiveSection">
       <div class="mover-box-head active-head">
         <span>🔥 الأكثر تداولاً</span>
@@ -2810,7 +2847,7 @@
     </div>
 
     <footer class="footer">
-      سهم - Sahm — التحليل للأغراض التعليمية فقط • الشارتات من TradingView
+      سهم - Sahm (v11) — التحليل للأغراض التعليمية فقط • الشارتات من TradingView
     </footer>
   </main>
 
@@ -2897,8 +2934,8 @@
     <div class="menu-divider"></div>
 
     <button class="menu-item" id="menuScreenerBtn">
-      <span class="menu-item-left"><span>🎯</span><span>رادار المضاربة</span></span>
-      <span class="menu-item-tag">دخول/خروج</span>
+      <span class="menu-item-left"><span>🎯</span><span>تحضير الجلسة والمضاربة</span></span>
+      <span class="menu-item-tag">أعلى 10</span>
     </button>
     <button class="menu-item" id="menuPortfolioBtn">
       <span class="menu-item-left"><span>💼</span><span>محفظتي الاستثمارية</span></span>
@@ -2949,18 +2986,23 @@
     </div>
   </div>
 
-  <!-- نافذة رادار المضاربة (الزخم • توصية شراء • عند دعم) -->
+  <!-- نافذة تحضير الجلسة ورادار المضاربة (فرص الإغلاق • الزخم • توصية شراء • عند دعم) -->
   <div class="modal-backdrop" id="screenerModalBackdrop">
     <div class="modal tool-modal">
       <div class="modal-head">
-        <strong style="font-size:14.5px;">🎯 رادار المضاربة (دخول وخروج)</strong>
+        <strong style="font-size:14.5px;">🎯 تحضير الجلسة ورادار المضاربة (أعلى 10)</strong>
         <button type="button" class="icon-btn" id="closeScreenerModalBtn">✕</button>
       </div>
       <div class="tool-modal-body">
+        <div class="scr-prep-banner" id="scrPrepBanner">
+          <div class="scr-prep-title" id="scrPrepTitle">📋 تحضير الجلسة (فريم الساعة واليومي)</div>
+          <div class="scr-prep-sub" id="scrPrepSub">جهّز أرقام الدخول والهدفين والوقف من هنا ونفّذ الأمر لحظياً من تطبيق السمسرة بدون ما تتأثر بتأخير 15 دقيقة.</div>
+        </div>
         <div class="scr-tabs" id="screenerTabs">
-          <button type="button" class="scr-tab active" data-scr="breakout">🚀 الزخم</button>
+          <button type="button" class="scr-tab active" data-scr="closing">🌇 فرص الإغلاق (للجلسة القادمة)</button>
+          <button type="button" class="scr-tab" data-scr="breakout">🚀 اختراق وزخم (1H/D)</button>
           <button type="button" class="scr-tab" data-scr="strong_buy">🟢 توصية شراء</button>
-          <button type="button" class="scr-tab" data-scr="oversold">💎 عند دعم</button>
+          <button type="button" class="scr-tab" data-scr="oversold">💎 ارتداد من دعم</button>
         </div>
         <div class="scr-list" id="screenerList">
           <div class="movers-empty">⏳ جاري فحص السوق...</div>
@@ -3328,7 +3370,7 @@ filter: "ALL",
 search: "",
 favs: safeJson(LS.FAVS, ["SWDY","COMI","TMGH","AMES"]),
 portfolio: safeJson(LS.PORTFOLIO, []),
-screenerTab: "breakout",
+screenerTab: "closing",
 customStocks: safeJson(LS.CUSTOM, {}),
 indicators: safeJson(LS.INDICATORS, ["MAExp@tv-basicstudies","RSI@tv-basicstudies"]),
 localUpdatedAt: Number(localStorage.getItem(LS.UPDATED_AT) || 0),
@@ -7190,7 +7232,7 @@ if (addedStock || updatedLogo) renderStockList();
 function renderCompactMoverItems(containerId, rawList) {
 const el = $(containerId);
 if (!el) return;
-const items = (Array.isArray(rawList) ? rawList : []).filter(x => isValidEgxTicker(x?.ticker)).slice(0, 8);
+const items = (Array.isArray(rawList) ? rawList : []).filter(x => isValidEgxTicker(x?.ticker)).slice(0, 10);
 if (!items.length) {
 el.innerHTML = `<div class="movers-empty">لا توجد بيانات حالياً</div>`;
 return;
@@ -7224,11 +7266,11 @@ tmp.innerHTML = `
 ${buildStockLogoHtml(item.ticker, "sm", item.logoid)}
 <div class="mover-c-info">
 <span class="mover-c-code">${item.ticker}</span>
-<div class="mover-c-name">${displayName}</div>
+<div class="mover-c-name" dir="auto">${displayName}</div>
 </div>
 </div>
 <div class="mover-c-bottom">
-<span class="mover-price" dir="ltr">EGP <span class="mover-price-num">${formatEgpPrice(item.price)}</span></span>
+<span class="mover-price" dir="ltr"><span class="egp-tag">EGP</span><span class="mover-price-num">${formatEgpPrice(item.price)}</span></span>
 <span class="mover-chg ${cls}" dir="ltr">${Math.abs(chg).toFixed(2)}%${chg > 0 ? " ▲" : chg < 0 ? " ▼" : ""}</span>
 </div>
 </div>`;
@@ -7240,7 +7282,7 @@ el.replaceChildren(frag);
 function renderActiveMoverItems(rawList) {
 const el = $("activeMoversList");
 if (!el) return;
-const items = (Array.isArray(rawList) ? rawList : []).filter(x => isValidEgxTicker(x?.ticker)).slice(0, 8);
+const items = (Array.isArray(rawList) ? rawList : []).filter(x => isValidEgxTicker(x?.ticker)).slice(0, 10);
 if (!items.length) {
 el.innerHTML = `<div class="movers-empty">لا توجد بيانات حالياً</div>`;
 return;
@@ -7274,7 +7316,7 @@ tmp.innerHTML = `
 ${buildStockLogoHtml(item.ticker, "xl", item.logoid)}
 <div class="mover-info">
 <span class="mover-code-only">${item.ticker}</span>
-<div class="mover-name">${displayName}</div>
+<div class="mover-name" dir="auto">${displayName}</div>
 </div>
 </div>
 <div class="mover-nums">
@@ -7287,15 +7329,65 @@ frag.appendChild(tmp.firstElementChild);
 });
 el.replaceChildren(frag);
 }
+function buildTopMoverList(primaryList, kind, limit = 10) {
+const data = state.moversData || {};
+const map = new Map();
+const pushItem = (raw) => {
+const tk = String(raw?.ticker || raw?.t || "").toUpperCase().trim();
+if (!isValidEgxTicker(tk) || map.has(tk)) return;
+const price = Number(raw.price ?? raw.p ?? 0);
+const change = Number(raw.change ?? raw.c ?? 0);
+const turnover = Number(raw.turnover ?? raw.tv ?? 0);
+if (!(price > 0)) return;
+map.set(tk, {
+ticker: tk,
+name: STOCK_MAP[tk]?.name || raw.name || raw.n || tk,
+price,
+change,
+turnover,
+logoid: raw.logoid || raw.l || ""
+});
+};
+(Array.isArray(primaryList) ? primaryList : []).forEach(pushItem);
+if (map.size < limit) {
+const extraPool = [
+...(Array.isArray(data.heatmap) ? data.heatmap : []),
+...(Array.isArray(data.active) ? data.active : []),
+...(Array.isArray(data.gainers) ? data.gainers : []),
+...(Array.isArray(data.losers) ? data.losers : [])
+];
+const extras = extraPool
+.filter(r => {
+const tk = String(r?.ticker || r?.t || "").toUpperCase().trim();
+const p = Number(r?.price ?? r?.p ?? 0);
+const c = Number(r?.change ?? r?.c ?? 0);
+if (!isValidEgxTicker(tk) || !(p > 0) || map.has(tk)) return false;
+if (kind === "gainers") return c > 0;
+if (kind === "losers") return c < 0;
+return true;
+})
+.sort((a, b) => {
+const ca = Number(a?.change ?? a?.c ?? 0), cb = Number(b?.change ?? b?.c ?? 0);
+const ta = Number(a?.turnover ?? a?.tv ?? 0), tb = Number(b?.turnover ?? b?.tv ?? 0);
+return kind === "gainers" ? (cb - ca) : kind === "losers" ? (ca - cb) : (tb - ta);
+});
+extras.forEach(pushItem);
+}
+const arr = Array.from(map.values());
+if (kind === "gainers") arr.sort((a, b) => b.change - a.change);
+else if (kind === "losers") arr.sort((a, b) => a.change - b.change);
+else arr.sort((a, b) => b.turnover - a.turnover);
+return arr.slice(0, limit);
+}
 function renderMoversList() {
 const data = state.moversData;
 if (!data) return;
 $("moversDualSection").style.display = "grid";
 $("moversActiveSection").style.display = "flex";
 $("moversTvFallback").style.display = "none";
-renderCompactMoverItems("gainersList", data.gainers);
-renderCompactMoverItems("losersList", data.losers);
-renderActiveMoverItems(data.active);
+renderCompactMoverItems("gainersList", buildTopMoverList(data.gainers, "gainers", 10));
+renderCompactMoverItems("losersList", buildTopMoverList(data.losers, "losers", 10));
+renderActiveMoverItems(buildTopMoverList(data.active, "active", 10));
 }
 async function fetchMarketMovers(force = false, silent = false) {
 if (!force && state.moversData && Date.now() - (state.moversFetchedAt || 0) < 7000) {
@@ -8727,82 +8819,158 @@ function getScreenerPool() {
   return Array.from(map.values()).filter(x => x.price > 0 && x.turnover >= 100000);
 }
 
+function updateScreenerPrepBanner() {
+  const banner = $("scrPrepBanner");
+  const titleEl = $("scrPrepTitle");
+  const subEl = $("scrPrepSub");
+  if (!banner || !titleEl || !subEl) return;
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Africa/Cairo", weekday: "short", hour: "2-digit", minute: "2-digit", hour12: false
+  }).formatToParts(new Date());
+  const get = t => parts.find(p => p.type === t)?.value;
+  const day = get("weekday"), h = parseInt(get("hour"), 10) % 24, m = parseInt(get("minute"), 10);
+  const mins = h * 60 + m;
+  const isWorkday = ["Sun", "Mon", "Tue", "Wed", "Thu"].includes(day);
+  const isClosingWindow = isWorkday && mins >= 840 && mins <= 885; // 2:00 PM - 2:45 PM Cairo
+  banner.classList.toggle("close-win", isClosingWindow);
+  if (isClosingWindow) {
+    titleEl.textContent = "🌇 نافذة الإغلاق نشطة الآن (2:00 – 2:30 م)";
+    subEl.textContent = "أفضل وقت لاختيار أسهم الإغلاق للجلسة القادمة — راجع نطاق الدخول والهدفين والوقف ونفّذ مباشرة من تطبيق السمسرة.";
+  } else if (state.marketIsOpen) {
+    titleEl.textContent = "⏱️ خطة فريم الساعة واليومي (التنفيذ اللحظي من تطبيق السمسرة)";
+    subEl.textContent = "مستويات الساعة واليومي لا تتأثر بتأخير 15 دقيقة — جهّز أوامر الدخول والهدفين والوقف ونفّذ عند ملامسة السعر اللحظي.";
+  } else {
+    titleEl.textContent = "📋 وضع تحضير الجلسة القادمة (إغلاقات اليوم)";
+    subEl.textContent = "أفضل 10 فرص جاهزة بنطاق الدخول وهدف 1 وهدف 2 ووقف الخسارة — انسخ خطة السهم وجهّز أوامرك قبل افتتاح الجلسة.";
+  }
+}
+
 function buildScreenerInsight(item, tab) {
   const p = item.price;
   const fmt = (v) => (v < 5 ? v.toFixed(3) : v.toFixed(2));
   const supRaw = (item.pivS1 && item.pivS1 < p * 0.998 && item.pivS1 > p * 0.90) ? item.pivS1
     : (item.ema20 && item.ema20 < p * 0.998 && item.ema20 > p * 0.91) ? item.ema20
     : (item.ema50 && item.ema50 < p * 0.998 && item.ema50 > p * 0.90) ? item.ema50
-    : p * 0.97;
-  const tgtRaw = (item.pivR1 && item.pivR1 > p * 1.028 && item.pivR1 < p * 1.14) ? item.pivR1 : p * 1.055;
+    : p * 0.968;
+  const tgt1Raw = (item.pivR1 && item.pivR1 > p * 1.028 && item.pivR1 < p * 1.11) ? item.pivR1 : p * 1.045;
+  const tgt2Raw = Math.max(tgt1Raw * 1.04, p * 1.085);
 
-  let entryLoRaw, entryHiRaw, slRaw, recLabel, recCls;
-  if (tab === "breakout") {
+  let entryLoRaw, entryHiRaw, slRaw, recLabel, recCls, tfTag;
+  if (tab === "closing") {
+    entryLoRaw = Math.max(supRaw, p * 0.985);
+    entryHiRaw = p * 1.005;
+    slRaw = Math.min(entryLoRaw * 0.966, supRaw * 0.988);
+    recLabel = (item.score != null && item.score >= 30) ? "إغلاق قوي للجلسة القادمة" : "فرصة إغلاق";
+    recCls = "up";
+    tfTag = "إغلاق يومي";
+  } else if (tab === "breakout") {
     entryLoRaw = Math.max(supRaw, p * 0.985);
     entryHiRaw = p * 1.005;
     slRaw = Math.min(entryLoRaw * 0.968, supRaw * 0.988);
-    recLabel = "شراء زخم";
+    recLabel = "اختراق وزخم";
     recCls = "up";
+    tfTag = "ساعة / يومي";
   } else if (tab === "oversold") {
     entryLoRaw = Math.min(supRaw, p * 0.976);
     entryHiRaw = p * 1.003;
     slRaw = entryLoRaw * 0.968;
-    recLabel = "ارتداد دعم";
+    recLabel = "ارتداد من دعم";
     recCls = "gold";
+    tfTag = "دعم يومي";
   } else {
     entryLoRaw = Math.max(supRaw, p * 0.982);
     entryHiRaw = p * 1.004;
     slRaw = entryLoRaw * 0.966;
     recLabel = (item.score != null && item.score >= 35) ? "شراء قوي" : "توصية شراء";
     recCls = "up";
+    tfTag = "ساعة / يومي";
   }
   if (entryLoRaw > entryHiRaw) { const tmp = entryLoRaw; entryLoRaw = entryHiRaw * 0.986; entryHiRaw = tmp; }
   slRaw = Math.min(slRaw, entryLoRaw * 0.974);
 
+  const entryMid = (entryLoRaw + entryHiRaw) / 2;
+  const risk = Math.max(0.001, entryMid - slRaw);
+  const reward = Math.max(0.001, tgt2Raw - entryMid);
+  const rrRatio = (reward / risk).toFixed(1);
+
   const entryLo = fmt(entryLoRaw);
   const entryHi = fmt(entryHiRaw);
   const sup = fmt(supRaw);
-  const tgt = fmt(tgtRaw);
+  const tgt1 = fmt(tgt1Raw);
+  const tgt2 = fmt(tgt2Raw);
   const sl = fmt(slRaw);
-  const tgtPct = (((tgtRaw - p) / p) * 100).toFixed(1);
+  const tgt1Pct = (((tgt1Raw - p) / p) * 100).toFixed(1);
+  const tgt2Pct = (((tgt2Raw - p) / p) * 100).toFixed(1);
   const slPct = (((slRaw - p) / p) * 100).toFixed(1);
 
   let reason = "";
   let isDip = false;
-  if (tab === "breakout") {
+  if (tab === "closing") {
+    const vrTxt = item.volRatio != null ? ` وسيولة ${item.volRatio}x` : "";
+    reason = `إغلاق إيجابي فوق المتوسطات${vrTxt} — مناسب لتحضير الجلسة القادمة بدخول بين ${entryLo} و ${entryHi} ج • هدف أول ${tgt1} ج وثاني ${tgt2} ج • وقف كسر ${sl} ج.`;
+  } else if (tab === "breakout") {
     const vrTxt = item.volRatio != null ? ` بفوليوم ${item.volRatio}x` : "";
-    reason = `زخم صاعد${vrTxt} — دخول مضاربي بين ${entryLo} و ${entryHi} ج • خروج عند ${tgt} ج • وقف كسر ${sl} ج.`;
+    reason = `زخم صاعد على الساعة واليومي${vrTxt} — دخول بين ${entryLo} و ${entryHi} ج • هدف 1: ${tgt1} ج • هدف 2: ${tgt2} ج • وقف ${sl} ج.`;
   } else if (tab === "oversold") {
     isDip = true;
     const rsiTxt = item.rsi != null ? ` (RSI ${item.rsi})` : "";
-    reason = `قرب دعم ${sup} ج${rsiTxt} — دخول مضاربي بين ${entryLo} و ${entryHi} ج • خروج عند ${tgt} ج • وقف ${sl} ج.`;
+    reason = `يرتكز قرب دعم يومي ${sup} ج${rsiTxt} — دخول تدريجي بين ${entryLo} و ${entryHi} ج • ارتداد نحو ${tgt1} ثم ${tgt2} ج • وقف ${sl} ج.`;
   } else {
     const scTxt = item.score != null ? ` (+${item.score}/100)` : "";
-    reason = `توصية شراء فنية${scTxt} — دخول من ${entryLo} إلى ${entryHi} ج • خروج وجني أرباح ${tgt} ج • وقف ${sl} ج.`;
+    reason = `إجماع شراء فني${scTxt} — منطقة الدخول ${entryLo} إلى ${entryHi} ج • جني أرباح ${tgt1} ثم ${tgt2} ج • وقف ${sl} ج.`;
   }
-  return { entryLo, entryHi, sup, tgt, tgtPct, sl, slPct, reason, isDip, recLabel, recCls };
+  const copySummary = `خطة ${item.ticker} (${item.name})
+السعر المرجعي: ${fmt(p)} ج
+نطاق الدخول: ${entryLo} - ${entryHi} ج
+هدف 1: ${tgt1} ج (+${tgt1Pct}%)
+هدف 2: ${tgt2} ج (+${tgt2Pct}%)
+وقف الخسارة: ${sl} ج (${slPct}%)
+العائد للمخاطرة: 1:${rrRatio}`;
+  return { entryLo, entryHi, sup, tgt1, tgt1Pct, tgt2, tgt2Pct, sl, slPct, rrRatio, tfTag, reason, isDip, recLabel, recCls, copySummary };
 }
 
 function renderScreenerList() {
   const listEl = $("screenerList");
   if (!listEl) return;
+  updateScreenerPrepBanner();
   const pool = getScreenerPool();
   if (!pool.length) {
-    listEl.innerHTML = `<div class="movers-empty">⏳ جاري فحص السوق وتجهيز فرص المضاربة...</div>`;
+    listEl.innerHTML = `<div class="movers-empty">⏳ جاري فحص السوق وتجهيز فرص تحضير الجلسة...</div>`;
     return;
   }
-  const tab = (state.screenerTab === "strong_buy" || state.screenerTab === "oversold") ? state.screenerTab : "breakout";
+  const validTabs = ["closing", "breakout", "strong_buy", "oversold"];
+  const tab = validTabs.includes(state.screenerTab) ? state.screenerTab : "closing";
   state.screenerTab = tab;
+  if ($("screenerTabs")) {
+    $("screenerTabs").querySelectorAll(".scr-tab").forEach(x => x.classList.toggle("active", x.dataset.scr === tab));
+  }
   let picked = [];
 
-  if (tab === "breakout") {
+  if (tab === "closing") {
+    picked = pool.filter(x =>
+      x.turnover >= 500000 &&
+      x.change >= 0.4 && x.change <= 12 &&
+      (x.rsi == null || (x.rsi >= 45 && x.rsi <= 74)) &&
+      (x.ema20 == null || x.price >= x.ema20 * 0.992) &&
+      (x.score == null || x.score >= 5)
+    ).sort((a, b) => {
+      const sa = (a.score || 0) * 1.4 + (a.volRatio || 1) * 16 + Math.min(a.change, 8) * 2.5 + (a.ema50 && a.price > a.ema50 ? 12 : 0);
+      const sb = (b.score || 0) * 1.4 + (b.volRatio || 1) * 16 + Math.min(b.change, 8) * 2.5 + (b.ema50 && b.price > b.ema50 ? 12 : 0);
+      return sb - sa;
+    }).slice(0, 10);
+    if (picked.length < 6) {
+      picked = pool.filter(x => x.change > 0 && x.turnover >= 300000)
+        .sort((a, b) => ((b.score || 0) + b.change * 2) - ((a.score || 0) + a.change * 2))
+        .slice(0, 10);
+    }
+  } else if (tab === "breakout") {
     picked = pool.filter(x =>
       x.change > 0.5 && x.change < 14 &&
       (x.volRatio == null || x.volRatio >= 1.15) &&
       (x.rsi == null || (x.rsi >= 48 && x.rsi <= 76)) &&
       (x.ema20 == null || x.price >= x.ema20 * 0.99)
-    ).sort((a, b) => ((b.volRatio || 1) * 18 + (b.score || 0) + b.change * 2) - ((a.volRatio || 1) * 18 + (a.score || 0) + a.change * 2)).slice(0, 8);
-    if (picked.length < 4) picked = pool.filter(x => x.change > 0).sort((a, b) => (b.volRatio || 0) - (a.volRatio || 0) || b.change - a.change).slice(0, 8);
+    ).sort((a, b) => ((b.volRatio || 1) * 18 + (b.score || 0) + b.change * 2) - ((a.volRatio || 1) * 18 + (a.score || 0) + a.change * 2)).slice(0, 10);
+    if (picked.length < 6) picked = pool.filter(x => x.change > 0).sort((a, b) => (b.volRatio || 0) - (a.volRatio || 0) || b.change - a.change).slice(0, 10);
   } else if (tab === "oversold") {
     const nearSupport = pool.filter(x => {
       if (x.turnover < 250000) return false;
@@ -8811,18 +8979,18 @@ function renderScreenerList() {
       const lowRsi = x.rsi != null && x.rsi <= 42;
       return nearS1 || nearEma || lowRsi;
     });
-    picked = (nearSupport.length >= 4 ? nearSupport : pool.filter(x => x.change <= 0.5))
+    picked = (nearSupport.length >= 6 ? nearSupport : pool.filter(x => x.change <= 0.5))
       .sort((a, b) => {
         const aNear = a.pivS1 ? Math.abs(a.price - a.pivS1) / a.price : 0.1;
         const bNear = b.pivS1 ? Math.abs(b.price - b.pivS1) / b.price : 0.1;
         return ((a.rsi ?? 50) + aNear * 200) - ((b.rsi ?? 50) + bNear * 200);
       })
-      .slice(0, 8);
+      .slice(0, 10);
   } else {
     picked = pool.filter(x => (x.score != null ? x.score >= 15 : x.signal === "buy") && x.turnover >= 400000)
       .sort((a, b) => (b.score ?? 0) - (a.score ?? 0) || b.turnover - a.turnover)
-      .slice(0, 8);
-    if (picked.length < 4) picked = pool.filter(x => x.signal === "buy" || x.change > 0).sort((a, b) => (b.score ?? b.change) - (a.score ?? a.change)).slice(0, 8);
+      .slice(0, 10);
+    if (picked.length < 6) picked = pool.filter(x => x.signal === "buy" || x.change > 0).sort((a, b) => (b.score ?? b.change) - (a.score ?? a.change)).slice(0, 10);
   }
 
   if (!picked.length) {
@@ -8834,20 +9002,22 @@ function renderScreenerList() {
     const cls = item.change > 0 ? "up" : item.change < 0 ? "down" : "flat";
     const sign = item.change > 0 ? "+" : "";
     const ins = buildScreenerInsight(item, tab);
-    const recPill = `<span class="scr-pill ${ins.recCls}">التوصية: <strong>${ins.recLabel}</strong></span>`;
+    const recPill = `<span class="scr-pill ${ins.recCls}"><strong>${ins.recLabel}</strong></span>`;
+    const rrPill = `<span class="scr-pill gold">R:R <strong dir="ltr">1:${ins.rrRatio}</strong></span>`;
     const rsiPill = item.rsi != null ? `<span class="scr-pill ${item.rsi <= 38 ? "gold" : ""}">RSI: <strong>${item.rsi}</strong></span>` : "";
-    const vrPill = item.volRatio != null ? `<span class="scr-pill ${item.volRatio >= 1.4 ? "up" : ""}">الزخم/فوليوم: <strong dir="ltr">${item.volRatio}x</strong></span>` : "";
+    const vrPill = item.volRatio != null ? `<span class="scr-pill ${item.volRatio >= 1.4 ? "up" : ""}">فوليوم: <strong dir="ltr">${item.volRatio}x</strong></span>` : "";
+    const safeCopy = encodeURIComponent(ins.copySummary);
     return `<div class="scr-row" data-scr-ticker="${item.ticker}">
       <div class="scr-row-top">
         <div class="scr-left">
           ${buildStockLogoHtml(item.ticker, "sm", item.logoid)}
           <div class="scr-info">
             <div class="scr-name">${item.name}</div>
-            <div class="scr-meta"><span class="row-ticker">${item.ticker}</span><span>• السعر ${formatEgpPrice(item.price)} ج</span></div>
+            <div class="scr-meta"><span class="row-ticker">${item.ticker}</span><span>• ${ins.tfTag}</span></div>
           </div>
         </div>
         <div class="scr-right" style="flex-direction:row;align-items:center;gap:7px;">
-          <span class="stock-spark-pill ${cls}" style="width:52px;height:26px;">${buildMiniSparklineHtml(item.change, item.ticker, "md")}</span>
+          <span class="stock-spark-pill ${cls}" style="width:50px;height:25px;">${buildMiniSparklineHtml(item.change, item.ticker, "md")}</span>
           <div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px;">
             <span class="mover-price" dir="ltr">EGP ${formatEgpPrice(item.price)}</span>
             <span class="mover-chg ${cls}" dir="ltr">${sign}${item.change.toFixed(2)}%</span>
@@ -8856,26 +9026,35 @@ function renderScreenerList() {
       </div>
       <div class="scr-plan-grid">
         <div class="scr-plan-box entry">
-          <span class="scr-plan-lbl">🎯 الدخول</span>
+          <span class="scr-plan-lbl">🎯 نطاق الدخول</span>
           <span class="scr-plan-val">${ins.entryLo} - ${ins.entryHi}</span>
         </div>
-        <div class="scr-plan-box target">
-          <span class="scr-plan-lbl">🚪 الخروج (+${ins.tgtPct}%)</span>
-          <span class="scr-plan-val">${ins.tgt} ج</span>
-        </div>
         <div class="scr-plan-box stop">
-          <span class="scr-plan-lbl">🛡️ الوقف (${ins.slPct}%)</span>
+          <span class="scr-plan-lbl">🛡️ وقف الخسارة (${ins.slPct}%)</span>
           <span class="scr-plan-val">${ins.sl} ج</span>
+        </div>
+        <div class="scr-plan-box target">
+          <span class="scr-plan-lbl">📈 هدف 1 (+${ins.tgt1Pct}%)</span>
+          <span class="scr-plan-val">${ins.tgt1} ج</span>
+        </div>
+        <div class="scr-plan-box target">
+          <span class="scr-plan-lbl">🏆 هدف 2 (+${ins.tgt2Pct}%)</span>
+          <span class="scr-plan-val">${ins.tgt2} ج</span>
         </div>
       </div>
       <div class="scr-reason ${ins.isDip ? "dip" : ""}">${ins.reason}</div>
-      <div class="scr-badges">${recPill}${rsiPill}${vrPill}<span class="scr-pill blue">السيولة: <strong>${formatCompactNum(item.turnover)}</strong></span></div>
+      <div class="scr-badges" style="align-items:center;">
+        ${recPill}${rrPill}${rsiPill}${vrPill}
+        <span class="scr-pill blue">سيولة: <strong>${formatCompactNum(item.turnover)}</strong></span>
+        <button type="button" class="scr-copy-btn" data-scr-copy="${safeCopy}" title="نسخ أرقام السهم لتطبيق السمسرة">📋 نسخ الخطة</button>
+      </div>
     </div>`;
   }).join("");
 }
 
 function openScreenerModal() {
   $("screenerModalBackdrop")?.classList.add("open");
+  updateScreenerPrepBanner();
   if (!state.moversData) fetchMarketMovers(false).then(renderScreenerList);
   else renderScreenerList();
 }
@@ -9511,10 +9690,15 @@ const closePortfolioModal = () => {};
 // ==================== تثبيت التطبيق (PWA Manifest + Install Prompt) ====================
 let deferredPwaPrompt = null;
 (function initSahmPwa() {
-  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js").then(reg => { try { reg.update(); } catch {} }).catch(() => {});
-    });
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.getRegistrations().then(regs => {
+      regs.forEach(r => { try { r.unregister(); } catch {} });
+    }).catch(() => {});
+  }
+  if (typeof caches !== "undefined" && caches.keys) {
+    caches.keys().then(keys => {
+      keys.forEach(k => { try { caches.delete(k); } catch {} });
+    }).catch(() => {});
   }
   window.addEventListener("beforeinstallprompt", e => {
     e.preventDefault();
@@ -9726,11 +9910,17 @@ STOCK_MAP[t] = obj; STOCKS.push(obj);
 ensureAiChatReadyForCurrentStock(true);
 selectStock(state.ticker, false, false, false);
 switchTab(state.activeTab, false);
+window.scrollTo(0, 0);
+requestAnimationFrame(() => window.scrollTo(0, 0));
+setTimeout(() => { if (!document.body.classList.contains("focus-mode")) window.scrollTo(0, 0); }, 120);
 fetchMarketMovers(false);
 fetchEgxIndices(false);
 fetchMacroRates(false);
 startLiveAutoRefresh();
 }
+window.addEventListener("pageshow", () => {
+  if (!document.body.classList.contains("focus-mode")) window.scrollTo(0, 0);
+});
 $("gateGoogleSignInBtn").onclick = signInWithGoogle;
 const onMoverClick = e => {
 const row = e.target.closest("[data-mover-ticker]");
@@ -9776,7 +9966,19 @@ if ($("screenerTabs")) $("screenerTabs").onclick = e => {
   $("screenerTabs").querySelectorAll(".scr-tab").forEach(x => x.classList.toggle("active", x.dataset.scr === state.screenerTab));
   renderScreenerList();
 };
-if ($("screenerList")) $("screenerList").onclick = e => {
+if ($("screenerList")) $("screenerList").onclick = async e => {
+  const copyBtn = e.target.closest("[data-scr-copy]");
+  if (copyBtn) {
+    e.stopPropagation();
+    const txt = decodeURIComponent(copyBtn.dataset.scrCopy || "");
+    if (txt) {
+      await copyText(txt);
+      const prev = copyBtn.textContent;
+      copyBtn.textContent = "✅ تم النسخ";
+      setTimeout(() => { copyBtn.textContent = prev; }, 1400);
+    }
+    return;
+  }
   const row = e.target.closest("[data-scr-ticker]");
   if (!row) return;
   closeScreenerModal();
