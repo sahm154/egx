@@ -1611,44 +1611,51 @@
       background: transparent;
       gap: 10px;
     }
+    /* مربعات الفلترة الواضحة (الكل | المفضلة ★ | EGX 30 | EGX 70 | EGX 100 | الشريعة 33) */
     .filter-pills {
-      display: flex !important;
-      align-items: center;
-      gap: 18px !important;
-      overflow-x: auto;
-      scrollbar-width: none;
-      border-bottom: 1px solid var(--border-strong);
-      padding: 2px 4px 0;
+      display: grid !important;
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      gap: 7px !important;
+      border-bottom: none;
+      padding: 4px 0 6px;
     }
-    .filter-pills::-webkit-scrollbar { display: none; }
     .filter-pill {
       position: relative;
-      padding: 8px 2px 11px !important;
-      border-radius: 0 !important;
-      border: none !important;
-      background: transparent !important;
-      color: var(--text-muted) !important;
-      font-size: 13.5px !important;
-      font-weight: 700 !important;
+      padding: 8px 6px !important;
+      border-radius: 11px !important;
+      border: 1.5px solid var(--border-strong) !important;
+      background: var(--bg-card) !important;
+      color: var(--text) !important;
+      font-size: 12px !important;
+      font-weight: 800 !important;
+      text-align: center;
       white-space: nowrap;
-      flex-shrink: 0;
-      transition: color 0.16s;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+      transition: 0.16s ease;
+    }
+    [data-theme="light"] .filter-pill {
+      background: #ffffff !important;
+      border-color: rgba(15, 23, 42, 0.16) !important;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+    }
+    .filter-pill:hover {
+      border-color: var(--emerald) !important;
     }
     .filter-pill.active {
-      color: var(--text) !important;
+      background: var(--emerald) !important;
+      border-color: var(--emerald) !important;
+      color: #03150e !important;
       font-weight: 800 !important;
-      background: transparent !important;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.28);
     }
-    .filter-pill.active::after {
-      content: "";
-      position: absolute;
-      left: 14%;
-      right: 14%;
-      bottom: 0;
-      height: 2.5px;
-      border-radius: 99px;
-      background: var(--emerald);
-      box-shadow: 0 0 8px rgba(16, 185, 129, 0.55);
+    .filter-pill[data-filter="FAV"] {
+      border-color: rgba(245, 158, 11, 0.42) !important;
+    }
+    .filter-pill[data-filter="FAV"].active {
+      background: var(--gold) !important;
+      border-color: var(--gold) !important;
+      color: #071018 !important;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
     }
 
     .stocks-page-grid {
@@ -1792,12 +1799,6 @@
     .mover-nums { flex-direction: column; align-items: flex-end; gap: 2px; }
     .mover-price { font-size: 13.5px; font-weight: 800; color: var(--text); }
     .mover-nums .mover-chg { background: transparent !important; padding: 0 !important; font-size: 12px; font-weight: 800; }
-
-    .index-card-bottom {
-      flex-direction: column !important;
-      align-items: flex-start !important;
-      gap: 4px !important;
-    }
 
     /* ==================== شاشة المحفظة بشكل تيلدا التفاعلي (بنفس ألوان سهم الأصلية) ==================== */
     .pf-telda-card {
@@ -2611,7 +2612,7 @@
           </div>
           <div class="filter-pills" id="pageFilterPills">
             <button class="filter-pill active" data-filter="ALL">الكل</button>
-            <button class="filter-pill" data-filter="FAV">متابعة</button>
+            <button class="filter-pill" data-filter="FAV">المفضلة ★</button>
             <button class="filter-pill" data-filter="EGX30">EGX 30</button>
             <button class="filter-pill" data-filter="EGX70">EGX 70</button>
             <button class="filter-pill" data-filter="EGX100">EGX 100</button>
@@ -6927,7 +6928,7 @@ ${s.shariah ? `<span class="row-shariah-dot" title="متوافق مع الشري
 </div>
 <div class="stock-row-left">
 ${quoteHtml}
-<button class="row-star ${isFav ? "active" : ""}" data-star="${s.ticker}" title="${isFav ? "إزالة من المتابعة" : "إضافة للمتابعة"}">${isFav ? "★" : "☆"}</button>
+<button class="row-star ${isFav ? "active" : ""}" data-star="${s.ticker}" title="${isFav ? "إزالة من المفضلة" : "إضافة للمفضلة"}">${isFav ? "★" : "☆"}</button>
 </div>
 </div>`;
 }).join("");
