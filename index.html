@@ -1611,51 +1611,53 @@
       background: transparent;
       gap: 10px;
     }
-    /* مربعات الفلترة الواضحة (الكل | المفضلة ★ | EGX 30 | EGX 70 | EGX 100 | الشريعة 33) */
+    /* مربعات الفلترة الصغيرة في صف أفقي واحد (شبه تبويبات تيلدا لكن داخل مربعات صغيرة واضحة) */
     .filter-pills {
-      display: grid !important;
-      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-      gap: 7px !important;
+      display: flex !important;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 6px !important;
+      overflow-x: auto;
+      scrollbar-width: none;
       border-bottom: none;
-      padding: 4px 0 6px;
+      padding: 2px 1px 4px;
     }
+    .filter-pills::-webkit-scrollbar { display: none; }
     .filter-pill {
       position: relative;
-      padding: 8px 6px !important;
-      border-radius: 11px !important;
-      border: 1.5px solid var(--border-strong) !important;
+      padding: 5px 10px !important;
+      border-radius: 9px !important;
+      border: 1px solid var(--border-strong) !important;
       background: var(--bg-card) !important;
-      color: var(--text) !important;
-      font-size: 12px !important;
+      color: var(--text-muted) !important;
+      font-size: 11.5px !important;
       font-weight: 800 !important;
       text-align: center;
       white-space: nowrap;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
-      transition: 0.16s ease;
+      flex-shrink: 0;
+      transition: 0.15s ease;
     }
     [data-theme="light"] .filter-pill {
       background: #ffffff !important;
       border-color: rgba(15, 23, 42, 0.16) !important;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
     }
     .filter-pill:hover {
       border-color: var(--emerald) !important;
+      color: var(--text) !important;
     }
     .filter-pill.active {
-      background: var(--emerald) !important;
+      background: var(--emerald-dim) !important;
       border-color: var(--emerald) !important;
-      color: #03150e !important;
+      color: var(--emerald) !important;
       font-weight: 800 !important;
-      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.28);
     }
     .filter-pill[data-filter="FAV"] {
-      border-color: rgba(245, 158, 11, 0.42) !important;
+      border-color: rgba(245, 158, 11, 0.38) !important;
     }
     .filter-pill[data-filter="FAV"].active {
-      background: var(--gold) !important;
+      background: var(--gold-dim) !important;
       border-color: var(--gold) !important;
-      color: #071018 !important;
-      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+      color: var(--gold) !important;
     }
 
     .stocks-page-grid {
@@ -1705,10 +1707,6 @@
     .stock-row-ticker {
       font-size: 15px; font-weight: 800; color: var(--text);
       letter-spacing: 0.3px; line-height: 1.25;
-    }
-    .row-shariah-dot {
-      width: 6px; height: 6px; border-radius: 50%;
-      background: var(--gold); opacity: 0.9; flex-shrink: 0;
     }
     .stock-row-sub { margin-top: 0; display: block; min-width: 0; }
     .stock-row-name {
@@ -1848,9 +1846,9 @@
     .pf-scrub-time.show { display: inline-flex; }
 
     .pf-canvas-box {
-      position: relative; width: 100%; height: 215px;
+      position: relative; width: 100%; height: 225px;
       border-radius: 14px; overflow: hidden;
-      background: linear-gradient(180deg, rgba(16, 185, 129, 0.05), transparent 76%);
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.03), transparent 72%);
       border: 1px solid rgba(255, 255, 255, 0.04);
       touch-action: pan-y; user-select: none; -webkit-user-select: none;
       cursor: crosshair;
@@ -1923,6 +1921,47 @@
     .pf-telda-pnl.down { color: var(--red); }
     .pf-telda-pnl.flat { color: var(--text-muted); }
     .pf-telda-day { font-size: 10px; font-weight: 700; color: var(--text-muted); white-space: nowrap; }
+    .pf-telda-item {
+      border-bottom: 1px dotted rgba(148, 163, 184, 0.22);
+    }
+    .pf-telda-item:last-child { border-bottom: none; }
+    [data-theme="light"] .pf-telda-item { border-bottom-color: rgba(15, 23, 42, 0.13); }
+    .pf-telda-item .pf-telda-row { border-bottom: none; }
+    .pf-edit-btn {
+      height: 28px; padding: 0 8px; border-radius: 8px;
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      background: var(--blue-dim); color: var(--blue);
+      font-size: 11px; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+      white-space: nowrap;
+    }
+    .pf-edit-btn:hover { background: var(--blue); color: #050811; }
+    .pf-inline-editor {
+      display: grid; grid-template-columns: 1fr 1fr auto auto; gap: 6px; align-items: end;
+      padding: 9px 10px; margin: 0 0 11px;
+      border-radius: 12px; background: var(--bg-elevated);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    @media (max-width: 480px) {
+      .pf-inline-editor { grid-template-columns: 1fr 1fr; }
+    }
+    .pf-inline-field { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .pf-inline-field label { font-size: 10px; font-weight: 700; color: var(--text-muted); }
+    .pf-inline-field input {
+      width: 100%; height: 34px; padding: 0 9px; border-radius: 8px;
+      border: 1px solid var(--border-strong); background: var(--bg-input);
+      font-size: 12.5px; font-weight: 700; outline: none; direction: ltr; text-align: right;
+    }
+    .pf-inline-field input:focus { border-color: var(--emerald); }
+    .pf-inline-save {
+      height: 34px; padding: 0 12px; border-radius: 8px; border: none;
+      background: var(--emerald); color: #03150e; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .pf-inline-cancel {
+      height: 34px; padding: 0 10px; border-radius: 8px;
+      border: 1px solid var(--border-strong); background: var(--bg-card);
+      color: var(--text-muted); font-size: 12px; font-weight: 700; cursor: pointer;
+    }
 
   </style>
 </head>
@@ -2109,7 +2148,6 @@
       <div class="index-card" data-index-ticker="EGX30">
         <div class="index-card-top">
           <div class="index-info"><div class="index-name">EGX 30</div><div class="index-sub">المؤشر الرئيسي</div></div>
-          <button class="index-filter-btn" data-open-filter="EGX30">الأسهم</button>
         </div>
         <div class="index-card-bottom">
           <span class="index-pts-wrap"><span class="index-pts-val" id="idxPts-EGX30">—</span><span class="index-pts-lbl">نقطة</span></span>
@@ -2119,7 +2157,6 @@
       <div class="index-card" data-index-ticker="EGX70EWI">
         <div class="index-card-top">
           <div class="index-info"><div class="index-name">EGX 70 EWI</div><div class="index-sub">المتوسطة والصغيرة</div></div>
-          <button class="index-filter-btn" data-open-filter="EGX70">الأسهم</button>
         </div>
         <div class="index-card-bottom">
           <span class="index-pts-wrap"><span class="index-pts-val" id="idxPts-EGX70EWI">—</span><span class="index-pts-lbl">نقطة</span></span>
@@ -2129,7 +2166,6 @@
       <div class="index-card" data-index-ticker="EGX100EWI">
         <div class="index-card-top">
           <div class="index-info"><div class="index-name">EGX 100 EWI</div><div class="index-sub">الأوسع نطاقاً</div></div>
-          <button class="index-filter-btn" data-open-filter="EGX100">الأسهم</button>
         </div>
         <div class="index-card-bottom">
           <span class="index-pts-wrap"><span class="index-pts-val" id="idxPts-EGX100EWI">—</span><span class="index-pts-lbl">نقطة</span></span>
@@ -2139,7 +2175,6 @@
       <div class="index-card shariah" data-index-ticker="SHARIAH">
         <div class="index-card-top">
           <div class="index-info"><div class="index-name">EGX 33 الشريعة</div><div class="index-sub">المتوافق شرعياً</div></div>
-          <button class="index-filter-btn" data-open-filter="SHARIAH">الأسهم</button>
         </div>
         <div class="index-card-bottom">
           <span class="index-pts-wrap"><span class="index-pts-val" id="idxPts-SHARIAH">—</span><span class="index-pts-lbl">نقطة</span></span>
@@ -2594,7 +2629,6 @@
             <span>السوق المصري</span>
             <span class="count-pill" id="pageStockCountPill">0</span>
           </div>
-          <button class="btn-sm emerald" id="stocksOpenEgx30Btn">📈 EGX 30</button>
         </div>
 
         <div class="drawer-controls">
@@ -2684,7 +2718,7 @@
         <div class="pf-canvas-box" id="pfCanvasBox">
           <span class="clean-hl-pill hi" id="pfHiPill" style="display:none;">—</span>
           <span class="clean-hl-pill lo" id="pfLoPill" style="display:none;">—</span>
-          <svg class="clean-svg" id="pfAreaSvg" direction="ltr" viewBox="0 0 600 210" preserveAspectRatio="none"></svg>
+          <svg class="clean-svg" id="pfAreaSvg" direction="ltr" viewBox="0 0 600 220" preserveAspectRatio="none"></svg>
           <div class="clean-loading" id="pfChartLoading">⏳ جاري حساب منحنى المحفظة...</div>
         </div>
 
@@ -2755,7 +2789,7 @@
       <section class="card">
         <div class="section-head">
           <div class="section-title">📈 أسهمي الحالية</div>
-          <span class="section-sub">اضغط على أي سهم لفتح شارته</span>
+          <span class="section-sub">اضغط على تعديل لتحديث الكمية أو متوسط السعر</span>
         </div>
         <div class="pf-section-pad">
           <div class="pf-list" id="pfHoldingsList"></div>
@@ -6920,7 +6954,6 @@ ${buildStockLogoHtml(s.ticker, "xl")}
 <div class="stock-row-main">
 <div class="stock-row-top">
 <span class="stock-row-ticker" dir="ltr">${s.ticker}</span>
-${s.shariah ? `<span class="row-shariah-dot" title="متوافق مع الشريعة"></span>` : ""}
 </div>
 <div class="stock-row-sub">
 <span class="stock-row-name">${s.name}</span>
@@ -8326,7 +8359,11 @@ try {
 if (state.activeTab === "portfolio") {
 if (manual || autoRefreshCycles % 5 === 1) {
 await fetchMarketMovers(true, true);
-renderPortfolioPage();
+renderPortfolioPage(true);
+tickPortfolioLivePoint();
+}
+if (manual || (state.pfChartPeriod === "1D" && autoRefreshCycles % 60 === 0)) {
+loadPortfolioChartPeriod("1D", true);
 }
 } else if (state.activeTab === "home") {
 if (manual || autoRefreshCycles % 5 === 1) {
@@ -8851,8 +8888,8 @@ function savePortfolioState() {
 }
 
 const PF_PERIODS = [
-  { key: "1D",  ar: "اليوم",      interval: "15m", range: "5d",  intraday: true  },
-  { key: "1W",  ar: "آخر أسبوع",  interval: "60m", range: "5d",  intraday: true  },
+  { key: "1D",  ar: "اليوم",      interval: "1m",  range: "1d",  intraday: true  },
+  { key: "1W",  ar: "آخر أسبوع",  interval: "15m", range: "5d",  intraday: true  },
   { key: "1M",  ar: "آخر شهر",    interval: "1d",  range: "1mo", intraday: false },
   { key: "3M",  ar: "آخر 3 شهور", interval: "1d",  range: "3mo", intraday: false },
   { key: "6M",  ar: "آخر 6 شهور", interval: "1d",  range: "6mo", intraday: false },
@@ -8863,6 +8900,7 @@ const pfStockHistCache = new Map();
 let pfChartState = { pts: [], baseVal: 0, totalVal: 0, totalCost: 0, totalDayDelta: 0, coords: [], timeMode: "time", isUp: true, period: "1D" };
 let pfLastSvgSig = "";
 let pfLoadToken = 0;
+let pfEditingIdx = null;
 
 function formatPfMoney(v, decimals = 2) {
   const n = Number(v || 0);
@@ -8908,9 +8946,9 @@ function updatePfHeaderNumbers(scrubIdx = null) {
   const sign = diff > 0 ? "+" : diff < 0 ? "-" : "";
   const tri = cls === "up" ? " ▲" : cls === "down" ? " ▼" : "";
 
-  if (valEl) valEl.textContent = formatPfMoney(showVal, showVal >= 10000 ? 0 : 2);
+  if (valEl) valEl.textContent = formatPfMoney(showVal, showVal >= 100000 ? 0 : 2);
   if (chgLine) chgLine.className = `pf-telda-chg-line ${cls}`;
-  if (pnlEl) pnlEl.textContent = `${sign}${formatPfMoney(Math.abs(diff), Math.abs(diff) >= 1000 ? 0 : 2)} ج.م (${Math.abs(pct).toFixed(2)}%${tri})`;
+  if (pnlEl) pnlEl.textContent = `${sign}${formatPfMoney(Math.abs(diff), Math.abs(diff) >= 10000 ? 0 : 2)} ج.م (${Math.abs(pct).toFixed(2)}%${tri})`;
   if (perEl) perEl.textContent = scrubIdx != null ? "" : `• ${pMeta.ar}`;
   if (scrubEl) {
     if (scrubIdx != null && tsSec) {
@@ -8937,7 +8975,7 @@ function drawPortfolioAreaChart(points, baseVal, scrubIdx = null) {
   if (!state.portfolio.length) {
     pfLastSvgSig = "NO_PF";
     box.classList.remove("down-bg");
-    svg.innerHTML = `<text x="300" y="108" text-anchor="middle" fill="#94a3b8" font-size="13.5" font-weight="700" font-family="Cairo, sans-serif">أضف أسهمك بالأسفل لرؤية منحنى أداء محفظتك لحظياً</text>`;
+    svg.innerHTML = `<text x="300" y="115" text-anchor="middle" fill="#94a3b8" font-size="13.5" font-weight="700" font-family="Cairo, sans-serif">أضف أسهمك بالأسفل لرؤية منحنى أداء محفظتك لحظياً</text>`;
     if (hiPill) hiPill.style.display = "none";
     if (loPill) loPill.style.display = "none";
     pfChartState.coords = [];
@@ -8946,7 +8984,7 @@ function drawPortfolioAreaChart(points, baseVal, scrubIdx = null) {
 
   if (!points || points.length < 2) {
     pfLastSvgSig = "EMPTY";
-    svg.innerHTML = `<text x="300" y="108" text-anchor="middle" fill="#64748b" font-size="13" font-family="Cairo, sans-serif">جاري تجهيز منحنى المحفظة...</text>`;
+    svg.innerHTML = `<text x="300" y="115" text-anchor="middle" fill="#64748b" font-size="13" font-family="Cairo, sans-serif">جاري تجهيز منحنى المحفظة...</text>`;
     if (hiPill) hiPill.style.display = "none";
     if (loPill) loPill.style.display = "none";
     pfChartState.coords = [];
@@ -8956,15 +8994,15 @@ function drawPortfolioAreaChart(points, baseVal, scrubIdx = null) {
   const pKey = state.pfChartPeriod || "1D";
   const lastVal = points[points.length - 1].v;
   const refVal = (baseVal && baseVal > 0) ? baseVal : points[0].v;
-  const sig = `${pKey}|${points.length}|${points[0].ts}|${points[points.length - 1].ts}|${points[0].v.toFixed(1)}|${lastVal.toFixed(1)}|${refVal.toFixed(1)}|${scrubIdx ?? -1}`;
+  const sig = `${pKey}|${state.marketIsOpen ? 1 : 0}|${points.length}|${points[0].ts}|${points[points.length - 1].ts}|${points[0].v.toFixed(2)}|${lastVal.toFixed(2)}|${refVal.toFixed(2)}|${scrubIdx ?? -1}`;
   if (sig === pfLastSvgSig) return;
   pfLastSvgSig = sig;
 
   const isUp = lastVal >= refVal;
-  const strokeCol = isUp ? "#10b981" : "#f43f5e";
-  const gradTop = isUp ? "rgba(16, 185, 129, 0.30)" : "rgba(244, 63, 94, 0.28)";
-  const gradBot = isUp ? "rgba(16, 185, 129, 0.0)"  : "rgba(244, 63, 94, 0.0)";
-  const glowCol = isUp ? "rgba(16, 185, 129, 0.38)" : "rgba(244, 63, 94, 0.38)";
+  const strokeCol = isUp ? "#22c55e" : "#f43f5e";
+  const gradTop = isUp ? "rgba(34, 197, 94, 0.28)" : "rgba(244, 63, 94, 0.28)";
+  const gradBot = isUp ? "rgba(34, 197, 94, 0.0)"  : "rgba(244, 63, 94, 0.0)";
+  const glowCol = isUp ? "rgba(34, 197, 94, 0.36)" : "rgba(244, 63, 94, 0.36)";
   box.classList.toggle("down-bg", !isUp);
 
   const vals = points.map(p => p.v);
@@ -8972,12 +9010,27 @@ function drawPortfolioAreaChart(points, baseVal, scrubIdx = null) {
   const maxWithBase = Math.max(rawMax, refVal), minWithBase = Math.min(rawMin, refVal);
   const span = Math.max(maxWithBase - minWithBase, rawMax * 0.004 || 1);
 
-  const W = 600, H = 210;
+  const W = 600, H = 220;
   const timeMode = detectSeriesTimeMode(points.map(p => ({ ts: p.ts, c: p.v })));
-  const padT = 18, padB = 26, padL = 8, padR = 14;
+  let useSessionAxis = false;
+  let sessBounds = null;
+  if (pKey === "1D" && timeMode === "time") {
+    const b = getCairoSessionBounds(points[points.length - 1].ts);
+    if (points[0].ts >= b.openTs - 1800 && points[points.length - 1].ts <= b.closeTs + 1800) {
+      useSessionAxis = true;
+      sessBounds = b;
+    }
+  }
+
+  const padT = 16, padB = useSessionAxis ? 42 : 34, padL = 8, padR = 14;
   const plotW = W - padL - padR, plotH = H - padT - padB;
   const yOf = (v) => padT + ((maxWithBase - v) / span) * plotH;
-  const xOf = (i) => (W - padR) - (i / (points.length - 1)) * plotW;
+  const xOf = useSessionAxis
+    ? (i) => {
+        const rel = Math.max(0, Math.min(1, (points[i].ts - sessBounds.openTs) / (sessBounds.closeTs - sessBounds.openTs)));
+        return (W - padR) - rel * plotW;
+      }
+    : (i) => (W - padR) - (i / (points.length - 1)) * plotW;
 
   const coords = points.map((p, i) => ({ x: xOf(i), y: yOf(p.v), v: p.v, ts: p.ts }));
   pfChartState.pts = points;
@@ -8988,29 +9041,36 @@ function drawPortfolioAreaChart(points, baseVal, scrubIdx = null) {
   pfChartState.period = pKey;
 
   const linePath = coords.map((pt, i) => `${i === 0 ? "M" : "L"}${pt.x.toFixed(1)},${pt.y.toFixed(1)}`).join(" ");
-  const areaBottom = H - 14;
+  const areaBottom = useSessionAxis ? (H - 30) : (H - 22);
   const areaPath = `${linePath} L${coords[coords.length - 1].x.toFixed(1)},${areaBottom} L${coords[0].x.toFixed(1)},${areaBottom} Z`;
   const baseY = yOf(refVal);
   const endPt = coords[coords.length - 1];
 
-  const refLabel = pKey === "ALL" ? `التكلفة ${formatCompactNum(refVal)}` : formatCompactNum(refVal);
-  const refPillY = Math.max(14, Math.min(areaBottom - 10, baseY));
-  const refPillW = pKey === "ALL" ? 84 : 58;
-  const refPillSvg = `
-    <rect x="${W - refPillW - 4}" y="${(refPillY - 9).toFixed(1)}" width="${refPillW}" height="18" rx="6" fill="rgba(11,17,32,0.88)" stroke="rgba(148,163,184,0.3)" stroke-width="1" />
-    <text x="${W - refPillW / 2 - 4}" y="${(refPillY + 3.5).toFixed(1)}" text-anchor="middle" fill="#cbd5e1" font-size="9.5" font-weight="800" font-family="Cairo, sans-serif">${refLabel}</text>
-  `;
+  const sessionAxisSvg = useSessionAxis ? `
+    <text x="${W - padR}" y="${H - 2}" direction="ltr" text-anchor="end" fill="#64748b" font-size="9.5" font-weight="700" font-family="Cairo, sans-serif">10:00 ص</text>
+    <text x="${(padL + plotW * 0.5).toFixed(1)}" y="${H - 2}" direction="ltr" text-anchor="middle" fill="#64748b" font-size="9.5" font-weight="700" font-family="Cairo, sans-serif">12:15 م</text>
+    <text x="${padL}" y="${H - 2}" direction="ltr" text-anchor="start" fill="#64748b" font-size="9.5" font-weight="700" font-family="Cairo, sans-serif">2:30 م</text>
+  ` : "";
+
+  const fmtPillVal = (v) => v >= 10000 ? Math.round(v).toLocaleString("en-US") : formatPfMoney(v, 2);
+  const refTxt = fmtPillVal(refVal);
+  const refPillW = Math.max(58, refTxt.length * 7 + 16);
+  const refPillY = Math.max(12, Math.min(areaBottom - 10, baseY));
+  const refPillSvg = (pKey === "1D" || pKey === "ALL") ? `
+    <rect x="${W - refPillW - 4}" y="${(refPillY - 9).toFixed(1)}" width="${refPillW}" height="18" rx="6" fill="rgba(15,23,42,0.88)" stroke="rgba(148,163,184,0.28)" stroke-width="1" />
+    <text x="${W - refPillW / 2 - 4}" y="${(refPillY + 3.5).toFixed(1)}" text-anchor="middle" fill="#cbd5e1" font-size="10" font-weight="800" font-family="Cairo, sans-serif">${refTxt}</text>
+  ` : "";
 
   let markerSvg = `
-    <circle cx="${endPt.x.toFixed(1)}" cy="${endPt.y.toFixed(1)}" r="7.5" fill="${glowCol}" />
-    <circle cx="${endPt.x.toFixed(1)}" cy="${endPt.y.toFixed(1)}" r="3.8" fill="#ffffff" stroke="${strokeCol}" stroke-width="2.2" />
+    <circle cx="${endPt.x.toFixed(1)}" cy="${endPt.y.toFixed(1)}" r="7" fill="${glowCol}" />
+    <circle cx="${endPt.x.toFixed(1)}" cy="${endPt.y.toFixed(1)}" r="3.6" fill="#ffffff" stroke="${strokeCol}" stroke-width="2" />
   `;
   if (scrubIdx != null && coords[scrubIdx]) {
     const sp = coords[scrubIdx];
     markerSvg = `
       <line x1="${sp.x.toFixed(1)}" y1="6" x2="${sp.x.toFixed(1)}" y2="${areaBottom}" stroke="rgba(255,255,255,0.28)" stroke-width="1.2" stroke-dasharray="3 3" />
-      <circle cx="${sp.x.toFixed(1)}" cy="${sp.y.toFixed(1)}" r="8" fill="${glowCol}" />
-      <circle cx="${sp.x.toFixed(1)}" cy="${sp.y.toFixed(1)}" r="4" fill="#ffffff" stroke="${strokeCol}" stroke-width="2.2" />
+      <circle cx="${sp.x.toFixed(1)}" cy="${sp.y.toFixed(1)}" r="7.5" fill="${glowCol}" />
+      <circle cx="${sp.x.toFixed(1)}" cy="${sp.y.toFixed(1)}" r="3.8" fill="#ffffff" stroke="${strokeCol}" stroke-width="2.2" />
     `;
   }
 
@@ -9023,13 +9083,14 @@ function drawPortfolioAreaChart(points, baseVal, scrubIdx = null) {
     </defs>
     <line x1="${padL}" y1="${baseY.toFixed(1)}" x2="${W - padR}" y2="${baseY.toFixed(1)}" stroke="rgba(148,163,184,0.38)" stroke-width="1.2" stroke-dasharray="3 4" />
     <path d="${areaPath}" fill="url(#pfAreaGrad)" />
-    <path d="${linePath}" fill="none" stroke="${strokeCol}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="${linePath}" fill="none" stroke="${strokeCol}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
     ${refPillSvg}
     ${markerSvg}
+    ${sessionAxisSvg}
   `;
 
-  if (hiPill) { hiPill.textContent = `أعلى ${formatCompactNum(rawMax)}`; hiPill.style.display = "block"; }
-  if (loPill) { loPill.textContent = `أدنى ${formatCompactNum(rawMin)}`; loPill.style.display = "block"; }
+  if (hiPill) { hiPill.textContent = fmtPillVal(rawMax); hiPill.style.display = "block"; }
+  if (loPill) { loPill.textContent = fmtPillVal(rawMin); loPill.style.display = "block"; }
 }
 
 async function fetchPortfolioStockSeries(ticker, periodKey, force = false) {
@@ -9037,7 +9098,7 @@ async function fetchPortfolioStockSeries(ticker, periodKey, force = false) {
   const pKey = periodKey || "1D";
   const pMeta = PF_PERIODS.find(x => x.key === pKey) || PF_PERIODS[0];
   const cacheKey = `${t}_${pKey}`;
-  const ttl = pKey === "1D" ? 30000 : 300000;
+  const ttl = pKey === "1D" ? 25000 : 300000;
   const cached = pfStockHistCache.get(cacheKey);
   if (!force && cached && Date.now() - cached.at < ttl && cached.pts.length >= 2) return cached.pts;
 
@@ -9050,26 +9111,80 @@ async function fetchPortfolioStockSeries(ticker, periodKey, force = false) {
     }
     return out;
   };
+  const filterTrueLastSession = (arr) => {
+    if (!arr || arr.length < 2) return [];
+    if (detectSeriesTimeMode(arr) === "date") return [];
+    const lastDay = formatCairoDate(arr[arr.length - 1].ts);
+    const same = arr.filter(p => formatCairoDate(p.ts) === lastDay);
+    return same.length >= 2 ? same : [];
+  };
+  const resampleOneMin = (arr) => {
+    if (!Array.isArray(arr) || arr.length < 2) return arr;
+    const map = new Map();
+    for (const p of arr) {
+      const b = Math.floor(p.ts / 60) * 60;
+      map.set(b, { ts: b, c: p.c });
+    }
+    return Array.from(map.values()).sort((a, b) => a.ts - b.ts);
+  };
 
   let pts = [];
   if (pKey === "1D") {
-    const r = await fetchYahooChartRaw(t, "15m", "5d", true);
-    const raw = extract(r);
-    if (raw.length >= 2) {
-      const lastDay = formatCairoDate(raw[raw.length - 1].ts);
-      const same = raw.filter(p => formatCairoDate(p.ts) === lastDay);
-      pts = same.length >= 2 ? same : raw.slice(-16);
+    const intradayChain = [
+      ["1m", "1d"], ["1m", "5d"], ["2m", "1d"], ["2m", "5d"], ["5m", "5d"], ["15m", "5d"], ["60m", "5d"]
+    ];
+    for (const [iv, rg] of intradayChain) {
+      const r = await fetchYahooChartRaw(t, iv, rg, true);
+      const got = resampleOneMin(filterTrueLastSession(extract(r)));
+      if (got.length > pts.length) pts = got;
+      if (pts.length >= 12) break;
     }
   } else {
-    const r = await fetchYahooChartRaw(t, pMeta.interval, pMeta.range, false);
+    const r = await fetchYahooChartRaw(t, pMeta.interval, pMeta.range, pMeta.intraday);
     pts = extract(r);
-    if (pts.length < 3 && pKey === "1W") {
-      const r2 = await fetchYahooChartRaw(t, "1d", "1mo", false);
-      pts = extract(r2).slice(-7);
+    if (pts.length < 4 && pKey === "1W") {
+      const r2 = await fetchYahooChartRaw(t, "60m", "1mo", true);
+      pts = extract(r2).slice(-35);
+      if (pts.length < 4) {
+        const rd = await fetchYahooChartRaw(t, "1d", "1mo", false);
+        pts = extract(rd).slice(-7);
+      }
     }
   }
   if (pts.length >= 2) pfStockHistCache.set(cacheKey, { pts, at: Date.now() });
   return pts;
+}
+
+function tickPortfolioLivePoint() {
+  if (!state.portfolio.length || state.pfChartPeriod !== "1D") return;
+  let totalCost = 0, totalVal = 0, totalPrevVal = 0;
+  state.portfolio.forEach(item => {
+    const live = getLivePriceForPortfolio(item.ticker);
+    const curP = live && live.price > 0 ? live.price : item.buyPrice;
+    const dayPct = live ? Number(live.chg || 0) : 0;
+    const prevP = dayPct !== -100 ? curP / (1 + dayPct / 100) : curP;
+    totalCost += item.qty * item.buyPrice;
+    totalVal += item.qty * curP;
+    totalPrevVal += item.qty * prevP;
+  });
+  pfChartState.totalVal = totalVal;
+  pfChartState.totalCost = totalCost;
+  pfChartState.totalDayDelta = totalVal - totalPrevVal;
+  if (pfChartState.pts && pfChartState.pts.length >= 2 && totalVal > 0) {
+    const nowSec = Math.floor(Date.now() / 1000);
+    const curMin = Math.floor(nowSec / 60) * 60;
+    const last = pfChartState.pts[pfChartState.pts.length - 1];
+    const sameDay = formatCairoDate(last.ts) === formatCairoDate(nowSec);
+    if (state.marketIsOpen && sameDay) {
+      if (curMin > Math.floor(last.ts / 60) * 60) {
+        pfChartState.pts.push({ ts: curMin, v: totalVal });
+      } else {
+        last.v = totalVal;
+      }
+      drawPortfolioAreaChart(pfChartState.pts, pfChartState.baseVal, null);
+      updatePfHeaderNumbers(null);
+    }
+  }
 }
 
 async function loadPortfolioChartPeriod(periodKey = null, force = false) {
@@ -9084,7 +9199,7 @@ async function loadPortfolioChartPeriod(periodKey = null, force = false) {
   }
 
   const myToken = ++pfLoadToken;
-  if ($("pfChartLoading")) $("pfChartLoading").classList.add("show");
+  if ($("pfChartLoading") && !force) $("pfChartLoading").classList.add("show");
 
   // Compute current snapshot totals
   let totalCost = 0, totalVal = 0, totalPrevVal = 0;
@@ -9103,25 +9218,27 @@ async function loadPortfolioChartPeriod(periodKey = null, force = false) {
   pfChartState.totalCost = totalCost;
   pfChartState.totalDayDelta = totalVal - totalPrevVal;
 
-  // Fetch historical series in parallel (up to 15 holdings)
+  // Fetch historical 1-minute (for 1D) or period series in parallel
   const fetched = await Promise.all(
     holdings.slice(0, 15).map(h => fetchPortfolioStockSeries(h.ticker, pKey, force).catch(() => []))
   );
   if (myToken !== pfLoadToken) return;
   if ($("pfChartLoading")) $("pfChartLoading").classList.remove("show");
 
-  // Build aligned timeline across all holdings
+  // Build aligned timeline across all holdings (60s 1-minute buckets for 1D!)
   const tsSet = new Set();
   const seriesMaps = holdings.map((h, idx) => {
     const arr = fetched[idx] || [];
-    const bucketSize = pKey === "1D" ? 900 : (pKey === "1W" ? 3600 : 86400);
+    const bucketSize = pKey === "1D" ? 60 : (pKey === "1W" ? 900 : 86400);
     const m = new Map();
     for (const p of arr) {
-      const b = pKey === "1D" || pKey === "1W" ? Math.floor(p.ts / bucketSize) * bucketSize : Math.floor(Date.parse(formatCairoDate(p.ts) + "T12:00:00Z") / 1000);
+      const b = (pKey === "1D" || pKey === "1W")
+        ? Math.floor(p.ts / bucketSize) * bucketSize
+        : Math.floor(Date.parse(formatCairoDate(p.ts) + "T12:00:00Z") / 1000);
       m.set(b, p.c);
       tsSet.add(b);
     }
-    return { h, map: m, firstVal: arr.length ? arr[0].c : h.curP };
+    return { h, map: m, firstVal: arr.length ? arr[0].c : (pKey === "1D" ? h.prevP : h.curP) };
   });
 
   let sortedTs = Array.from(tsSet).sort((a, b) => a - b);
@@ -9129,6 +9246,12 @@ async function loadPortfolioChartPeriod(periodKey = null, force = false) {
   const nowSec = Math.floor(Date.now() / 1000);
 
   if (sortedTs.length >= 2) {
+    // Keep only the latest session day for 1D so timestamps align on Cairo session axis
+    if (pKey === "1D") {
+      const lastDay = formatCairoDate(sortedTs[sortedTs.length - 1]);
+      const sameDayTs = sortedTs.filter(ts => formatCairoDate(ts) === lastDay);
+      if (sameDayTs.length >= 2) sortedTs = sameDayTs;
+    }
     const lastKnown = seriesMaps.map(sm => sm.firstVal);
     portfolioPts = sortedTs.map(ts => {
       let sum = 0;
@@ -9139,29 +9262,42 @@ async function loadPortfolioChartPeriod(periodKey = null, force = false) {
       }
       return { ts, v: sum };
     });
-    // Ensure final point matches live totalVal
+
+    // Preserve any live minute ticks accumulated during this session
+    if (pKey === "1D" && pfChartState.period === "1D" && pfChartState.pts?.length >= 2) {
+      const lastFetchedTs = portfolioPts[portfolioPts.length - 1].ts;
+      const lastFetchedDay = formatCairoDate(lastFetchedTs);
+      const extra = pfChartState.pts.filter(p => formatCairoDate(p.ts) === lastFetchedDay && p.ts >= lastFetchedTs + 55);
+      if (extra.length) portfolioPts = [...portfolioPts, ...extra];
+    }
+
     const lastPt = portfolioPts[portfolioPts.length - 1];
-    if (nowSec - lastPt.ts > (pKey === "1D" ? 300 : 43200)) {
-      portfolioPts.push({ ts: nowSec, v: totalVal });
-    } else {
+    const sameDayAsNow = formatCairoDate(lastPt.ts) === formatCairoDate(nowSec);
+    const curMin = Math.floor(nowSec / 60) * 60;
+    if (state.marketIsOpen && (pKey !== "1D" || sameDayAsNow) && curMin > Math.floor(lastPt.ts / 60) * 60) {
+      portfolioPts.push({ ts: curMin, v: totalVal });
+    } else if (pKey !== "1D" || sameDayAsNow) {
       lastPt.v = totalVal;
     }
-    // For 1D, prepend previous close anchor if session opened cleanly
-    if (pKey === "1D" && totalPrevVal > 0 && portfolioPts.length >= 2) {
-      const openTs = portfolioPts[0].ts - 900;
-      portfolioPts.unshift({ ts: openTs, v: totalPrevVal });
-    }
   } else {
-    // Fallback curve when historical API is sparse
+    // Fallback curve along Cairo session if intraday API returned sparse bars
     const startVal = pKey === "1D" ? totalPrevVal : totalCost;
-    const daysMap = { "1D": 0.2, "1W": 7, "1M": 30, "3M": 90, "6M": 180, "1Y": 365, "ALL": 365 };
-    const spanSec = Math.round((daysMap[pKey] || 30) * 86400);
-    const steps = 12;
-    for (let i = 0; i <= steps; i++) {
-      const t = i / steps;
-      const wave = Math.sin(t * Math.PI * 2.2) * (Math.abs(totalVal - startVal) * 0.08);
-      const val = i === 0 ? startVal : (i === steps ? totalVal : startVal + (totalVal - startVal) * t + wave);
-      portfolioPts.push({ ts: nowSec - Math.round((1 - t) * spanSec), v: Math.max(0.01, val) });
+    if (pKey === "1D") {
+      const times = buildCairoSessionTimestamps(8);
+      portfolioPts = times.map((ts, i) => {
+        const t = i / (times.length - 1);
+        const val = i === 0 ? startVal : (i === times.length - 1 ? totalVal : startVal + (totalVal - startVal) * t);
+        return { ts, v: Math.max(0.01, val) };
+      });
+    } else {
+      const daysMap = { "1W": 7, "1M": 30, "3M": 90, "6M": 180, "1Y": 365, "ALL": 365 };
+      const spanSec = Math.round((daysMap[pKey] || 30) * 86400);
+      const steps = 12;
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const val = i === 0 ? startVal : (i === steps ? totalVal : startVal + (totalVal - startVal) * t);
+        portfolioPts.push({ ts: nowSec - Math.round((1 - t) * spanSec), v: Math.max(0.01, val) });
+      }
     }
   }
 
@@ -9203,7 +9339,7 @@ function bindPortfolioChartScrub() {
   box.addEventListener("pointerleave", endScrub);
 }
 
-function renderPortfolioPage() {
+function renderPortfolioPage(skipChartLoad = false) {
   const listEl = $("pfHoldingsList");
   const donutWrap = $("pfDonutWrap");
   if (!listEl) return;
@@ -9212,6 +9348,7 @@ function renderPortfolioPage() {
   if ($("pfStocksCount")) $("pfStocksCount").textContent = String(state.portfolio.length);
 
   if (!state.portfolio.length) {
+    pfEditingIdx = null;
     if ($("pfTotalCost")) $("pfTotalCost").textContent = "0 ج.م";
     if ($("pfDayChange")) { $("pfDayChange").textContent = "0 ج.م"; $("pfDayChange").className = "pf-mini-val"; }
     if ($("pfOverallPnlStat")) { $("pfOverallPnlStat").textContent = "0 ج.م"; $("pfOverallPnlStat").className = "pf-mini-val"; }
@@ -9247,30 +9384,52 @@ function renderPortfolioPage() {
     const sign = pnl > 0 ? "+" : "";
     const tri = cls === "up" ? " ▲" : cls === "down" ? " ▼" : "";
     const dSign = dayPct > 0 ? "+" : "";
-    return `<div class="pf-telda-row">
-      <div class="pf-telda-row-right" data-pf-open="${item.ticker}">
-        ${buildStockLogoHtml(item.ticker, "xl")}
-        <div class="pf-telda-row-info">
-          <div class="pf-telda-row-top">
-            <span class="pf-telda-tk" dir="ltr">${item.ticker}</span>
-            <span class="pf-telda-qty">${item.qty.toLocaleString("en-US")} سهم</span>
+    const isEditing = pfEditingIdx === idx;
+    const editorHtml = isEditing ? `
+      <div class="pf-inline-editor" data-pf-editor="${idx}">
+        <div class="pf-inline-field">
+          <label>الكمية (عدد الأسهم)</label>
+          <input type="number" id="pfEditQty-${idx}" value="${item.qty}" min="1" step="any" />
+        </div>
+        <div class="pf-inline-field">
+          <label>متوسط سعر الشراء (ج.م)</label>
+          <input type="number" id="pfEditPrice-${idx}" value="${item.buyPrice}" min="0.01" step="any" />
+        </div>
+        <button type="button" class="pf-inline-save" data-pf-save="${idx}">💾 حفظ</button>
+        <button type="button" class="pf-inline-cancel" data-pf-cancel="${idx}">إلغاء</button>
+      </div>` : "";
+    return `<div class="pf-telda-item">
+      <div class="pf-telda-row">
+        <div class="pf-telda-row-right" data-pf-edit-toggle="${idx}" title="اضغط لتعديل الكمية أو السعر">
+          ${buildStockLogoHtml(item.ticker, "xl")}
+          <div class="pf-telda-row-info">
+            <div class="pf-telda-row-top">
+              <span class="pf-telda-tk" dir="ltr">${item.ticker}</span>
+              <span class="pf-telda-qty">${item.qty.toLocaleString("en-US")} سهم</span>
+            </div>
+            <div class="pf-telda-name">${info.name}</div>
+            <div class="pf-telda-avg">متوسط ${formatEgpPrice(item.buyPrice)} ← حالي ${formatEgpPrice(curP)}</div>
           </div>
-          <div class="pf-telda-name">${info.name}</div>
-          <div class="pf-telda-avg">متوسط ${formatEgpPrice(item.buyPrice)} ← حالي ${formatEgpPrice(curP)}</div>
+        </div>
+        <div class="pf-telda-row-left">
+          <div class="pf-telda-nums">
+            <span class="pf-telda-val" dir="ltr">EGP ${formatPfMoney(val, val >= 10000 ? 0 : 2)}</span>
+            <span class="pf-telda-pnl ${cls}" dir="ltr">${sign}${Math.round(pnl).toLocaleString("en-US")} (${Math.abs(pnlPct).toFixed(1)}%${tri})</span>
+            <span class="pf-telda-day" dir="ltr">اليوم ${dSign}${dayPct.toFixed(2)}%</span>
+          </div>
+          <button type="button" class="pf-edit-btn" data-pf-edit-toggle="${idx}" title="تعديل السهم">✏️</button>
+          <button type="button" class="pf-del-btn" data-pf-del="${idx}" title="حذف من المحفظة">✕</button>
         </div>
       </div>
-      <div class="pf-telda-row-left">
-        <div class="pf-telda-nums">
-          <span class="pf-telda-val" dir="ltr">EGP ${formatPfMoney(val, val >= 10000 ? 0 : 2)}</span>
-          <span class="pf-telda-pnl ${cls}" dir="ltr">${sign}${Math.round(pnl).toLocaleString("en-US")} (${Math.abs(pnlPct).toFixed(1)}%${tri})</span>
-          <span class="pf-telda-day" dir="ltr">اليوم ${dSign}${dayPct.toFixed(2)}%</span>
-        </div>
-        <button type="button" class="pf-del-btn" data-pf-del="${idx}" title="حذف من المحفظة">✕</button>
-      </div>
+      ${editorHtml}
     </div>`;
   }).join("");
 
-  listEl.innerHTML = rowsHtml;
+  // Avoid wiping active user typing inside an open inline edit box during background refreshes
+  const activeTag = document.activeElement?.id || "";
+  if (!(skipChartLoad && pfEditingIdx !== null && activeTag.startsWith("pfEdit"))) {
+    listEl.innerHTML = rowsHtml;
+  }
 
   const totalPnl = totalVal - totalCost;
   const totalPnlPct = totalCost > 0 ? (totalPnl / totalCost) * 100 : 0;
@@ -9292,7 +9451,7 @@ function renderPortfolioPage() {
   }
   if ($("pfLastUpdatedTxt")) {
     const tStr = new Intl.DateTimeFormat("ar-EG", { timeZone: "Africa/Cairo", hour: "2-digit", minute: "2-digit" }).format(new Date());
-    $("pfLastUpdatedTxt").textContent = `آخر تحديث ${tStr} • اسحب على الشارت لرؤية التغير في أي وقت`;
+    $("pfLastUpdatedTxt").textContent = `آخر تحديث ${tStr} • يتحدث كل دقيقة أثناء الجلسة`;
   }
 
   // Render Donut Chart + Sector Percentage Bars
@@ -9318,7 +9477,7 @@ function renderPortfolioPage() {
     if ($("pfSectorLegend")) $("pfSectorLegend").innerHTML = legRows.join("");
   }
 
-  loadPortfolioChartPeriod(state.pfChartPeriod, false);
+  if (!skipChartLoad) loadPortfolioChartPeriod(state.pfChartPeriod, false);
 }
 
 function openPortfolioPage() {
@@ -9327,8 +9486,8 @@ function openPortfolioPage() {
     dl.innerHTML = STOCKS.map(s => `<option value="${s.ticker}">${s.name}</option>`).join("");
   }
   bindPortfolioChartScrub();
-  if (!state.moversData) fetchMarketMovers(false, true).then(renderPortfolioPage);
-  else renderPortfolioPage();
+  if (!state.moversData) fetchMarketMovers(false, true).then(() => renderPortfolioPage(false));
+  else renderPortfolioPage(false);
 }
 const renderPortfolioModal = renderPortfolioPage;
 const openPortfolioModal = () => switchTab("portfolio", true);
@@ -9696,15 +9855,42 @@ if ($("pfAddForm")) $("pfAddForm").onsubmit = e => {
 if ($("pfHoldingsList")) $("pfHoldingsList").onclick = e => {
   const del = e.target.closest("[data-pf-del]");
   if (del) {
-    state.portfolio.splice(Number(del.dataset.pfDel), 1);
+    const idx = Number(del.dataset.pfDel);
+    state.portfolio.splice(idx, 1);
+    if (pfEditingIdx === idx) pfEditingIdx = null;
+    else if (pfEditingIdx !== null && pfEditingIdx > idx) pfEditingIdx--;
     savePortfolioState();
-    renderPortfolioModal();
+    renderPortfolioPage(false);
     return;
   }
-  const open = e.target.closest("[data-pf-open]");
-  if (open) {
-    closePortfolioModal();
-    selectStock(open.dataset.pfOpen, true, true, true);
+  const saveBtn = e.target.closest("[data-pf-save]");
+  if (saveBtn) {
+    const idx = Number(saveBtn.dataset.pfSave);
+    const qVal = Number($(`pfEditQty-${idx}`)?.value);
+    const pVal = Number($(`pfEditPrice-${idx}`)?.value);
+    if (state.portfolio[idx] && qVal > 0 && pVal > 0) {
+      state.portfolio[idx].qty = qVal;
+      state.portfolio[idx].buyPrice = Number(pVal.toFixed(3));
+      pfEditingIdx = null;
+      savePortfolioState();
+      renderPortfolioPage(false);
+    }
+    return;
+  }
+  const cancelBtn = e.target.closest("[data-pf-cancel]");
+  if (cancelBtn) {
+    pfEditingIdx = null;
+    renderPortfolioPage(true);
+    return;
+  }
+  const editToggle = e.target.closest("[data-pf-edit-toggle]");
+  if (editToggle) {
+    const idx = Number(editToggle.dataset.pfEditToggle);
+    pfEditingIdx = (pfEditingIdx === idx) ? null : idx;
+    renderPortfolioPage(true);
+    if (pfEditingIdx !== null) {
+      setTimeout(() => $(`pfEditQty-${pfEditingIdx}`)?.focus(), 30);
+    }
   }
 };
 if ($("pfAskAiBtn")) $("pfAskAiBtn").onclick = () => {
@@ -9823,7 +10009,7 @@ switchTab(btn.dataset.tabTarget, true);
 };
 $("brandHomeBtn").onclick = () => switchTab("home", true);
 $("chartGoAiLink").onclick = e => { e.preventDefault(); switchTab("ai", true); };
-$("stocksOpenEgx30Btn").onclick = () => selectStock("EGX30", false, true, true);
+if ($("stocksOpenEgx30Btn")) $("stocksOpenEgx30Btn").onclick = () => selectStock("EGX30", false, true, true);
 const toggleMoreMenu = (e, triggerBtn) => {
 e.stopPropagation();
 closeQuickSearch();
