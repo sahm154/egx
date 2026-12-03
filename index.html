@@ -6575,8 +6575,7 @@ const rows=arr.map(r=>{
 const ref=Number(r.entryPrice||1),cur=Number(r.lastPrice||ref);
 const p=((cur-ref)/ref)*100;
 return `• ${r.ticker} (${stTxt(r)}) | ${fmt(ref)} → ${fmt(cur)} (${p>=0?"+":""}${p.toFixed(1)}%)`;
-}).join("
-");
+}).join("\n");
 return `${title} (${ok}/${arr.length} نجح):
 ${rows}`;
 };
