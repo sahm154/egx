@@ -94,34 +94,37 @@ html,body,button,a,.ind-chip,.pro-chip,.tf-btn,.mode-btn,.bnav-item,.hm-pill,.hm
 .ach-sec-hd.pre{border-color:rgba(245,158,11,.35);color:var(--gold);background:rgba(245,158,11,.08)}
 .ach-sec-hd.live{border-color:rgba(56,189,248,.35);color:var(--blue);background:rgba(56,189,248,.08)}
 
-.hl-src-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 11px;border-radius:11px;background:linear-gradient(135deg,rgba(16,185,129,.12),rgba(56,189,248,.06));border:1px solid rgba(16,185,129,.3)}
+.hl-src-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 11px;border-radius:11px;background:linear-gradient(135deg,rgba(16,185,129,.12),rgba(245,158,11,.07));border:1px solid rgba(16,185,129,.32)}
 .hl-src-meta{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1}
 .hl-src-title{font-size:12px;font-weight:800;color:var(--emerald)}
 .hl-src-sub{font-size:10.5px;font-weight:700;color:var(--text-muted)}
-.hl-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
-.hl-fpill{padding:7px 4px;border-radius:10px;border:1px solid var(--border-strong);background:var(--bg-elevated);color:var(--text-muted);font-size:11px;font-weight:800;cursor:pointer;text-align:center;transition:.14s}
+.hl-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.hl-fpill{padding:7px 3px;border-radius:10px;border:1px solid var(--border-strong);background:var(--bg-elevated);color:var(--text-muted);font-size:10.5px;font-weight:800;cursor:pointer;text-align:center;transition:.14s;white-space:nowrap}
 .hl-fpill.active{background:var(--emerald-dim);border-color:var(--emerald);color:var(--emerald)}
+.hl-fpill[data-hl-filter="review"].active{background:var(--gold-dim);border-color:var(--gold);color:var(--gold)}
 .hl-fpill[data-hl-filter="haram"].active{background:var(--red-dim);border-color:var(--red);color:var(--red)}
-.hl-detail-card{display:none;flex-direction:column;gap:10px;padding:12px;border-radius:14px;background:var(--bg-elevated);border:1.5px solid rgba(16,185,129,.4);box-shadow:0 10px 28px rgba(0,0,0,.35)}
+.hl-detail-card{display:none;flex-direction:column;gap:10px;padding:12px;border-radius:14px;background:var(--bg-elevated);border:1.5px solid rgba(16,185,129,.42);box-shadow:0 10px 28px rgba(0,0,0,.35)}
 .hl-detail-card.show{display:flex}
 .hl-detail-card.haram{border-color:rgba(244,63,94,.48)}
-.hl-detail-card.doubt{border-color:rgba(245,158,11,.48)}
+.hl-detail-card.review{border-color:rgba(245,158,11,.48)}
 .hl-det-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .hl-det-id{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
 .hl-det-tk{font-size:14px;font-weight:800;color:var(--text);direction:ltr;display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
 .hl-det-nm{font-size:11.5px;font-weight:600;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hl-verdict-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 10px;border-radius:10px;background:var(--bg-card);border:1px solid var(--border)}
-.hl-badge{padding:2px 9px;border-radius:999px;font-size:10.5px;font-weight:800;white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
+.hl-badge{padding:2px 8px;border-radius:999px;font-size:10px;font-weight:800;white-space:nowrap;display:inline-flex;align-items:center;gap:3px}
+.hl-badge.pure{background:rgba(16,185,129,.18);color:#34d399;border:1px solid rgba(16,185,129,.5)}
 .hl-badge.halal{background:var(--emerald-dim);color:var(--emerald);border:1px solid rgba(16,185,129,.42)}
 .hl-badge.haram{background:var(--red-dim);color:var(--red);border:1px solid rgba(244,63,94,.42)}
-.hl-badge.doubt{background:var(--gold-dim);color:var(--gold);border:1px solid rgba(245,158,11,.42)}
-.hl-badge.pending{background:var(--blue-dim);color:var(--blue);border:1px solid rgba(56,189,248,.36)}
+.hl-badge.review{background:var(--gold-dim);color:var(--gold);border:1px solid rgba(245,158,11,.42)}
 .hl-det-grid{display:flex;flex-direction:column;gap:6px}
 .hl-det-item{padding:8px 10px;border-radius:10px;background:var(--bg-card);border:1px solid var(--border);display:flex;flex-direction:column;gap:3px}
 .hl-det-k{font-size:11px;font-weight:800;color:var(--gold)}
 .hl-det-v{font-size:11.5px;font-weight:600;color:var(--text);line-height:1.6}
 .hl-det-actions{display:flex;gap:6px;flex-wrap:wrap}
 .hl-det-actions a,.hl-det-actions button{flex:1;min-width:120px;padding:8px 10px;text-align:center;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:5px}
+.hl-copy-toast{font-size:10.5px;font-weight:700;color:var(--emerald);text-align:center;display:none}
+.hl-copy-toast.show{display:block}
 .hl-list{display:flex;flex-direction:column;gap:6px}
 .hl-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;border-radius:12px;background:var(--bg-elevated);border:1px solid var(--border-strong);cursor:pointer;transition:.14s}
 .hl-row:hover,.hl-row.selected{border-color:var(--emerald)}
@@ -131,10 +134,9 @@ html,body,button,a,.ind-chip,.pro-chip,.tf-btn,.mode-btn,.bnav-item,.hm-pill,.hm
 .hl-row-top{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
 .hl-tk{font-size:13px;font-weight:800;color:var(--text);direction:ltr}
 .hl-name{font-size:11px;font-weight:600;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hl-sub{font-size:10px;font-weight:700;color:var(--text-muted)}
+.hl-sub{font-size:10px;font-weight:700;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hl-row-left{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex-shrink:0}
 .hl-price{font-size:12px;font-weight:800;color:var(--text);direction:ltr;white-space:nowrap}
-.hl-note-foot{font-size:10.5px;color:var(--text-muted);line-height:1.5;text-align:center;padding:6px 8px;border-radius:10px;background:var(--bg-elevated);border:1px dashed var(--border-strong)}
 </style></head><body class="auth-locked"><script>
 try {
 var _raw = localStorage.getItem("sahm_verified_session_v2");
@@ -148,8 +150,8 @@ localStorage.removeItem("sahm_verified_session_v2");
 }
 } catch (e) {}
 </script><section class="auth-gate" id="authGate"><div class="gate-bg" aria-hidden="true"><div class="gate-grid"></div><div class="gate-orb o1"></div><div class="gate-orb o2"></div><div class="gate-orb o3"></div><svg class="gate-wave-svg" viewBox="0 0 800 320" preserveAspectRatio="none"><defs><linearGradient id="sahmWaveGrad" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#10b981" stop-opacity="0.15"/><stop offset="50%" stop-color="#10b981" stop-opacity="0.9"/><stop offset="100%" stop-color="#f59e0b" stop-opacity="0.95"/></linearGradient></defs><path class="gate-wave-line" stroke="url(#sahmWaveGrad)" d="M-20,275 L95,245 L165,260 L265,190 L345,210 L465,125 L555,148 L685,68 L820,28"/><path class="gate-wave-line w2" stroke="url(#sahmWaveGrad)" d="M-20,300 L120,272 L220,282 L330,225 L430,238 L560,165 L670,180 L820,95"/></svg><div class="bg-arrows"><span class="bg-arrow a1">↗</span><span class="bg-arrow gold a2">▲</span><span class="bg-arrow a3">↗</span><span class="bg-arrow gold a4">↗</span><span class="bg-arrow a5">▲</span><span class="bg-arrow a6">↗</span><span class="bg-arrow gold a7">↗</span><span class="bg-arrow a8">▲</span></div></div><div class="gate-top-bar" id="gateTopBar"><div class="header-right"><div class="more-menu-wrap"><button type="button" class="icon-btn" id="gateMoreMenuBtn" title="القائمة والخيارات" aria-label="القائمة"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></button></div><button type="button" class="icon-btn" id="gateQuickSearchBtn" title="بحث سريع عن سهم" aria-label="بحث"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button></div><div class="header-left"><button type="button" class="auth-btn" id="gateAuthHeaderBtn" title="تسجيل الدخول بحساب Google"><span>👤 دخول</span></button></div></div><div class="gate-hero"><div class="gate-emblem"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><defs><linearGradient id="emblemGrad" x1="6" y1="40" x2="42" y2="8" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#10b981"/><stop offset="100%" stop-color="#f59e0b"/></linearGradient></defs><path class="emblem-stroke" d="M8 36 L19 25 L26 30 L40 12" stroke="url(#emblemGrad)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path class="emblem-stroke" d="M30 12 H40 V22" stroke="url(#emblemGrad)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="gate-brand-stage"><svg class="gate-title-arrows" viewBox="0 0 320 96" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="titleArrGrad" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#10b981" stop-opacity="0"/><stop offset="50%" stop-color="#10b981" stop-opacity="0.85"/><stop offset="100%" stop-color="#f59e0b" stop-opacity="0.95"/></linearGradient></defs><path class="title-arrow-track" stroke="url(#titleArrGrad)" d="M22,82 Q115,64 176,44 T296,14 M282,12 L298,14 L291,28"/></svg><span class="title-float-arr t1">↗</span><span class="title-float-arr t2">↗</span><span class="title-float-arr t3">▲</span><h1 class="gate-title" dir="rtl"><span class="t-ar">سهم</span><span class="t-sep">-</span><span class="t-en" dir="ltr">Sahm</span></h1></div></div><div class="gate-actions"><button type="button" class="gate-google-btn" id="gateGoogleSignInBtn"><svg width="21" height="21" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>الدخول بحساب Google (Gmail)</span></button><div class="gate-status-mini" id="gateLoadingBox"><span class="gate-spinner"></span><span>جاري التحقق من الحساب...</span></div><div class="gate-error" id="gateAuthError"></div></div></section><div id="appShell" class="app-shell"><header class="header"><div class="header-right"><div class="more-menu-wrap"><button class="icon-btn" id="moreMenuBtn" title="القائمة والخيارات" aria-label="القائمة"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></button></div><button type="button" class="nav-back-btn" id="navBackBtn" title="رجوع خطوة للخلف" aria-label="رجوع"><span>→</span><span class="back-lbl">رجوع</span></button><button class="icon-btn" id="quickSearchBtn" title="بحث سريع عن سهم" aria-label="بحث"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button></div><div class="header-center" id="brandHomeBtn" title="الصفحة الرئيسية"><div class="brand"><div class="brand-logo"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 18 L10 12 L13.5 14.5 L20 6" stroke="#10b981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 6 H20 V11" stroke="#f59e0b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="brand-title"><span class="ar-name">سهم</span><span style="color:var(--text-muted);font-weight:400;">-</span><span class="en-name" dir="ltr">Sahm</span><span class="brand-mini-arrow" aria-hidden="true">↗</span></div></div></div><div class="header-left"><button class="auth-btn" id="authHeaderBtn" title="حسابك والمزامنة"><span>👤 دخول</span></button></div></header><main class="container"><div class="tab-view active" id="tab-home" data-tab-view="home"><div class="home-quick-bar"><div class="market-pill" id="marketStatusPill" title="مواعيد جلسة البورصة المصرية: الأحد–الخميس 10:00 ص – 2:30 م بتوقيت القاهرة"><span class="dot"></span><span id="marketStatusText">السوق</span><span class="mkt-timer" id="marketStatusTimer"></span></div><div class="home-quick-controls"><button class="home-pref-btn" id="langToggleBtn" title="تبديل اللغة">🌐 AR</button><button class="home-pref-btn" id="themeToggleBtn" title="تبديل الإضاءة">🌙 ليلي</button></div></div><section class="indices-grid" id="indicesGrid"><div class="index-card" data-index-ticker="EGX30"><div class="index-card-top"><div class="index-info"><div class="index-name">EGX 30</div><div class="index-sub">المؤشر الرئيسي</div></div><button class="index-filter-btn" data-open-filter="EGX30">الأسهم</button></div><div class="index-card-bottom"><span class="index-pts-wrap"><span class="index-pts-val" id="idxPts-EGX30">—</span><span class="index-pts-lbl">نقطة</span></span><span class="idx-chg-group"><span class="mini-spark-slot" id="idxSpark-EGX30"></span><span class="mover-chg flat" id="idxChg-EGX30" dir="ltr">—</span></span></div></div><div class="index-card" data-index-ticker="EGX70EWI"><div class="index-card-top"><div class="index-info"><div class="index-name">EGX 70 EWI</div><div class="index-sub">المتوسطة والصغيرة</div></div><button class="index-filter-btn" data-open-filter="EGX70">الأسهم</button></div><div class="index-card-bottom"><span class="index-pts-wrap"><span class="index-pts-val" id="idxPts-EGX70EWI">—</span><span class="index-pts-lbl">نقطة</span></span><span class="idx-chg-group"><span class="mini-spark-slot" id="idxSpark-EGX70EWI"></span><span class="mover-chg flat" id="idxChg-EGX70EWI" dir="ltr">—</span></span></div></div><div class="index-card" data-index-ticker="EGX100EWI"><div class="index-card-top"><div class="index-info"><div class="index-name">EGX 100 EWI</div><div class="index-sub">الأوسع نطاقاً</div></div><button class="index-filter-btn" data-open-filter="EGX100">الأسهم</button></div><div class="index-card-bottom"><span class="index-pts-wrap"><span class="index-pts-val" id="idxPts-EGX100EWI">—</span><span class="index-pts-lbl">نقطة</span></span><span class="idx-chg-group"><span class="mini-spark-slot" id="idxSpark-EGX100EWI"></span><span class="mover-chg flat" id="idxChg-EGX100EWI" dir="ltr">—</span></span></div></div><div class="index-card shariah" data-index-ticker="SHARIAH"><div class="index-card-top"><div class="index-info"><div class="index-name">EGX 33 الشريعة</div><div class="index-sub">المتوافق شرعياً</div></div><button class="index-filter-btn" data-open-filter="SHARIAH">الأسهم</button></div><div class="index-card-bottom"><span class="index-pts-wrap"><span class="index-pts-val" id="idxPts-SHARIAH">—</span><span class="index-pts-lbl">نقطة</span></span><span class="idx-chg-group"><span class="mini-spark-slot" id="idxSpark-SHARIAH"></span><span class="mover-chg flat" id="idxChg-SHARIAH" dir="ltr">—</span></span></div></div></section><section class="macro-grid" id="macroGrid"><div class="macro-card gold-card" data-macro-ticker="GOLD" title="اضغط لفتح شارت الذهب العالمي"><div class="macro-top"><div class="macro-title-wrap"><span class="macro-ico">🪙</span><span class="macro-name">الذهب (عيار 24)</span></div><span class="mover-chg flat" id="goldChgBadge">—</span></div><div class="macro-price-row"><span class="macro-price" id="gold24PriceVal">—</span><span class="macro-unit">ج.م / جرام</span></div><div class="macro-sub" id="goldSubMeta">عيار 21: — • الأونصة: —</div></div><div class="macro-card usd-card" data-macro-ticker="USDEGP" title="اضغط لفتح شارت الدولار مقابل الجنيه"><div class="macro-top"><div class="macro-title-wrap"><span class="macro-ico">💵</span><span class="macro-name">الدولار الأمريكي</span></div><span class="mover-chg flat" id="usdChgBadge">—</span></div><div class="macro-price-row"><span class="macro-price" id="usdEgpPriceVal">—</span><span class="macro-unit">ج.م / USD</span></div><div class="macro-sub" id="usdSubMeta">سعر الصرف USD/EGP • اضغط للشارت</div></div></section><button type="button" class="home-radar-banner" id="homeRadarBannerBtn" title="تحضير الجلسة ورادار المضاربة"><span class="home-radar-title"><span>🎯</span><span>رادار المضاربة وتحضير الجلسة • ما تم تحقيقه</span></span><span class="home-radar-cta">فتح ←</span></button><section class="card" id="moversSection"><div class="pulse-header"><div class="pulse-live-badge"><span class="pulse-live-dot"></span><span>نبض السوق المباشر</span><span class="en">· Market pulse · live</span></div><h2 class="pulse-main-title">اليوم في البورصة المصرية</h2><div class="pulse-sub-en">Today on the <strong>Egyptian Exchange</strong></div></div><div class="pulse-stats-grid" id="pulseStatsGrid"><div class="pulse-stat"><div class="pulse-val" id="pulseAnalysedVal">—</div><div class="pulse-lbl-ar">سهم بالبورصة يتم تحليله</div><div class="pulse-lbl-en">EGX stocks analysed</div><div class="pulse-bar"></div></div><div class="pulse-stat"><div class="pulse-val" id="pulseTurnoverVal">—</div><div class="pulse-lbl-ar">قيم التداول (مليار ج.م)</div><div class="pulse-lbl-en">EGP traded (billions)</div><div class="pulse-bar"></div></div><div class="pulse-stat"><div class="pulse-val" id="pulseBreadthVal"><span class="up">—</span><span class="slash">/</span><span class="down">—</span></div><div class="pulse-lbl-ar">أسهم صاعدة / هابطة</div><div class="pulse-lbl-en">Rising / falling</div><div class="pulse-bar split"><div class="pulse-bar-fill-up" id="pulseBreadthUpBar" style="width:50%;"></div><div class="pulse-bar-fill-dn" id="pulseBreadthDnBar" style="width:50%;"></div></div></div><div class="pulse-stat"><div class="pulse-val" id="pulseSignalsVal"><span class="up">—</span><span class="slash">/</span><span class="down">—</span></div><div class="pulse-lbl-ar">إشارات شراء / بيع</div><div class="pulse-lbl-en">Buy / sell signals</div><div class="pulse-bar split"><div class="pulse-bar-fill-up" id="pulseSignalsUpBar" style="width:50%;"></div><div class="pulse-bar-fill-dn" id="pulseSignalsDnBar" style="width:50%;"></div></div></div></div><div class="movers-tv-fallback" id="moversTvFallback" style="display:none;"></div></section><section class="card" id="heatmapSection"><div class="hm-head"><div class="hm-top-row"><div class="section-title">🗺️ الخريطة الحرارية للبورصة المصرية</div><button type="button" class="btn-sm gold" id="hmExpandBtn">⛶ تكبير</button></div><div class="hm-controls-row"><div class="hm-pills" id="hmFilterPills"><button type="button" class="hm-pill active" data-hm-filter="ALL">الكل</button><button type="button" class="hm-pill" data-hm-filter="EGX30">EGX30</button><button type="button" class="hm-pill" data-hm-filter="EGX70">EGX70</button><button type="button" class="hm-pill" data-hm-filter="SHARIAH">الشريعة</button></div><div class="hm-size-pills" id="hmSizePills" title="حجم المربعات حسب"><button type="button" class="hm-spill active" data-hm-size="turnover">سيولة</button><button type="button" class="hm-spill" data-hm-size="mcap">قيمة</button><button type="button" class="hm-spill" data-hm-size="equal">متساوي</button></div></div></div><div class="hm-stage" id="egxHeatmapStage"><div class="movers-empty" style="padding-top:180px;">⏳ جاري بناء الخريطة الحرارية...</div></div><div class="hm-legend"><span id="hmCountMeta">اضغط على أي سهم لفتح الشارت مباشرة</span><div class="hm-scale"><span class="hm-swatch" style="background:#ef4444;">-5%</span><span class="hm-swatch" style="background:#b91c1c;">-2%</span><span class="hm-swatch" style="background:#334155;">0%</span><span class="hm-swatch" style="background:#15803d;">+2%</span><span class="hm-swatch" style="background:#16a34a;">+5%</span></div></div></section><section class="movers-dual-grid" id="moversDualSection"><div class="mover-box"><div class="mover-box-head gainers"><span>📈 الأكثر ربحاً</span></div><div class="mover-compact-list" id="gainersList"><div class="movers-empty">⏳ جاري التحميل...</div></div></div><div class="mover-box"><div class="mover-box-head losers"><span>📉 الأكثر خسارة</span></div><div class="mover-compact-list" id="losersList"><div class="movers-empty">⏳ جاري التحميل...</div></div></div></section><section class="mover-box" id="moversActiveSection"><div class="mover-box-head active-head"><span>🔥 الأكثر تداولاً</span><span class="head-sub" id="moversSubLabel">اضغط على أي سهم لفتحه مباشرة على الرسمة</span></div><div class="movers-active-grid" id="activeMoversList"><div class="movers-empty">⏳ جاري التحميل...</div></div></section></div><div class="tab-view" id="tab-chart" data-tab-view="chart"><section class="card" id="chartCard"><div class="focus-bar"><div class="focus-bar-right"><button class="btn-sm" id="focusOpenDrawerBtn">☰ الأسهم</button><span class="badge badge-ticker" id="focusTickerBadge">EGX:EGX30</span><strong style="font-size:12.5px;" id="focusNameLabel">مؤشر EGX 30 الرئيسي</strong></div><div class="focus-bar-left"><button class="btn-sm gold" id="fullscreenApiBtn">⛶ ملء الشاشة</button><button class="btn-sm danger" id="exitFocusBtn">✕ إغلاق</button></div></div><div class="chart-topbar"><div class="stock-identity"><button class="fav-star-main" id="mainFavBtn" title="إضافة للمفضلة">☆</button><span id="activeStockLogoSlot"></span><div class="active-stock-name" id="activeStockName">مؤشر EGX 30 الرئيسي</div><div class="chart-live-quote" id="activeLiveQuoteWrap" title="السعر اللحظي ونسبة التغير اليومي (يتحدث تلقائياً)"><span class="chart-live-dot" id="activeLiveDot"></span><span class="chart-live-price" id="activeLivePriceVal">—</span><span class="chart-live-unit" id="activeLiveUnit">ج.م</span><span class="mover-chg flat" id="activeLiveChgBadge">—</span></div><span class="badge badge-ticker" id="activeTickerBadge">EGX:EGX30</span><div class="stock-badges" id="activeIndexBadges"></div></div><div class="chart-controls"><div class="mode-switch" id="chartModeSwitch"><button class="mode-btn active" data-mode="perf">📈 الشارت الصافي</button><button class="mode-btn" data-mode="tv">📊 TradingView</button><button class="mode-btn" data-mode="pro">⚡ مبرمج (Pro)</button></div><div class="chart-sub-controls" id="chartSubControls"><div class="tf-group" id="tfGroup"><button class="tf-btn" data-tf="5">5m</button><button class="tf-btn" data-tf="15">15m</button><button class="tf-btn" data-tf="60">1H</button><button class="tf-btn" data-tf="240">4H</button><button class="tf-btn active" data-tf="D">يومي</button><button class="tf-btn" data-tf="W">أسبوعي</button></div><button class="btn-focus" id="enterFocusBtn">⛶ تكبير</button></div></div></div><div class="indicators-bar" id="indicatorsBar"><span class="ind-label">📐 المؤشرات:</span><button class="ind-chip" data-study="MACD@tv-basicstudies">MACD</button><button class="ind-chip" data-study="MF@tv-basicstudies">MFI</button><button class="ind-chip" data-study="STD;MA%1Cross">MA Cross</button><button class="ind-chip" data-study="RSI@tv-basicstudies">RSI</button><button class="ind-chip" data-study="MAExp@tv-basicstudies">EMA</button><button class="ind-chip" data-study="MASimple@tv-basicstudies">SMA</button><button class="ind-chip" data-study="BB@tv-basicstudies">Bollinger</button><button class="ind-chip" data-study="VWAP@tv-basicstudies">VWAP</button><button class="ind-chip" data-study="StochasticRSI@tv-basicstudies">Stoch RSI</button><button class="ind-chip" data-study="Volume@tv-basicstudies">Volume</button><button class="ind-chip" data-study="ATR@tv-basicstudies">ATR</button><button class="ind-chip" data-study="IchimokuCloud@tv-basicstudies">Ichimoku</button><span class="sync-pill" id="cloudSyncPill"></span></div><div class="pro-scripts-bar" id="proScriptsBar"><button class="pro-edit-toggle" id="toggleProEditorBtn">&lt;/&gt; محرر الكود</button><div id="proScriptChips" style="display:inline-flex;align-items:center;gap:6px;"></div><button class="btn-sm" id="proReloadDataBtn" title="تحديث شموع الشارت المبرمج" style="margin-right:auto;">↻ تحديث</button></div><div class="chart-wrap"><div id="tvChartContainer" style="width:100%;height:100%;"></div><div class="pro-stage" id="proChartStage"><div class="pro-main-pane"><div class="pro-live-hud" id="proLiveHud"><span class="chart-live-dot" id="proHudDot"></span><span class="hud-price" id="proHudPrice">—</span><span class="mover-chg flat" id="proHudChg">—</span><span class="hud-time" id="proHudTime"></span><span class="hud-tf-note" id="proHudTfNote"></span></div><div id="proChartContainer" style="width:100%;height:100%;"></div><div class="pro-zoom-bar" id="proZoomBar"><button class="pro-zoom-btn" id="proZoomInBtn" title="تكبير الشموع">+</button><button class="pro-zoom-btn" id="proZoomOutBtn" title="تصغير الشموع">−</button><button class="pro-zoom-btn" id="proZoomResetBtn" title="إعادة ضبط الزووم">↺</button><button class="pro-zoom-btn" id="proZoomAllBtn" title="عرض كل الشموع" style="font-size:10.5px;">الكل</button></div></div><div class="pro-sub-pane" id="proSubPane"><div class="pro-sub-label" id="proSubLabel"></div><div id="proSubChartContainer" style="width:100%;height:100%;"></div></div><div class="pro-overlay" id="proChartOverlay"><span id="proOverlayText">⏳ جاري تحميل شموع السهم...</span><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;"><button class="btn-sm emerald" id="proRetryBtn">↻ إعادة المحاولة</button><button class="btn-sm" id="proBackToTvBtn">📊 العودة لـ TradingView</button></div></div></div><div class="perf-stage" id="perfChartStage"><div class="clean-head"><div class="clean-identity-row"><span id="cleanStockLogoSlot"></span><div class="clean-name-wrap"><span class="clean-ticker-txt" id="cleanTickerTxt">EGX30</span><span class="clean-name-txt" id="cleanNameTxt">مؤشر EGX 30 الرئيسي</span></div></div><div class="clean-quote-left"><div class="clean-price-big"><span class="num" id="cleanBigPrice">—</span><span class="unit" id="cleanBigUnit">ج.م</span></div><div class="clean-chg-line flat" id="cleanChgLine"><span id="cleanChgVal">—</span><span class="clean-chg-period" id="cleanChgPeriod">• اليوم</span><span class="clean-scrub-time" id="cleanScrubTime"></span></div></div></div><div class="clean-canvas-box" id="cleanCanvasBox"><span class="clean-hl-pill hi" id="cleanHiPill" style="display:none;">—</span><span class="clean-hl-pill lo" id="cleanLoPill" style="display:none;">—</span><svg class="clean-svg" id="cleanAreaSvg" direction="ltr" viewBox="0 0 600 220" preserveAspectRatio="none"></svg><div class="clean-loading" id="cleanLoading">⏳ جاري رسم الشارت...</div></div><div class="clean-tf-row" id="cleanTfRow"><button type="button" class="clean-tf-btn active" data-clean-tf="1D">يوم</button><button type="button" class="clean-tf-btn" data-clean-tf="1W">أسبوع</button><button type="button" class="clean-tf-btn" data-clean-tf="1M">شهر</button><button type="button" class="clean-tf-btn" data-clean-tf="3M">3 شهور</button><button type="button" class="clean-tf-btn" data-clean-tf="6M">6 شهور</button><button type="button" class="clean-tf-btn" data-clean-tf="1Y">سنة</button><button type="button" class="clean-tf-btn" data-clean-tf="5Y">5 سنوات</button><button type="button" class="clean-tf-btn" data-clean-tf="MAX">الحد الأقصى</button></div><div class="clean-stats-card"><div class="clean-stats-title"><span>إحصائيات السهم</span><span class="badge badge-ticker" id="cleanSignalBadge">—</span></div><div class="clean-stats-grid" id="cleanStatsGrid"><div class="clean-stat-item"><span class="clean-stat-lbl">أعلى سعر اليوم</span><span class="clean-stat-val" id="csDayHigh">—</span></div><div class="clean-stat-item"><span class="clean-stat-lbl">أدنى سعر اليوم</span><span class="clean-stat-val" id="csDayLow">—</span></div><div class="clean-stat-item"><span class="clean-stat-lbl">الافتتاح</span><span class="clean-stat-val" id="csOpen">—</span></div><div class="clean-stat-item"><span class="clean-stat-lbl">الإغلاق السابق</span><span class="clean-stat-val" id="csPrevClose">—</span></div><div class="clean-stat-item"><span class="clean-stat-lbl">أعلى سعر (52 أسبوع)</span><span class="clean-stat-val" id="cs52High">—</span></div><div class="clean-stat-item"><span class="clean-stat-lbl">أدنى سعر (52 أسبوع)</span><span class="clean-stat-val" id="cs52Low">—</span></div><div class="clean-stat-item"><span class="clean-stat-lbl">حجم التداول</span><span class="clean-stat-val" id="csVolume">—</span></div><div class="clean-stat-item"><span class="clean-stat-lbl">قيمة التداول</span><span class="clean-stat-val" id="csTurnover">—</span></div></div><div class="perf-sim-box" id="perfSimBox"><span id="perfSimText">💰 عائد استثمار 10,000 ج.م خلال سنة:</span><span class="perf-sim-result" id="perfSimVal">—</span></div></div><div class="perf-updated-note" id="perfUpdatedNote">يتحدث تلقائياً أثناء الجلسة</div></div></div><div class="pro-editor-panel" id="proEditorPanel"><div class="pro-editor-top"><div class="pro-editor-controls"><input type="text" id="proScriptNameInput" placeholder="اسم المؤشر الجديد..." style="min-width:130px;flex:1;" /></div><div class="pro-editor-btns"><button type="button" class="btn-sm emerald" id="proNewScriptBtn">+ مؤشر جديد</button><button type="button" class="btn-sm blue" id="proPasteCleanBtn" title="يمسح القديم ويلصق الكود الجديد نظيف بدون تداخل">📋 لصق</button><button type="button" class="btn-sm" id="proClearCodeBtn" title="مسح نص الكود فقط">🧹 مسح</button><button type="button" class="btn-sm danger" id="proDeleteScriptBtn" title="حذف المؤشر" style="display:none;">🗑️</button></div></div><textarea class="pro-code-area" id="proCodeArea" wrap="off" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="اكتب أو الصق كود Pine Script أو Python أو JS لمؤشر جديد هنا..."></textarea><div class="pro-editor-actions"><button type="button" class="btn-sm emerald" id="proRunCodeBtn" style="flex:1;padding:8px 12px;">▶ تشغيل على الشارت</button><button type="button" class="btn-sm gold" id="proSaveScriptBtn" style="flex:1;padding:8px 12px;">💾 حفظ كمؤشر جديد</button></div><div class="pro-console" id="proConsole">يدعم Pine Script و Python و JS — أضف مؤشراً جديداً واضغط "▶ تشغيل" أو "💾 حفظ".</div></div><div class="scroll-helper"><span>● اسحب من هنا للتمرير لأسفل</span><div class="jump-links"><a href="#" id="chartGoTaLink">التحليل المباشر ↓</a><a href="#" id="chartGoAiLink" class="ai-link">🤖 اسأل AI عن السهم ←</a></div></div></section><section class="sahm-ai-promo" id="sahmAiPromoCard"><div class="sahm-ai-promo-top"><div style="min-width:0;flex:1;"><div class="sahm-ai-title-row"><strong>مساعد سهم الذكي (Sahm AI)</strong><span class="sahm-live-tag"><span class="d"></span> تحليل لحظي 0s</span></div><div class="sahm-ai-desc">تحدث مباشرة مع مساعد سهم (Cloudflare AI) حول الاتجاه، نقاط الدخول والبيع، وقف الخسارة، وإدارة مركزك.</div></div><div class="sahm-ai-badge-ico">AI</div></div><div class="sahm-ai-pills"><span class="sahm-mini-pill up" id="sahmInflowPill">● سيولة داخلة —%</span><span class="sahm-mini-pill" id="sahmWatchPill">نقطة مراقبة: —</span><span class="sahm-mini-pill gold" id="sahmTargetPill">الهدف الأول: —</span></div><button type="button" class="sahm-ai-cta" id="openSahmAiSheetBtn">✨ اسأل Sahm AI الآن ←</button></section><section class="card sahm-signal-card" id="sahmSignalCard"><div class="sahm-sig-head"><div><div class="sahm-sig-title">📊 محصلة الإشارة الفنية (26 مؤشر)</div><div class="sahm-sig-sub">مجموع 15 متوسط متحرك + 11 مؤشر زخم وتذبذب (من -100 بيع قوي إلى +100 شراء قوي)</div></div><div class="sahm-sig-score-box"><div class="sahm-sig-score flat" id="sahmSigScore">—</div><div class="sahm-sig-conf" id="sahmSigConf">جاري الفحص...</div></div></div><div class="sahm-sig-meta-pills" id="sahmSigMetaPills"><span class="sahm-sig-pill" id="sahmTrendPill">الاتجاه: <strong>—</strong></span><span class="sahm-sig-pill" id="sahmMaOscPill">المتوسطات / الزخم: <strong>—</strong></span><span class="sahm-sig-pill gold" id="sahmRrPill">العائد للمخاطرة: <strong>—</strong></span></div><div class="sahm-gauge-wrap"><div class="sahm-gauge-pill" id="sahmGaugePill">احتفاظ (0)</div><div class="sahm-gauge-track"><div class="sahm-gauge-knob" id="sahmGaugeKnob"></div></div><div class="sahm-gauge-labels"><span class="lbl-buy">● شراء قوي</span><span class="lbl-hold">● احتفاظ</span><span class="lbl-sell">● بيع قوي</span></div></div><div class="sahm-levels-grid"><div class="sahm-level-box watch"><span class="sahm-lvl-lbl">نقطة المراقبة (Watch)</span><span class="sahm-lvl-val" id="sahmLvlWatch">—</span><span class="sahm-lvl-pct" id="sahmLvlWatchPct">—</span></div><div class="sahm-level-box target"><span class="sahm-lvl-lbl">الهدف الأول (Target)</span><span class="sahm-lvl-val" id="sahmLvlTarget">—</span><span class="sahm-lvl-pct" id="sahmLvlTargetPct">—</span></div><div class="sahm-level-box stop"><span class="sahm-lvl-lbl">وقف الخسارة (Stop)</span><span class="sahm-lvl-val" id="sahmLvlStop">—</span><span class="sahm-lvl-pct" id="sahmLvlStopPct">—</span></div></div></section><section class="card" id="taSection"><div class="section-head"><div class="section-title">📊 التحليل الفني المباشر</div><div class="section-sub" id="taSubtitle">EGX:EGX30 — مؤشر EGX 30 الرئيسي (يومي)</div></div><div class="ta-body" id="taWidgetContainer"></div></section></div><div class="tab-view" id="tab-stocks" data-tab-view="stocks"><section class="card" id="stocksPageCard"><div class="section-head stocks-clean-head"><div class="section-title"><span>السوق المصري</span><span class="count-pill" id="pageStockCountPill">0</span></div></div><div class="drawer-controls"><div class="search-wrap"><span class="search-icon">🔍</span><input type="text" class="search-input" id="pageStockSearchInput" placeholder="ابحث بالاسم أو الرمز (مثل SWDY أو السويدي أو هيبكو)..." autocomplete="off" /><button class="search-clear" id="pageClearSearchBtn">✕</button></div><div class="filter-pills" id="pageFilterPills"><button class="filter-pill active" data-filter="ALL">الكل</button><button class="filter-pill" data-filter="FAV">المفضلة ★</button><button class="filter-pill" data-filter="EGX30">EGX 30</button><button class="filter-pill" data-filter="EGX70">EGX 70</button><button class="filter-pill" data-filter="EGX100">EGX 100</button><button class="filter-pill" data-filter="SHARIAH">الشريعة 33</button></div></div><div class="stocks-page-grid" id="pageStockList"></div></section></div><div class="tab-view" id="tab-ai" data-tab-view="ai"><section class="card" id="aiSection"><div class="section-head"><div style="min-width:0;flex:1;"><div class="section-title">🤖 مساعد سهم الذكي (Sahm AI)</div><div class="section-sub" id="aiTargetLabel">مؤشر EGX 30 الرئيسي (EGX30)</div></div><div style="display:flex;align-items:center;gap:6px;flex-shrink:0;"><span class="sahm-live-tag" id="sahmAiLivePill"><span class="d"></span> LIVE</span><button class="btn-sm" id="clearChatBtn" title="مسح المحادثة">🗑️ مسح</button></div></div><div class="chat-box" id="chatBox"></div><div class="quick-prompts"><button class="quick-chip" data-prompt="أشتري على كام دلوقتي وإزاي أقسم السيولة؟">أشتري على كام؟</button><button class="quick-chip" data-prompt="أبيع على كام وإيه الأهداف ووقف الخسارة؟">الأهداف ووقف الخسارة</button><button class="quick-chip" data-prompt="هل السهم في اتجاه صاعد ولا لا؟ وضحلي بالأرقام">الاتجاه الحالي</button><button class="quick-chip" data-prompt="لخّصلي سيناريو السهم وإدارة المخاطر في 4 نقاط">ملخص سريع</button><button class="quick-chip" data-prompt="أنا شاري السهم.. أبيع ولا أعدل السعر؟">أبيع ولا أعدل؟</button></div><div class="chat-composer"><div class="composer-row"><textarea class="composer-input" id="chatInput" rows="1" placeholder="اسأل عن السهم المفتوح..."></textarea><button class="send-btn" id="sendChatBtn">إرسال ◀</button></div></div></section></div><div class="tab-view" id="tab-portfolio" data-tab-view="portfolio"><section class="pf-telda-card" id="pfTeldaCard"><div class="pf-telda-head"><div class="pf-telda-title-wrap"><div class="pf-telda-kicker"><span>💼 إجمالي قيمة محفظتي</span><span class="pf-count-chip"><span id="pfStocksCount">0</span> أسهم</span></div><div class="pf-telda-balance"><span class="cur">EGP</span><span id="pfTotalVal">0.00</span></div><div class="pf-telda-chg-line flat" id="pfChgLine"><span id="pfTotalPnl" dir="ltr">0 ج.م (0.00%)</span><span class="pf-telda-period" id="pfChgPeriod">• اليوم</span><span class="pf-scrub-time" id="pfScrubTime"></span></div></div><button type="button" class="btn-sm emerald" id="pfRefreshPricesBtn" title="تحديث أسعار وشارت المحفظة الآن">↻ تحديث</button></div><div class="pf-canvas-box" id="pfCanvasBox"><span class="clean-hl-pill hi" id="pfHiPill" style="display:none;">—</span><span class="clean-hl-pill lo" id="pfLoPill" style="display:none;">—</span><svg class="clean-svg" id="pfAreaSvg" direction="ltr" viewBox="0 0 600 220" preserveAspectRatio="none"></svg><div class="clean-loading" id="pfChartLoading">⏳ جاري حساب منحنى المحفظة...</div></div><div class="pf-tf-row" id="pfTfRow"><button type="button" class="pf-tf-btn active" data-pf-tf="1D">يوم</button><button type="button" class="pf-tf-btn" data-pf-tf="1W">أسبوع</button><button type="button" class="pf-tf-btn" data-pf-tf="1M">شهر</button><button type="button" class="pf-tf-btn" data-pf-tf="3M">3 شهور</button><button type="button" class="pf-tf-btn" data-pf-tf="6M">6 شهور</button><button type="button" class="pf-tf-btn" data-pf-tf="1Y">سنة</button><button type="button" class="pf-tf-btn" data-pf-tf="ALL">الكل</button></div><div class="pf-hero-subgrid"><div class="pf-mini-stat"><span class="pf-mini-lbl">رأس المال (التكلفة)</span><span class="pf-mini-val" id="pfTotalCost">0 ج.م</span></div><div class="pf-mini-stat"><span class="pf-mini-lbl">تغير اليوم</span><span class="pf-mini-val" id="pfDayChange">0 ج.م</span></div><div class="pf-mini-stat"><span class="pf-mini-lbl">إجمالي الربح</span><span class="pf-mini-val" id="pfOverallPnlStat">0 ج.م</span></div></div><div style="font-size:10.5px;color:var(--text-muted);text-align:center;font-weight:700;" id="pfLastUpdatedTxt">اسحب إصبعك على الشارت لمتابعة تغير المحفظة في أي وقت</div></section><section class="card" id="pfDonutWrap" style="display:none;"><div class="section-head"><div class="section-title">📊 توزيع المحفظة حسب القطاعات</div></div><div class="pf-section-pad"><div class="pf-donut-wrap" style="border:none;padding:2px 0;background:transparent;"><svg class="pf-donut-svg" id="pfDonutSvg" viewBox="0 0 42 42"></svg><div class="pf-leg-bar-wrap" id="pfSectorLegend"></div></div></div></section><section class="card"><div class="section-head"><div class="section-title">➕ إضافة أو تعديل سهم في المحفظة</div><span class="section-sub">يحسب المتوسط تلقائياً عند تكرار السهم</span></div><div class="pf-section-pad"><form class="pf-form" id="pfAddForm"><input type="text" id="pfTickerInput" list="pfTickerDatalist" placeholder="رمز السهم (SWDY)" autocomplete="off" dir="ltr" required /><input type="number" id="pfQtyInput" placeholder="الكمية" min="1" step="any" required /><input type="number" id="pfBuyPriceInput" placeholder="سعر الشراء" min="0.01" step="any" required /><button type="submit" class="pf-add-btn">+ إضافة</button><datalist id="pfTickerDatalist"></datalist></form><div class="pf-live-hint" id="pfLivePriceHint"><span id="pfLiveHintTxt">السعر الحالي: —</span><button type="button" class="btn-sm blue" id="pfFillLiveBtn" style="padding:3px 8px;font-size:10.5px;">استخدام السعر الحالي</button></div></div></section><section class="card"><div class="section-head"><div class="section-title">📈 أسهمي الحالية</div><span class="section-sub">اضغط على السهم لفتح شارته أو ✏️ للتعديل</span></div><div class="pf-section-pad"><div class="pf-list" id="pfHoldingsList"></div><button type="button" class="sahm-ai-cta" id="pfAskAiBtn">🤖 حلل محفظتي بـ Sahm AI الآن</button></div></section></div><footer class="footer">
-سهم - Sahm (v34) — التحليل للأغراض التعليمية فقط • الشارتات من TradingView
-</footer></main><nav class="bottom-nav-wrap" aria-label="التنقل الرئيسي"><div class="bottom-nav" id="bottomNav"><button class="bnav-item active" data-tab-target="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/><path d="M9.5 21v-6h5v6"/></svg><span>الرئيسية</span></button><button class="bnav-item" data-tab-target="stocks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>الأسهم</span></button><button class="bnav-item" data-tab-target="chart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-7"/><path d="M16 7h4v4"/></svg><span>الرسمة</span></button><button class="bnav-item" data-tab-target="portfolio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2.5"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><path d="M2 12h20"/></svg><span>محفظتي</span></button><button class="bnav-item" data-tab-target="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/></svg><span>AI</span></button></div></nav><script>try{var _uP=new URLSearchParams(location.search);var _t0=(_uP.get("share")==="1"&&_uP.get("ticker"))?"chart":(localStorage.getItem("sahm_active_tab_v1")||"home");if(["home","chart","stocks","portfolio","ai"].indexOf(_t0)<0)_t0="home";document.querySelectorAll(".tab-view[data-tab-view]").forEach(function(v){v.classList.toggle("active",v.dataset.tabView===_t0);});document.querySelectorAll("#bottomNav .bnav-item[data-tab-target]").forEach(function(b){b.classList.toggle("active",b.dataset.tabTarget===_t0);});window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0;}catch(e){}</script><div class="swipe-back-pill" id="swipeBackPill">→ رجوع</div><div class="drawer-backdrop" id="drawerBackdrop"></div><aside class="drawer" id="stockDrawer"><div class="drawer-head"><div class="drawer-title"><span>🟢 أسهم البورصة المصرية</span><span class="count-pill" id="stockCountPill">0</span></div><button class="icon-btn" id="closeDrawerBtn">✕</button></div><div class="drawer-controls"><div class="search-wrap"><span class="search-icon">🔍</span><input type="text" class="search-input" id="stockSearchInput" placeholder="ابحث بالاسم أو الرمز (مثل SWDY أو السويدي)..." autocomplete="off" /><button class="search-clear" id="clearSearchBtn">✕</button></div><div class="filter-pills" id="filterPills"><button class="filter-pill active" data-filter="ALL">الكل</button><button class="filter-pill" data-filter="EGX30">EGX 30</button><button class="filter-pill" data-filter="EGX70">EGX 70</button><button class="filter-pill" data-filter="EGX100">EGX 100</button><button class="filter-pill" data-filter="SHARIAH">الشريعة 33</button><button class="filter-pill" data-filter="FAV">المفضلة ★</button></div></div><div class="stock-list" id="stockList"></div></aside></div><div class="more-menu-dropdown" id="moreMenuDropdown" role="menu"><button class="menu-item" id="menuAccountBtn"><span class="menu-item-left"><span>👤</span><span>حسابي والمزامنة</span></span><span class="menu-item-tag" id="menuAccountTag">Google</span></button><button class="menu-item" id="menuThemeBtn"><span class="menu-item-left"><span id="menuThemeIcon">🌙</span><span>الإضاءة (الوضع)</span></span><span class="menu-item-tag" id="menuThemeTag">ليلي</span></button><button class="menu-item" id="menuLangBtn"><span class="menu-item-left"><span>🌐</span><span>اللغة</span></span><span class="menu-item-tag" id="menuLangTag">عربي AR</span></button><div class="menu-divider"></div><button class="menu-item" id="menuScreenerBtn"><span class="menu-item-left"><span>🎯</span><span>تحضير الجلسة والمضاربة</span></span><span class="menu-item-tag">أفضل 8</span></button><button class="menu-item" id="menuHalalBtn"><span class="menu-item-left"><span>☪️</span><span>الأسهم الحلال (Musaffa)</span></span><span class="menu-item-tag" id="menuHalalCount" style="color:var(--emerald);border-color:rgba(16,185,129,.38);">Musaffa</span></button><a class="menu-item" id="menuTgAlertsBtn" href="https://t.me/Sahm154bot?start=menu" target="_blank" rel="noopener noreferrer" style="text-decoration:none;" onclick="closeMoreMenu()"><span class="menu-item-left"><span>✈️</span><span>تنبيهات المضاربة (تليجرام)</span></span><span class="menu-item-tag" style="color:var(--blue);border-color:rgba(56,189,248,.35);">@Sahm154bot</span></a><button class="menu-item" id="menuPortfolioBtn"><span class="menu-item-left"><span>💼</span><span>محفظتي الاستثمارية</span></span><span class="menu-item-tag" id="menuPfCount">0</span></button><button class="menu-item" id="menuHeatmapBtn"><span class="menu-item-left"><span>🗺️</span><span>الخريطة الحرارية للبورصة</span></span><span class="menu-item-tag">EGX</span></button><button class="menu-item" id="menuInstallPwaBtn"><span class="menu-item-left"><span>📲</span><span>تثبيت التطبيق على الموبايل</span></span><span class="menu-item-tag">PWA</span></button><button class="menu-item" id="menuFavBtn"><span class="menu-item-left"><span>★</span><span>الأسهم المفضلة</span></span><span class="menu-item-tag" id="menuFavCount">0</span></button><button class="menu-item" id="menuMcpBtn"><span class="menu-item-left"><span>🔌</span><span>ربط سيرفر MCP</span></span></button><button class="menu-item" id="menuRefreshBtn"><span class="menu-item-left"><span>↻</span><span>تحديث بيانات السوق</span></span></button><div class="menu-divider" id="menuLogoutDivider" style="display:none;"></div><button class="menu-item danger" id="menuLogoutBtn" style="display:none;"><span class="menu-item-left"><span>🚪</span><span>تسجيل الخروج</span></span></button></div><div class="quick-search-bar" id="quickSearchBar"><div class="search-wrap"><span class="search-icon">🔍</span><input type="text" class="search-input" id="topQuickSearchInput" placeholder="ابحث عن أي سهم بالاسم أو الرمز (مثل SWDY أو السويدي)..." autocomplete="off" /><button class="search-clear" id="closeQuickSearchBtn" style="display:block;">✕</button></div><div class="quick-search-results" id="topQuickSearchResults"></div></div><div class="modal-backdrop" id="accountModalBackdrop"><div class="modal"><div class="modal-head"><strong style="font-size:14.5px;">👤 حسابك والمزامنة السحابية</strong><button class="icon-btn" id="closeAccountModalBtn">✕</button></div><div class="modal-body" id="accountModalBody"></div></div></div><div class="modal-backdrop" id="screenerModalBackdrop"><div class="modal tool-modal"><div class="modal-head"><strong style="font-size:14.5px;">🎯 رادار المضاربة (أفضل 8 أسهم)</strong><button type="button" class="icon-btn" id="closeScreenerModalBtn">✕</button></div><div class="tool-modal-body"><div class="scr-prep-banner" id="scrPrepBanner"><div class="scr-prep-title" id="scrPrepTitle">📋 فرص مختارة بشروط سيولة وزخم صارمة</div><div class="scr-prep-sub" id="scrPrepSub" style="display:none;"></div></div><div class="scr-tabs" id="screenerTabs"><button type="button" class="scr-tab active" data-scr="closing">🌇 الإغلاق</button><button type="button" class="scr-tab" data-scr="breakout">🚀 اختراق</button><button type="button" class="scr-tab" data-scr="strong_buy">🟢 شراء قوي</button><button type="button" class="scr-tab" data-scr="oversold">💎 ارتداد</button><button type="button" class="scr-tab full-span" data-scr="achieved"><span>✅ ما تم تحقيقه</span><span class="scr-tab-cnt" id="scrAchievedBadge">0</span></button></div><div class="scr-list" id="screenerList"><div class="movers-empty">⏳ جاري فحص السوق...</div></div></div></div></div><div class="modal-backdrop" id="halalModalBackdrop"><div class="modal tool-modal"><div class="modal-head"><strong style="font-size:14.5px;">☪️ الأسهم الحلال (مصدر واحد: Musaffa)</strong><button type="button" class="icon-btn" id="closeHalalModalBtn">✕</button></div><div class="tool-modal-body"><div class="hl-src-bar"><div class="hl-src-meta"><span class="hl-src-title">📊 الفحص الشرعي المباشر عبر Musaffa (AAOIFI)</span><span class="hl-src-sub">اضغط على أي سهم بالأسفل لعرض حكمه وتفصيل السبب من Musaffa</span></div><a class="btn-sm emerald" href="https://musaffa.com/stock-screener/eg/" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Musaffa ↗</a></div><div class="search-wrap"><span class="search-icon">🔍</span><input type="text" class="search-input" id="halalSearchInput" placeholder="ابحث عن أي سهم بالاسم أو الرمز (مثل SWDY أو السويدي أو COMI)..." autocomplete="off" /><button type="button" class="search-clear" id="halalClearSearchBtn">✕</button></div><div class="hl-filters" id="halalFilterBar"><button type="button" class="hl-fpill active" data-hl-filter="all">📋 كل الأسهم</button><button type="button" class="hl-fpill" data-hl-filter="halal">✅ الحلال</button><button type="button" class="hl-fpill" data-hl-filter="haram">❌ غير متوافق</button></div><div class="hl-detail-card" id="halalDetailCard"></div><div class="hl-list" id="halalStockList"></div></div></div></div><div class="modal-backdrop" id="pwaModalBackdrop"><div class="modal"><div class="modal-head"><strong style="font-size:14.5px;">📲 تثبيت تطبيق سهم - Sahm</strong><button type="button" class="icon-btn" id="closePwaModalBtn">✕</button></div><div class="modal-body" id="pwaModalBody"><p style="font-size:13px;line-height:1.7;color:var(--text);">ثبّت <strong>سهم</strong> على موبايلك عشان يفتح بشاشة كاملة زي أي تطبيق رسمي:</p><a href="https://www.mediafire.com/file/mw4pxay40wjs93f/%D8%B3%D9%87%D9%85+-+Sahm.apk/file" target="_blank" rel="noopener noreferrer" class="btn-primary" style="text-decoration:none;display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;">⬇️ تحميل تطبيق سهم (APK للأندرويد)</a><div style="background:var(--bg-elevated);border:1px solid var(--border-strong);border-radius:12px;padding:11px 13px;font-size:12.5px;line-height:1.8;"><div><strong>على آيفون (Safari):</strong></div><div>1. اضغط على زر المشاركة <strong>⬆️</strong> في أسفل المتصفح.</div><div>2. اختر <strong>إضافة إلى الشاشة الرئيسية (Add to Home Screen)</strong>.</div><div>3. اضغط <strong>إضافة (Add)</strong><span style="color:var(--text-muted);font-size:11.5px;">(ملفات APK تعمل على أندرويد فقط)</span>.</div><div style="margin-top:8px;"><strong>على أندرويد (Chrome):</strong></div><div>حمّل ملف <strong>APK</strong> من الزر بالأعلى أو اضغط القائمة <strong>⋮</strong> ← <strong>تثبيت التطبيق (Install App)</strong>.</div></div><button type="button" class="btn-primary" id="pwaNativeInstallBtn" style="display:none;">📲 تثبيت مباشر الآن</button></div></div></div><div class="modal-backdrop" id="mcpModalBackdrop"><div class="modal"><div class="modal-head"><strong style="font-size:14.5px;">🔌 ربط الموقع بالذكاء الاصطناعي (MCP)</strong><button class="icon-btn" id="closeMcpModalBtn">✕</button></div><div class="modal-body"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;"><span class="mcp-health-pill" id="mcpHealthPill"><span class="status-dot" id="mcpHealthDot"></span><span id="mcpHealthText">جاري فحص السيرفر...</span></span></div><div class="field"><label>رابط سيرفر MCP السحابي</label><input type="text" id="mcpRemoteUrlInput" dir="ltr" readonly /><div class="field-hint" id="mcpUidNote"></div></div><div class="field-hint" style="margin-top:0;">
+سهم - Sahm (v35) — التحليل للأغراض التعليمية فقط • الشارتات من TradingView
+</footer></main><nav class="bottom-nav-wrap" aria-label="التنقل الرئيسي"><div class="bottom-nav" id="bottomNav"><button class="bnav-item active" data-tab-target="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/><path d="M9.5 21v-6h5v6"/></svg><span>الرئيسية</span></button><button class="bnav-item" data-tab-target="stocks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>الأسهم</span></button><button class="bnav-item" data-tab-target="chart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-7"/><path d="M16 7h4v4"/></svg><span>الرسمة</span></button><button class="bnav-item" data-tab-target="portfolio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2.5"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><path d="M2 12h20"/></svg><span>محفظتي</span></button><button class="bnav-item" data-tab-target="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/></svg><span>AI</span></button></div></nav><script>try{var _uP=new URLSearchParams(location.search);var _t0=(_uP.get("share")==="1"&&_uP.get("ticker"))?"chart":(localStorage.getItem("sahm_active_tab_v1")||"home");if(["home","chart","stocks","portfolio","ai"].indexOf(_t0)<0)_t0="home";document.querySelectorAll(".tab-view[data-tab-view]").forEach(function(v){v.classList.toggle("active",v.dataset.tabView===_t0);});document.querySelectorAll("#bottomNav .bnav-item[data-tab-target]").forEach(function(b){b.classList.toggle("active",b.dataset.tabTarget===_t0);});window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0;}catch(e){}</script><div class="swipe-back-pill" id="swipeBackPill">→ رجوع</div><div class="drawer-backdrop" id="drawerBackdrop"></div><aside class="drawer" id="stockDrawer"><div class="drawer-head"><div class="drawer-title"><span>🟢 أسهم البورصة المصرية</span><span class="count-pill" id="stockCountPill">0</span></div><button class="icon-btn" id="closeDrawerBtn">✕</button></div><div class="drawer-controls"><div class="search-wrap"><span class="search-icon">🔍</span><input type="text" class="search-input" id="stockSearchInput" placeholder="ابحث بالاسم أو الرمز (مثل SWDY أو السويدي)..." autocomplete="off" /><button class="search-clear" id="clearSearchBtn">✕</button></div><div class="filter-pills" id="filterPills"><button class="filter-pill active" data-filter="ALL">الكل</button><button class="filter-pill" data-filter="EGX30">EGX 30</button><button class="filter-pill" data-filter="EGX70">EGX 70</button><button class="filter-pill" data-filter="EGX100">EGX 100</button><button class="filter-pill" data-filter="SHARIAH">الشريعة 33</button><button class="filter-pill" data-filter="FAV">المفضلة ★</button></div></div><div class="stock-list" id="stockList"></div></aside></div><div class="more-menu-dropdown" id="moreMenuDropdown" role="menu"><button class="menu-item" id="menuAccountBtn"><span class="menu-item-left"><span>👤</span><span>حسابي والمزامنة</span></span><span class="menu-item-tag" id="menuAccountTag">Google</span></button><button class="menu-item" id="menuThemeBtn"><span class="menu-item-left"><span id="menuThemeIcon">🌙</span><span>الإضاءة (الوضع)</span></span><span class="menu-item-tag" id="menuThemeTag">ليلي</span></button><button class="menu-item" id="menuLangBtn"><span class="menu-item-left"><span>🌐</span><span>اللغة</span></span><span class="menu-item-tag" id="menuLangTag">عربي AR</span></button><div class="menu-divider"></div><button class="menu-item" id="menuScreenerBtn"><span class="menu-item-left"><span>🎯</span><span>تحضير الجلسة والمضاربة</span></span><span class="menu-item-tag">أفضل 8</span></button><button class="menu-item" id="menuHalalBtn"><span class="menu-item-left"><span>☪️</span><span>الأسهم الحلال (كاشف)</span></span><span class="menu-item-tag" id="menuHalalCount" style="color:var(--emerald);border-color:rgba(16,185,129,.38);">كاشف</span></button><a class="menu-item" id="menuTgAlertsBtn" href="https://t.me/Sahm154bot?start=menu" target="_blank" rel="noopener noreferrer" style="text-decoration:none;" onclick="closeMoreMenu()"><span class="menu-item-left"><span>✈️</span><span>تنبيهات المضاربة (تليجرام)</span></span><span class="menu-item-tag" style="color:var(--blue);border-color:rgba(56,189,248,.35);">@Sahm154bot</span></a><button class="menu-item" id="menuPortfolioBtn"><span class="menu-item-left"><span>💼</span><span>محفظتي الاستثمارية</span></span><span class="menu-item-tag" id="menuPfCount">0</span></button><button class="menu-item" id="menuHeatmapBtn"><span class="menu-item-left"><span>🗺️</span><span>الخريطة الحرارية للبورصة</span></span><span class="menu-item-tag">EGX</span></button><button class="menu-item" id="menuInstallPwaBtn"><span class="menu-item-left"><span>📲</span><span>تثبيت التطبيق على الموبايل</span></span><span class="menu-item-tag">PWA</span></button><button class="menu-item" id="menuFavBtn"><span class="menu-item-left"><span>★</span><span>الأسهم المفضلة</span></span><span class="menu-item-tag" id="menuFavCount">0</span></button><button class="menu-item" id="menuMcpBtn"><span class="menu-item-left"><span>🔌</span><span>ربط سيرفر MCP</span></span></button><button class="menu-item" id="menuRefreshBtn"><span class="menu-item-left"><span>↻</span><span>تحديث بيانات السوق</span></span></button><div class="menu-divider" id="menuLogoutDivider" style="display:none;"></div><button class="menu-item danger" id="menuLogoutBtn" style="display:none;"><span class="menu-item-left"><span>🚪</span><span>تسجيل الخروج</span></span></button></div><div class="quick-search-bar" id="quickSearchBar"><div class="search-wrap"><span class="search-icon">🔍</span><input type="text" class="search-input" id="topQuickSearchInput" placeholder="ابحث عن أي سهم بالاسم أو الرمز (مثل SWDY أو السويدي)..." autocomplete="off" /><button class="search-clear" id="closeQuickSearchBtn" style="display:block;">✕</button></div><div class="quick-search-results" id="topQuickSearchResults"></div></div><div class="modal-backdrop" id="accountModalBackdrop"><div class="modal"><div class="modal-head"><strong style="font-size:14.5px;">👤 حسابك والمزامنة السحابية</strong><button class="icon-btn" id="closeAccountModalBtn">✕</button></div><div class="modal-body" id="accountModalBody"></div></div></div><div class="modal-backdrop" id="screenerModalBackdrop"><div class="modal tool-modal"><div class="modal-head"><strong style="font-size:14.5px;">🎯 رادار المضاربة (أفضل 8 أسهم)</strong><button type="button" class="icon-btn" id="closeScreenerModalBtn">✕</button></div><div class="tool-modal-body"><div class="scr-prep-banner" id="scrPrepBanner"><div class="scr-prep-title" id="scrPrepTitle">📋 فرص مختارة بشروط سيولة وزخم صارمة</div><div class="scr-prep-sub" id="scrPrepSub" style="display:none;"></div></div><div class="scr-tabs" id="screenerTabs"><button type="button" class="scr-tab active" data-scr="closing">🌇 الإغلاق</button><button type="button" class="scr-tab" data-scr="breakout">🚀 اختراق</button><button type="button" class="scr-tab" data-scr="strong_buy">🟢 شراء قوي</button><button type="button" class="scr-tab" data-scr="oversold">💎 ارتداد</button><button type="button" class="scr-tab full-span" data-scr="achieved"><span>✅ ما تم تحقيقه</span><span class="scr-tab-cnt" id="scrAchievedBadge">0</span></button></div><div class="scr-list" id="screenerList"><div class="movers-empty">⏳ جاري فحص السوق...</div></div></div></div></div><div class="modal-backdrop" id="halalModalBackdrop"><div class="modal tool-modal"><div class="modal-head"><strong style="font-size:14.5px;">☪️ الأسهم الحلال (كاشف)</strong><button type="button" class="icon-btn" id="closeHalalModalBtn">✕</button></div><div class="tool-modal-body"><div class="hl-src-bar"><div class="hl-src-meta"><span class="hl-src-title">🕵️ كاشف الأسهم الشرعية (kasheif.com)</span><span class="hl-src-sub" id="halalSyncSub">كل أسهم البورصة المصرية • اضغط على أي سهم للتفاصيل</span></div><a class="btn-sm emerald" href="https://kasheif.com/" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">كاشف ↗</a></div><div class="search-wrap"><span class="search-icon">🔍</span><input type="text" class="search-input" id="halalSearchInput" placeholder="ابحث عن أي سهم بالاسم أو الرمز (مثل SWDY أو السويدي أو COMI)..." autocomplete="off" /><button type="button" class="search-clear" id="halalClearSearchBtn">✕</button></div><div class="hl-filters" id="halalFilterBar"><button type="button" class="hl-fpill active" data-hl-filter="all" id="hlTabAll">الكل</button><button type="button" class="hl-fpill" data-hl-filter="halal" id="hlTabHalal">✅ متوافق</button><button type="button" class="hl-fpill" data-hl-filter="review" id="hlTabReview">⚠️ مراجعة</button><button type="button" class="hl-fpill" data-hl-filter="haram" id="hlTabHaram">❌ حرام</button></div><div class="hl-detail-card" id="halalDetailCard"></div><div class="hl-list" id="halalStockList"></div></div></div></div><div class="modal-backdrop" id="pwaModalBackdrop"><div class="modal"><div class="modal-head"><strong style="font-size:14.5px;">📲 تثبيت تطبيق سهم - Sahm</strong><button type="button" class="icon-btn" id="closePwaModalBtn">✕</button></div><div class="modal-body" id="pwaModalBody"><p style="font-size:13px;line-height:1.7;color:var(--text);">ثبّت <strong>سهم</strong> على موبايلك عشان يفتح بشاشة كاملة زي أي تطبيق رسمي:</p><a href="https://www.mediafire.com/file/mw4pxay40wjs93f/%D8%B3%D9%87%D9%85+-+Sahm.apk/file" target="_blank" rel="noopener noreferrer" class="btn-primary" style="text-decoration:none;display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;">⬇️ تحميل تطبيق سهم (APK للأندرويد)</a><div style="background:var(--bg-elevated);border:1px solid var(--border-strong);border-radius:12px;padding:11px 13px;font-size:12.5px;line-height:1.8;"><div><strong>على آيفون (Safari):</strong></div><div>1. اضغط على زر المشاركة <strong>⬆️</strong> في أسفل المتصفح.</div><div>2. اختر <strong>إضافة إلى الشاشة الرئيسية (Add to Home Screen)</strong>.</div><div>3. اضغط <strong>إضافة (Add)</strong><span style="color:var(--text-muted);font-size:11.5px;">(ملفات APK تعمل على أندرويد فقط)</span>.</div><div style="margin-top:8px;"><strong>على أندرويد (Chrome):</strong></div><div>حمّل ملف <strong>APK</strong> من الزر بالأعلى أو اضغط القائمة <strong>⋮</strong> ← <strong>تثبيت التطبيق (Install App)</strong>.</div></div><button type="button" class="btn-primary" id="pwaNativeInstallBtn" style="display:none;">📲 تثبيت مباشر الآن</button></div></div></div><div class="modal-backdrop" id="mcpModalBackdrop"><div class="modal"><div class="modal-head"><strong style="font-size:14.5px;">🔌 ربط الموقع بالذكاء الاصطناعي (MCP)</strong><button class="icon-btn" id="closeMcpModalBtn">✕</button></div><div class="modal-body"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;"><span class="mcp-health-pill" id="mcpHealthPill"><span class="status-dot" id="mcpHealthDot"></span><span id="mcpHealthText">جاري فحص السيرفر...</span></span></div><div class="field"><label>رابط سيرفر MCP السحابي</label><input type="text" id="mcpRemoteUrlInput" dir="ltr" readonly /><div class="field-hint" id="mcpUidNote"></div></div><div class="field-hint" style="margin-top:0;">
 أضف الرابط مباشرة في <strong>Claude</strong> أو <strong>ChatGPT</strong>، أو انسخ كود <strong>JSON</strong> لـ <strong>Cursor</strong> و <strong>Claude Desktop</strong> و <strong>Gemini CLI</strong>.
 </div><div class="code-box" id="mcpRemoteCode"></div><div class="modal-actions"><button class="btn-primary" id="copyMcpRemoteBtn">📋 نسخ كود JSON</button><button class="btn-secondary" id="copyMcpUrlOnlyBtn">🔗 نسخ الرابط فقط</button></div><div class="test-result" id="mcpStatusMsg"></div></div></div></div><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><script>
 const firebaseConfig={
@@ -7432,162 +7434,260 @@ else{autoSnapshotAndEvaluateRadar();renderScreenerList();}
 }
 const closeScreenerModal=()=>{$("screenerModalBackdrop")?.classList.remove("open");syncModalScrollLock();};
 
-const MUSAFFA_CACHE_KEY="sahm_musaffa_egx_v3";
-const MUSAFFA_SEED_REPORTS={
-SWDY:{status:"haram",label:"غير متوافق (Not Halal)",report:"Q2 2026",activity:"صناعة كابلات ومعدات كهربائية (النشاط الأساسي مباح)",why:"غير متوافق في فحص Musaffa (معيار AAOIFI) — لا يجتاز شروط الفحص المالي/النشاط (عادةً بسبب ارتفاع نسبة الديون الربوية أو الإيرادات غير المتوافقة عن الحد المسموح 30%–33% / 5%)."},
-TMGH:{status:"haram",label:"غير متوافق (Not Halal)",report:"Q2 2026",activity:"تطوير عقاري وفنادق وسياحة",why:"غير متوافق في فحص Musaffa (معيار AAOIFI) — يجمع بين التطوير العقاري ونشاط الفنادق والمنتجعات السياحية إلى جانب عدم اجتياز النسب المالية المطلوبة."},
-COMI:{status:"haram",label:"غير متوافق (Not Halal)",report:"Q2 2026",activity:"بنك تجاري تقليدي (ربوي)",why:"غير متوافق في فحص Musaffa — النشاط الأساسي قائم على الإقراض والودائع بالفائدة الربوية."},
-EGAL:{status:"halal",label:"حلال (Halal)",report:"Musaffa EGX",activity:"إنتاج وتصنيع الألومنيوم (نشاط مباح)",why:"متوافق شرعياً على Musaffa وفق معيار AAOIFI — النشاط الأساسي مباح مع اجتياز شروط الديون الربوية والإيرادات غير المتوافقة."},
-ADIB:{status:"halal",label:"حلال (Halal)",report:"Musaffa EGX",activity:"مصرف إسلامي يعمل بأحكام الشريعة",why:"متوافق شرعياً على Musaffa — يعمل وفق صيغ التمويل الإسلامي وتحت إشراف هيئة رقابة شرعية."},
-FAIT:{status:"halal",label:"حلال (Halal)",report:"Musaffa EGX",activity:"مصرف إسلامي يعمل بأحكام الشريعة",why:"متوافق شرعياً على Musaffa — بنك إسلامي بالكامل تحت إشراف هيئة رقابة شرعية."},
-FAITA:{status:"halal",label:"حلال (Halal)",report:"Musaffa EGX",activity:"مصرف إسلامي (دولار)",why:"متوافق شرعياً على Musaffa — بنك إسلامي يعمل وفق الضوابط الشرعية."},
-SAUD:{status:"halal",label:"حلال (Halal)",report:"Musaffa EGX",activity:"مصرف إسلامي (بنك البركة مصر)",why:"متوافق شرعياً على Musaffa — يعمل وفق الصيرفة الإسلامية والرقابة الشرعية."},
-ARCC:{status:"halal",label:"حلال (Halal)",report:"Musaffa EGX",activity:"إنتاج وتصنيع الأسمنت (نشاط مباح)",why:"متوافق شرعياً على Musaffa وفق معيار AAOIFI — النشاط مباح والنسب المالية ضمن الحدود الشرعية."},
-CAED:{status:"halal",label:"حلال (Halal)",report:"Musaffa EGX",activity:"خدمات تعليمية (نشاط مباح)",why:"متوافق شرعياً على Musaffa — نشاط التعليم مباح مع التزام مالي بمعايير AAOIFI."},
-MOSC:{status:"halal",label:"حلال (Halal)",report:"Musaffa EGX",activity:"تصنيع الزيوت والصابون (نشاط مباح)",why:"متوافق شرعياً على Musaffa — النشاط الصناعي مباح والنسب المالية متوافقة."}
+const KASHEIF_CACHE_KEY="sahm_kasheif_egx_v1";
+const KASHEIF_SITE_URL="https://kasheif.com/";
+const KASHEIF_PURE_TICKERS=new Set([
+"ADIB","FAIT","FAITA","SAUD",
+"ABUK","MFPC","EGAL","ALCN","AMOC","SKPC","KIMA","EFIC","MIPC","MICH","KZPC","FERC","SMFR","ICFC",
+"JUFO","EFID","DOMT","OLFI","POUL","SUGR","IFAP","ADPC","LUTS","ICAG","MOSC","ZEOT","COSG",
+"PHAR","ISPH","RMDA","CLHO","AMES","MCRO","MPCI","OCPH","AXPH","ADCI","CPCI","NINH","MIND","NIPH",
+"ARCC","MCQE","MBSC","ISMQ","ATQA","ALUM","EGAS","ELEC","ENGC","TAQA",
+"CSAG","ETRS","CIRA","TALM","DSCW","ORWE","RACC","FWRY","EFIH","MTIE","ETEL",
+"EMFD","PHDC","HELI","MASR","OCDI","ZMID","ELSH","GIHD","SWDY","ORAS","EKHO","EKHOA"
+]);
+const KASHEIF_TICKER_DETAILS={
+ADIB:{status:"pure",label:"حلال نقي",activity:"مصرف أبو ظبي الإسلامي — بنك إسلامي بالكامل",why:"مصرف إسلامي يعمل وفق أحكام الشريعة الإسلامية وتحت إشراف هيئة رقابة شرعية معتمدة (بدون تعاملات ربوية)."},
+FAIT:{status:"pure",label:"حلال نقي",activity:"بنك فيصل الإسلامي المصري — مصرف إسلامي",why:"مصرف إسلامي يعمل بالكامل بصيغ التمويل الشرعي وتحت إشراف هيئة رقابة شرعية."},
+FAITA:{status:"pure",label:"حلال نقي",activity:"بنك فيصل الإسلامي (دولار) — مصرف إسلامي",why:"أسهم مصرف إسلامي يعمل بالكامل وفق الضوابط الشرعية (بنفس أحكام السهم بالجنيه)."},
+SAUD:{status:"pure",label:"حلال نقي",activity:"بنك البركة مصر — مصرف إسلامي",why:"مصرف إسلامي يعمل وفق الصيرفة الإسلامية وتحت إشراف هيئة رقابة شرعية."},
+COMI:{status:"haram",label:"غير متوافق (حرام)",activity:"بنك تجاري تقليدي (ربوي)",why:"بنك تقليدي يقوم نشاطه الأساسي على الإقراض والاقتراض والودائع بالفائدة الربوية — محرّم من حيث أصل النشاط."},
+CIEB:{status:"haram",label:"غير متوافق (حرام)",activity:"بنك تجاري تقليدي (ربوي)",why:"بنك تقليدي يعتمد نشاطه الأساسي على الفوائد الربوية — غير متوافق شرعياً من أصل النشاط."},
+HDBK:{status:"haram",label:"غير متوافق (حرام)",activity:"بنك تجاري تقليدي (ربوي)",why:"بنك تقليدي قائم على القروض والودائع بفائدة ربوية — غير متوافق شرعياً."},
+QNBA:{status:"haram",label:"غير متوافق (حرام)",activity:"بنك تجاري تقليدي (ربوي)",why:"بنك تقليدي يعتمد نشاطه على الفائدة الربوية — غير متوافق شرعياً."},
+CANA:{status:"haram",label:"غير متوافق (حرام)",activity:"بنك تجاري تقليدي (ربوي)",why:"بنك تقليدي قائم على القروض والودائع بفائدة — غير متوافق شرعياً."},
+EXPA:{status:"haram",label:"غير متوافق (حرام)",activity:"بنك تجاري تقليدي (ربوي)",why:"بنك تقليدي قائم على التمويل والفوائد الربوية — غير متوافق شرعياً."},
+EGBE:{status:"haram",label:"غير متوافق (حرام)",activity:"بنك تجاري تقليدي (ربوي)",why:"بنك تقليدي قائم على القروض والودائع بفائدة ربوية — غير متوافق شرعياً."},
+SAIB:{status:"haram",label:"غير متوافق (حرام)",activity:"بنك تجاري تقليدي (ربوي)",why:"بنك تقليدي قائم على المعاملات الربوية — غير متوافق شرعياً."},
+UBEE:{status:"haram",label:"غير متوافق (حرام)",activity:"بنك تجاري تقليدي (ربوي)",why:"بنك تقليدي يعتمد في نشاطه الأساسي على الفوائد الربوية — غير متوافق شرعياً."},
+NBEG:{status:"haram",label:"غير متوافق (حرام)",activity:"بنك تجاري تقليدي (ربوي)",why:"بنك تقليدي قائم على الفائدة الربوية — غير متوافق شرعياً."},
+SCIB:{status:"haram",label:"غير متوافق (حرام)",activity:"بنك تجاري تقليدي (ربوي)",why:"بنك تقليدي قائم على القروض والودائع الربوية — غير متوافق شرعياً."},
+EAST:{status:"haram",label:"غير متوافق (حرام)",activity:"إنتاج وتجارة السجائر والتبغ",why:"النشاط الأساسي للشركة هو تصنيع وبيع الدخان والسجائر — نشاط محرّم بالكامل ولا يجوز الاستثمار فيه."},
+MRCE:{status:"haram",label:"غير متوافق (حرام)",activity:"إدارة الأسواق الحرة",why:"يشمل نشاط الأسواق الحرة بيع الخمور والكحوليات والتبغ — غير متوافق شرعياً من حيث النشاط."},
+MDFC:{status:"haram",label:"غير متوافق (حرام)",activity:"إدارة الأسواق الحرة",why:"يشمل نشاط الأسواق الحرة مبيعات كحوليات وتبغ — غير متوافق شرعياً."},
+VALU:{status:"haram",label:"غير متوافق (حرام)",activity:"تمويل استهلاكي تقليدي (فوائد)",why:"نشاط الشركة الأساسي قائم على التقسيط والتمويل الاستهلاكي بفوائد ربوية — غير متوافق شرعياً."},
+CNFN:{status:"haram",label:"غير متوافق (حرام)",activity:"تمويل استهلاكي وتأجير وتأمين تقليدي",why:"تجمع بين التمويل الاستهلاكي بفائدة والتأمين التجاري التقليدي — غير متوافق شرعياً."},
+GBCO:{status:"haram",label:"غير متوافق (حرام)",activity:"سيارات + تمويل استهلاكي وتأجير تمويلي تقليدي (GB Capital)",why:"رغم نشاط السيارات المباح، تمتلك المجموعة ذراع تمويل تقليدي كبير (GB Capital) بفوائد ربوية وتأجير تمويلي تقليدي."},
+HRHO:{status:"haram",label:"غير متوافق (حرام)",activity:"خدمات مالية وبنك استثمار وتمويل تقليدي",why:"نشاط خدمات مالية تقليدية وتمويل غير مصرفي وبنك تجاري (بنك نكست) بفوائد ربوية — غير متوافق شرعياً."},
+BTFH:{status:"haram",label:"غير متوافق (حرام)",activity:"خدمات مالية وتمويل وتأجير تمويلي تقليدي",why:"تعمل في الخدمات المالية التقليدية والتمويل الاستهلاكي والعقاري والتأجير التمويلي بفائدة — غير متوافق شرعياً."},
+CCAP:{status:"haram",label:"غير متوافق (حرام)",activity:"استثمارات مالية ومديونية ربوية مرتفعة",why:"شركة استثمارات مالية ذات هيكل مديونية وقروض ربوية مرتفعة جداً تتجاوز الحدود الشرعية المسموح بها."},
+TMGH:{status:"review",label:"مختلط / مراجعة على كاشف",activity:"تطوير عقاري + فنادق ومنتجعات سياحية (فورسيزونز وغيرها)",why:"النشاط العقاري الأساسي مباح، لكن الشركة تمتلك فنادق ومنتجعات سياحية؛ فيجب التأكد من أحدث قوائمها على كاشف أن الإيرادات الفندقية غير المتوافقة < 5% والقروض الربوية < 30%–33%."},
+ORHD:{status:"haram",label:"غير متوافق (حرام)",activity:"فنادق ومنتجعات سياحية ومدن سياحية (الجونة وغيرها)",why:"نسبة كبيرة من النشاط والإيرادات قائمة على الفنادق والمنتجعات السياحية والضيافة التقليدية."},
+SWDY:{status:"halal",label:"مسموح به (متوافق بضوابط)",activity:"صناعة الكابلات والمحولات والمشروعات الكهربائية",why:"النشاط الصناعي والهندسي الأساسي مباح بالكامل؛ وتُراجع نسبة القروض الربوية للتمويل الصناعي ربع سنوياً على كاشف للتأكد من بقائها ضمن الحد الشرعي (< 30%–33%) مع تطهير الفوائد إن وُجدت."},
+ABUK:{status:"pure",label:"حلال نقي / متوافق",activity:"إنتاج وتصنيع الأسمدة الكيماوية (نشاط مباح)",why:"النشاط الصناعي في الأسمدة مباح بالكامل، مع ملاءة مالية قوية وسيولة مرتفعة وغياب أو انخفاض شديد في القروض الربوية — راجع نسبة التطهير لأرباح الودائع على كاشف."},
+MFPC:{status:"pure",label:"حلال نقي / متوافق",activity:"إنتاج الأسمدة — موبكو (نشاط مباح)",why:"نشاط صناعي مباح في إنتاج اليوريا والأسمدة دون أنشطة محرّمة، مع مراجعة بند الفوائد والودائع في أحدث قائمة مالية على كاشف."},
+EGAL:{status:"pure",label:"حلال نقي / متوافق",activity:"إنتاج وتصنيع الألومنيوم (نشاط مباح)",why:"نشاط صناعي وتعديني مباح بالكامل، وغالباً ما يجتاز الفحص المالي (قروض ربوية منخفضة جداً وإيرادات غير متوافقة < 5%)."},
+FWRY:{status:"halal",label:"مسموح به (متوافق بضوابط)",activity:"تكنولوجيا المدفوعات الإلكترونية (فوري)",why:"نشاط المدفوعات الرقمية وتحصيل الفواتير مباح؛ مع متابعة أنشطة التمويل متناهي الصغر والودائع البنكية في أحدث تقرير على كاشف."},
+ETEL:{status:"halal",label:"مسموح به (متوافق بضوابط)",activity:"المصرية للاتصالات — خدمات اتصالات وإنترنت",why:"نشاط الاتصالات والإنترنت مباح، لكن للشركة قروض تمويلية لاستثمارات الشبكات — لذلك يُنصح دائماً بمتابعة نسبة الديون الربوية ربع سنوياً على كاشف."},
+EMFD:{status:"halal",label:"مسموح به (متوافق بضوابط)",activity:"إعمار مصر — تطوير عقاري (نشاط مباح)",why:"نشاط التطوير العقاري مباح، والشركة ذات سيولة عالية ومديونية منخفضة جداً؛ مع مراجعة نسبة عوائد الودائع البنكية وتطهيرها على كاشف."},
+PHDC:{status:"halal",label:"مسموح به (متوافق بضوابط)",activity:"بالم هيلز — تطوير عقاري (نشاط مباح)",why:"النشاط العقاري الأساسي مباح؛ مع متابعة نسبة القروض والتوريق في القوائم المالية الربع سنوية على كاشف."},
+JUFO:{status:"halal",label:"مسموح به (متوافق بضوابط)",activity:"جهينة — صناعة الألبان والعصائر (نشاط مباح)",why:"نشاط إنتاج الأغذية والألبان مباح بالكامل، مع متابعة نسبة القروض الربوية والإيرادات العرضية ضمن الحدود الشرعية على كاشف."},
+EFID:{status:"halal",label:"مسموح به (متوافق بضوابط)",activity:"إيديتا — صناعات غذائية (نشاط مباح)",why:"النشاط الغذائي مباح بالكامل، مع مراجعة القروض التمويلية لتوسعات المصانع وفق ضوابط كاشف (< 30%–33%)."}
 };
-const PROHIBITED_ACTIVITY_REASONS={
-"بنوك":"بنك تجاري تقليدي قائم على الفائدة الربوية (غير متوافق من حيث النشاط الأساسي).",
-"تأمين":"تأمين تجاري تقليدي (غير متوافق مع معايير AAOIFI).",
-"سياحة":"نشاط فنادق ومنتجعات سياحية (يتضمن عادةً إيرادات محرّمة تتجاوز 5%).",
-"سياحة وعقارات":"تطوير سياحي وفنادق ومنتجعات (تتعارض إيرادات الفندقة والسياحة مع شروط AAOIFI).",
-"عقارات وسياحة":"مشروعات فندقية وسياحية مختلطة بإيرادات غير متوافقة.",
-"سياحة وأغذية":"نشاط سياحي ومشروعات ترفيهية.",
-"خدمات مالية":"شركة خدمات مالية / تمويل تقليدي أو وساطة مالية بفوائد (غير متوافقة غالباً في معيار AAOIFI).",
-"أغذية وتبغ":"نشاط إنتاج وتجارة التبغ والسجائر (نشاط محرّم بالكامل)."
+const KASHEIF_HARAM_SECTORS={
+"بنوك":"بنك تجاري تقليدي قائم على القروض والودائع بفائدة ربوية (محرّم من حيث أصل النشاط).",
+"تأمين":"شركة تأمين تجاري تقليدي (غير متوافق مع الضوابط الشرعية، بخلاف التأمين التكافلي).",
+"سياحة":"نشاط فنادق ومنتجعات سياحية (يتضمن عادةً إيرادات فندقية وترفيهية غير متوافقة تتجاوز 5%).",
+"سياحة وعقارات":"تطوير سياحي وفنادق ومنتجعات — يحتوي على إيرادات فندقية غير متوافقة شرعياً.",
+"عقارات وسياحة":"مشروعات فندقية وسياحية مختلطة — تتعارض إيرادات الفندقة التقليدية مع شروط الفحص الشرعي.",
+"سياحة وأغذية":"مشروعات سياحية وفندقية غير متوافقة شرعياً.",
+"خدمات مالية":"شركة خدمات مالية / تمويل استهلاكي / تأجير تمويلي تقليدي أو وساطة مالية بفوائد ربوية.",
+"أغذية وتبغ":"نشاط إنتاج وتجارة التبغ والسجائر — نشاط محرّم بالكامل."
 };
-const PROHIBITED_TICKER_NOTE={
-EAST:"إنتاج وتجارة السجائر والتبغ — نشاط محرّم قطعاً في معيار AAOIFI و Musaffa.",
-MRCE:"الأسواق الحرة — تشمل مبيعات كحوليات وتبغ (غير متوافق شرعياً).",
-MDFC:"الأسواق الحرة — تشمل مبيعات كحوليات وتبغ (غير متوافق شرعياً).",
-VALU:"تمويل استهلاكي تقليدي بفائدة ربوية — غير متوافق مع AAOIFI.",
-GBCO:"مجموعة تضم ذراع تمويل استهلاكي وتأجير تمويلي تقليدي (GB Capital)."
-};
-let _musaffaCache=(()=>{
-const c=safeJson(MUSAFFA_CACHE_KEY,{});
-return (c&&typeof c==="object")?c:{};
+let _kasheifLiveMap=(()=>{
+const c=safeJson(KASHEIF_CACHE_KEY,null);
+return (c&&c.map&&typeof c.map==="object")?c.map:{};
 })();
+let _kasheifSyncDone=false;
 state.halalFilter="all";
 state.halalSearch="";
 state.halalSelectedTicker="";
-function getMusaffaStockUrl(ticker){
-return `https://musaffa.com/stock/${encodeURIComponent(String(ticker||"").toUpperCase())}.CA/`;
+function getAllHalalUniverse(){
+const map=new Map();
+STOCKS.forEach(s=>map.set(s.ticker,s));
+Object.values(state.customStocks||{}).forEach(cs=>{
+if(cs?.ticker&&!map.has(cs.ticker))map.set(cs.ticker,cs);
+});
+const md=state.moversData;
+if(md&&Array.isArray(md.allStocks)){
+md.allStocks.forEach(it=>{
+const tk=String(it?.t||"").toUpperCase().trim();
+if(isValidEgxTicker(tk)&&!map.has(tk)){
+map.set(tk,{ticker:tk,name:it.n||tk,en:it.n||tk,sector:"البورصة المصرية",groups:["EGX100"],shariah:false});
 }
-function getKnownHalalInfo(stock){
+});
+}
+return Array.from(map.values());
+}
+function classifyStockKasheif(stock){
 const tk=String(stock?.ticker||"").toUpperCase();
-const live=_musaffaCache[tk];
+const sec=String(stock?.sector||"البورصة المصرية");
+const live=_kasheifLiveMap[tk];
+const preset=KASHEIF_TICKER_DETAILS[tk];
 if(live&&live.status){
-return{...live,source:"live"};
+const st=live.status;
+const lbl=live.label||(st==="pure"?"حلال نقي":st==="halal"?"مسموح به (متوافق)":st==="haram"?"غير متوافق (حرام)":"مراجعة مالية");
+return{
+status:st,
+filterGroup:(st==="pure"||st==="halal")?"halal":(st==="haram"?"haram":"review"),
+label:lbl,
+activity:preset?.activity||`قطاع ${sec}`,
+why:live.why||preset?.why||`نتيجة محدثة مباشرة من موقع كاشف (${lbl}).`,
+debtRatio:live.debtRatio||"",
+purification:live.purification||"",
+nonHalalRev:live.nonHalalRev||"",
+fromLive:true
+};
 }
-const seed=MUSAFFA_SEED_REPORTS[tk];
-if(seed){
-return{...seed,source:"musaffa_seed"};
+if(preset){
+const st=preset.status;
+return{
+status:st,
+filterGroup:(st==="pure"||st==="halal")?"halal":(st==="haram"?"haram":"review"),
+label:preset.label,
+activity:preset.activity,
+why:preset.why,
+debtRatio:"",purification:"",nonHalalRev:"",
+fromLive:false
+};
 }
-if(PROHIBITED_TICKER_NOTE[tk]){
+if(KASHEIF_HARAM_SECTORS[sec]){
 return{
 status:"haram",
+filterGroup:"haram",
 label:"غير متوافق (نشاط)",
-report:"فحص النشاط",
-activity:stock?.sector||"نشاط غير متوافق",
-why:PROHIBITED_TICKER_NOTE[tk],
-source:"activity"
+activity:`قطاع ${sec} (نشاط تقليدي غير متوافق)`,
+why:KASHEIF_HARAM_SECTORS[sec],
+debtRatio:"",purification:"",nonHalalRev:"",
+fromLive:false
 };
 }
-const sec=String(stock?.sector||"");
-if(PROHIBITED_ACTIVITY_REASONS[sec]){
+if(KASHEIF_PURE_TICKERS.has(tk)||stock?.shariah){
 return{
-status:"haram",
-label:"غير متوافق (نشاط)",
-report:"فحص النشاط",
-activity:`قطاع ${sec}`,
-why:PROHIBITED_ACTIVITY_REASONS[sec],
-source:"activity"
+status:"halal",
+filterGroup:"halal",
+label:"مسموح به (متوافق)",
+activity:`قطاع ${sec} — نشاط أساسي مباح`,
+why:`النشاط الأساسي للشركة في قطاع (${sec}) مباح شرعياً، وتُصنّف ضمن الأسهم المتوافقة بضوابط الفحص المالي (الديون الربوية < 30%–33% والإيرادات غير المتوافقة < 5%). راجع أحدث نسبة تطهير على موقع كاشف.`,
+debtRatio:"",purification:"",nonHalalRev:"",
+fromLive:false
 };
 }
 return{
-status:"pending",
-label:"اضغط للفحص",
-report:"Musaffa المباشر",
-activity:`قطاع ${sec||"البورصة المصرية"} (نشاط أساسي مباح)`,
-why:"النشاط الأساسي يبدو مباحاً، ويتوقف الحكم النهائي على الفحص المالي في Musaffa (الديون الربوية < 30%–33%، الودائع الربوية < 30%، الإيرادات غير المتوافقة < 5%). اضغط للفحص المباشر من Musaffa.",
-source:"pending"
+status:"review",
+filterGroup:"review",
+label:"مراجعة مالية",
+activity:`قطاع ${sec} — نشاط أساسي مباح`,
+why:`أصل النشاط في قطاع (${sec}) مباح، لكن يلزم مراجعة القوائم المالية الأخيرة للشركة على موقع كاشف للتأكد من أن القروض الربوية أقل من 30%–33% والودائع الربوية أقل من 30% والإيرادات غير المتوافقة أقل من 5%.`,
+debtRatio:"",purification:"",nonHalalRev:"",
+fromLive:false
 };
 }
-function parseMusaffaStockHtml(html,ticker){
-if(!html||html.length<300)return null;
+function parseKasheifHtmlForTickers(html,targetTicker=null){
+if(!html||html.length<350)return{};
+const found={};
+const mapStatusWord=(w)=>{
+const s=String(w||"").trim();
+if(/نقي|نقى|نقية|pure/i.test(s))return{status:"pure",label:"حلال نقي"};
+if(/حرام|محرم|محرّم|غير\s*متوافق|غير\s*شرعي|non[- ]?compliant|not\s+halal/i.test(s))return{status:"haram",label:"غير متوافق (حرام)"};
+if(/مختلط|مشبوه|مشكوك|مراجعة|doubtful/i.test(s))return{status:"review",label:"مختلط / مراجعة"};
+if(/حلال|مسموح|متوافق|شرعي|halal|compliant/i.test(s))return{status:"halal",label:"مسموح به (متوافق)"};
+return null;
+};
 const clean=String(html)
-.replace(/<script[\s\S]*?<\/script>/gi," ")
 .replace(/<style[\s\S]*?<\/style>/gi," ")
 .replace(/<[^>]+>/g," ")
 .replace(/&nbsp;/gi," ")
 .replace(/\s+/g," ");
-const tkLow=String(ticker||"").toLowerCase();
-const cleanLow=clean.toLowerCase();
-if(!cleanLow.includes(tkLow)&&!cleanLow.includes("shariah")&&!cleanLow.includes("aaoifi"))return null;
-let status=null,label="";
-if(/classified\s+as\s+not\s+halal|is\s+not\s+halal|\bnot\s+halal\b|non[- ]compliant|does\s+not\s+pass\s+musaffa/i.test(clean)){
-status="haram";label="غير متوافق (Not Halal)";
-}else if(/classified\s+as\s+doubtful|\bdoubtful\b|questionable/i.test(clean)){
-status="doubt";label="مشكوك فيه (Doubtful)";
-}else if(/classified\s+as\s+halal|is\s+halal|\bhalal\b[\s\S]{0,60}(?:aaoifi|shariah|compliant)|passes?\s+musaffa/i.test(clean)){
-status="halal";label="حلال (Halal)";
+const scanList=targetTicker?[targetTicker]:getAllHalalUniverse().map(x=>x.ticker);
+for(const tk of scanList){
+const re=new RegExp(`\\b${tk}\\b[\\s\\S]{0,220}?(حلال\\s*نقي|نقي|نقى|مسموح\\s*به|مسموح|متوافق\\s*شرعياً|متوافق|حلال|غير\\s*متوافق|غير\\s*شرعي|محرّم|محرم|حرام|مختلط|مشبوه)`,"i");
+const m=clean.match(re);
+if(!m)continue;
+const mapped=mapStatusWord(m[1]);
+if(!mapped)continue;
+const win=m[0];
+const debtM=win.match(/(?:القروض|الديون|debt)[^0-9%]{0,20}(\d+(?:\.\d+)?%)/i);
+const revM=win.match(/(?:الإيرادات|المحرمة|المحرمه|revenue)[^0-9%]{0,20}(\d+(?:\.\d+)?%)/i);
+const purM=win.match(/(?:التطهير|تطهير|purification)[^0-9%]{0,20}(\d+(?:\.\d+)?%)/i);
+const extras=[];
+if(debtM)extras.push(`نسبة القروض: ${debtM[1]}`);
+if(revM)extras.push(`إيرادات غير متوافقة: ${revM[1]}`);
+if(purM)extras.push(`نسبة التطهير: ${purM[1]}`);
+found[tk]={
+status:mapped.status,
+label:mapped.label,
+debtRatio:debtM?debtM[1]:"",
+nonHalalRev:revM?revM[1]:"",
+purification:purM?purM[1]:"",
+why:`تصنيف مباشر من موقع كاشف (${mapped.label})` + (extras.length?` — ${extras.join(" • ")}`:""),
+at:Date.now()
+};
 }
-if(!status)return null;
-const repM=clean.match(/(?:Report:\s*|Report\s+Source:\s*|As\s+of\s+)((?:Q[1-4],?\s*20\d{2}|20\d{2}\s+\d(?:st|nd|rd|th)\s+Quarter|(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+20\d{2}))/i);
-const report=repM?repM[1].trim():"تحديث Musaffa المباشر";
-const purM=clean.match(/purification[^0-9%]{0,35}(\d+(?:\.\d+)?%)/i);
-const debtM=clean.match(/(?:interest[- ]bearing\s+debt|debt\s+ratio)[^0-9%]{0,35}(\d+(?:\.\d+)?%)/i);
-const nonHalalRevM=clean.match(/(?:not\s+halal\s+revenue|non[- ]compliant\s+revenue)[^0-9%]{0,35}(\d+(?:\.\d+)?%)/i);
-const extra=[];
-if(debtM)extra.push(`نسبة الديون الربوية: ${debtM[1]}`);
-if(nonHalalRevM)extra.push(`الإيرادات غير المتوافقة: ${nonHalalRevM[1]}`);
-if(purM)extra.push(`نسبة التطهير: ${purM[1]}`);
-const failsBoth=/does\s+not\s+pass\s+musaffa'?s\s+business\s+and\s+financial\s+screening/i.test(clean);
-let why="";
-if(status==="halal"){
-why="اجتاز فحص النشاط والفحص المالي على موقع Musaffa وفق معيار AAOIFI (إيرادات غير متوافقة < 5% وديون ربوية ضمن الحد المسموح)." + (extra.length?` (${extra.join(" • ")})`:"");
-}else if(status==="haram"){
-why=(failsBoth
-?"لم يجتز معايير الفحص الشرعي (النشاط و/أو النسب المالية) في تقرير Musaffa وفق معيار AAOIFI."
-:"مصنّف غير متوافق شرعياً (Not Halal) في تقرير Musaffa وفق معيار AAOIFI بسبب عدم استيفاء شرط النشاط أو تجاوز الديون/الإيرادات الربوية للحد المسموح.")
-+ (extra.length?` (${extra.join(" • ")})`:"");
-}else{
-why="مصنّف مشكوك فيه (Doubtful) على Musaffa — يوجد تداخل في البيانات المالية أو قرب من حد النسب الشرعية (5% إيرادات / 30%–33% ديون)." + (extra.length?` (${extra.join(" • ")})`:"");
+return found;
 }
-return{status,label,report,why,purification:purM?purM[1]:"",debtRatio:debtM?debtM[1]:"",at:Date.now()};
+async function syncKasheifLive(force=false){
+if(_kasheifSyncDone&&!force)return;
+_kasheifSyncDone=true;
+const cached=safeJson(KASHEIF_CACHE_KEY,null);
+if(!force&&cached&&cached.at&&Date.now()- cached.at<43200000&&Object.keys(cached.map||{}).length>=10){
+if($("halalSyncSub"))$("halalSyncSub").textContent=`محدّث تلقائياً من موقع كاشف (${Object.keys(cached.map).length} سهم)`;
+return;
 }
-async function fetchMusaffaLiveReport(ticker,force=false){
-const tk=String(ticker||"").toUpperCase();
-const cached=_musaffaCache[tk];
-if(!force&&cached&&cached.at&&Date.now()- cached.at<43200000&&cached.status){
-return cached;
-}
-const targetUrl=getMusaffaStockUrl(tk);
-const proxies=[
-`https://corsproxy.io/?url=${encodeURIComponent(targetUrl)}`,
-`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(targetUrl)}`,
-`https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`
+const urls=[
+`https://corsproxy.io/?url=${encodeURIComponent(KASHEIF_SITE_URL)}`,
+`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(KASHEIF_SITE_URL)}`,
+`https://api.allorigins.win/raw?url=${encodeURIComponent(KASHEIF_SITE_URL)}`
 ];
-for(const pUrl of proxies){
+for(const u of urls){
 const ctrl=new AbortController();
 const tm=setTimeout(()=>ctrl.abort(),4800);
+try{
+const r=await fetch(u,{cache:"no-store",signal:ctrl.signal});
+clearTimeout(tm);
+if(!r.ok)continue;
+const html=await r.text();
+const parsed=parseKasheifHtmlForTickers(html,null);
+const cnt=Object.keys(parsed).length;
+if(cnt>=5){
+_kasheifLiveMap={..._kasheifLiveMap,...parsed};
+try{localStorage.setItem(KASHEIF_CACHE_KEY,JSON.stringify({map:_kasheifLiveMap,at:Date.now()}));}catch{}
+if($("halalSyncSub"))$("halalSyncSub").textContent=`تم التحديث المباشر من موقع كاشف (${Object.keys(_kasheifLiveMap).length} سهم)`;
+if($("halalModalBackdrop")?.classList.contains("open"))renderHalalStockList();
+return;
+}
+}catch{clearTimeout(tm);}
+}
+}
+async function fetchKasheifStockLive(ticker){
+const tk=String(ticker||"").toUpperCase();
+if(_kasheifLiveMap[tk]&&_kasheifLiveMap[tk].at&&Date.now()- _kasheifLiveMap[tk].at<43200000){
+return _kasheifLiveMap[tk];
+}
+const candidatePages=[
+`https://kasheif.com/stock/${encodeURIComponent(tk)}`,
+`https://kasheif.com/?s=${encodeURIComponent(tk)}`
+];
+for(const page of candidatePages){
+const pUrl=`https://corsproxy.io/?url=${encodeURIComponent(page)}`;
+const ctrl=new AbortController();
+const tm=setTimeout(()=>ctrl.abort(),3800);
 try{
 const r=await fetch(pUrl,{cache:"no-store",signal:ctrl.signal});
 clearTimeout(tm);
 if(!r.ok)continue;
 const html=await r.text();
-const parsed=parseMusaffaStockHtml(html,tk);
-if(parsed){
-_musaffaCache[tk]=parsed;
-try{localStorage.setItem(MUSAFFA_CACHE_KEY,JSON.stringify(_musaffaCache));}catch{}
-return parsed;
+const found=parseKasheifHtmlForTickers(html,tk);
+if(found[tk]){
+_kasheifLiveMap[tk]=found[tk];
+try{localStorage.setItem(KASHEIF_CACHE_KEY,JSON.stringify({map:_kasheifLiveMap,at:Date.now()}));}catch{}
+return found[tk];
 }
 }catch{clearTimeout(tm);}
 }
 return null;
 }
 let _halalDetailReqId=0;
-async function openHalalStockDetail(ticker,forceFetch=false){
+async function openHalalStockDetail(ticker){
 const tk=String(ticker||"").toUpperCase();
 if(!tk)return;
 state.halalSelectedTicker=tk;
@@ -7595,103 +7695,118 @@ const card=$("halalDetailCard");
 if(!card)return;
 const stock=getStockInfo(tk);
 const lq=getLiveStockQuoteQuick(tk);
-const info0=getKnownHalalInfo(stock);
-const musaffaUrl=getMusaffaStockUrl(tk);
-const renderDetail=(info,loadingLive)=>{
-const st=info.status||"pending";
-card.className=`hl-detail-card show ${st==="haram"?"haram":st==="doubt"?"doubt":""}`;
-const badgeIcon=st==="halal"?"✅":st==="haram"?"❌":st==="doubt"?"⚠️":"🔍";
-const secTxt=stock.sector||"البورصة المصرية";
-const actReason=info.activity||(PROHIBITED_ACTIVITY_REASONS[secTxt]?`قطاع ${secTxt}`:`قطاع ${secTxt} (نشاط تجاري/صناعي أساسي)`);
-const liveNote=loadingLive?`<span style="font-size:10px;color:var(--blue);font-weight:800;">⏳ جاري التحقق المباشر من Musaffa...</span>`:`<span style="font-size:10px;color:var(--text-muted);font-weight:700;">المصدر: Musaffa • ${info.report||"AAOIFI"}</span>`;
+const renderDetail=(cls,loadingLive)=>{
+const st=cls.status;
+const cardMod=st==="haram"?"haram":st==="review"?"review":"";
+card.className=`hl-detail-card show ${cardMod}`;
+const bIcon=st==="pure"?"🌿":st==="halal"?"✅":st==="haram"?"❌":"⚠️";
+const qVerb=st==="pure"?"حلال نقي":st==="halal"?"متوافق / مسموح به":st==="haram"?"غير متوافق (حرام)":"محتاج مراجعة مالية";
+const srcStatus=loadingLive
+?`<span style="font-size:10px;color:var(--blue);font-weight:800;">⏳ جاري التحقق من كاشف...</span>`
+:`<span style="font-size:10px;color:var(--text-muted);font-weight:700;">المصدر: كاشف (kasheif.com)${cls.fromLive?" • مباشر ✓":""}</span>`;
+const ratioBits=[];
+if(cls.debtRatio)ratioBits.push(`القروض الربوية: <strong>${cls.debtRatio}</strong>`);
+if(cls.nonHalalRev)ratioBits.push(`الإيرادات غير المتوافقة: <strong>${cls.nonHalalRev}</strong>`);
+if(cls.purification)ratioBits.push(`نسبة التطهير: <strong>${cls.purification}</strong>`);
+const finText=ratioBits.length
+?ratioBits.join(" • ")
+:"ضوابط كاشف الشرعية: نشاط أساسي مباح + القروض الربوية أقل من 30%–33% + الودائع الربوية أقل من 30% + الإيرادات غير المتوافقة أقل من 5% (مع تطهير أي نسبة محرّمة إن وُجدت).";
 card.innerHTML=`
 <div class="hl-det-head">
 <div class="hl-det-id">
 ${buildStockLogoHtml(tk,"")}
 <div style="min-width:0;flex:1;">
-<div class="hl-det-tk">${tk}.CA${lq?.price?` <span style="font-size:11.5px;color:var(--text-muted);font-weight:700;">• EGP ${formatEgpPrice(lq.price)}</span>`:""}</div>
+<div class="hl-det-tk">${tk}${lq?.price?` <span style="font-size:11.5px;color:var(--text-muted);font-weight:700;">• EGP ${formatEgpPrice(lq.price)}</span>`:""}</div>
 <div class="hl-det-nm">${stock.name}</div>
 </div>
 </div>
 <button type="button" class="icon-btn" id="closeHalalDetailBtn" style="width:30px;height:30px;font-size:13px;" title="إغلاق التفاصيل">✕</button>
 </div>
 <div class="hl-verdict-row">
-<span class="hl-badge ${st}">${badgeIcon} ${info.label}</span>
-${liveNote}
+<span class="hl-badge ${st}">${bIcon} ${cls.label}</span>
+${srcStatus}
 </div>
 <div class="hl-det-grid">
 <div class="hl-det-item">
-<span class="hl-det-k">📌 ليه السهم ${st==="halal"?"حلال":st==="haram"?"غير متوافق / حرام":"محتاج فحص"}؟</span>
-<span class="hl-det-v">${info.why}</span>
+<span class="hl-det-k">📌 ليه السهم ${qVerb}؟</span>
+<span class="hl-det-v">${cls.why}</span>
 </div>
 <div class="hl-det-item">
 <span class="hl-det-k">🏢 فحص النشاط والقطاع</span>
-<span class="hl-det-v">${actReason}</span>
+<span class="hl-det-v">${cls.activity}</span>
 </div>
 <div class="hl-det-item">
-<span class="hl-det-k">📐 ضوابط الفحص المالي في Musaffa (معيار AAOIFI)</span>
-<span class="hl-det-v">يشترط: نشاط مباح + الديون الربوية أقل من 30%–33% + الودائع الربوية أقل من 30% + الإيرادات غير المتوافقة أقل من 5% (مع تطهير أي نسبة محرّمة إن وُجدت).${info.purification?` • <strong>نسبة التطهير: ${info.purification}</strong>`:""}</span>
+<span class="hl-det-k">📐 الضوابط والنسب المالية (معيار كاشف)</span>
+<span class="hl-det-v">${finText}</span>
 </div>
 </div>
 <div class="hl-det-actions">
-<a class="btn-sm emerald" href="${musaffaUrl}" target="_blank" rel="noopener noreferrer">📊 التقرير الكامل على Musaffa ↗</a>
+<a class="btn-sm emerald" id="hlOpenKasheifBtn" href="${KASHEIF_SITE_URL}" target="_blank" rel="noopener noreferrer" data-hl-copy="${tk}">🕵️ فحص ${tk} على كاشف ↗</a>
 <button type="button" class="btn-sm blue" data-hl-open-chart="${tk}">📈 فتح شارت ${tk}</button>
-</div>`;
+</div>
+<div class="hl-copy-toast" id="hlCopyToast">✓ تم نسخ الرمز ${tk} — الصقه مباشرة في بحث كاشف</div>`;
 const clsBtn=$("closeHalalDetailBtn");
 if(clsBtn)clsBtn.onclick=()=>{state.halalSelectedTicker="";card.classList.remove("show");renderHalalStockList();};
+const openKBtn=$("hlOpenKasheifBtn");
+if(openKBtn)openKBtn.onclick=()=>{
+copyText(tk).then(ok=>{
+const tst=$("hlCopyToast");
+if(ok&&tst){tst.classList.add("show");setTimeout(()=>tst.classList.remove("show"),3500);}
+});
 };
-renderDetail(info0,true);
+};
+const initialCls=classifyStockKasheif(stock);
+renderDetail(initialCls,!initialCls.fromLive);
 renderHalalStockList();
 card.scrollIntoView({behavior:"smooth",block:"nearest"});
+if(!initialCls.fromLive){
 const reqId=++_halalDetailReqId;
-const liveRes=await fetchMusaffaLiveReport(tk,forceFetch);
+const liveHit=await fetchKasheifStockLive(tk);
 if(reqId!==_halalDetailReqId)return;
-if(liveRes){
-const merged={...info0,...liveRes,activity:info0.activity};
-renderDetail(merged,false);
-renderHalalStockList();
-}else{
-renderDetail(info0,false);
+renderDetail(classifyStockKasheif(stock),false);
+if(liveHit)renderHalalStockList();
 }
 }
 function renderHalalStockList(){
 const listEl=$("halalStockList");
 if(!listEl)return;
-const allMap=new Map();
-STOCKS.forEach(s=>allMap.set(s.ticker,s));
-Object.values(state.customStocks||{}).forEach(cs=>{if(cs?.ticker&&!allMap.has(cs.ticker))allMap.set(cs.ticker,cs);});
-const qNorm=normalizeAr(state.halalSearch||"");
-const enriched=Array.from(allMap.values()).map(s=>{
-const info=getKnownHalalInfo(s);
+const universe=getAllHalalUniverse();
+const enriched=universe.map(s=>{
+const cls=classifyStockKasheif(s);
 const lq=getLiveStockQuoteQuick(s.ticker);
-return{stock:s,info,price:lq?.price??null,change:lq?.change??null};
+return{stock:s,cls,price:lq?.price??null};
 });
+const cntAll=enriched.length;
+const cntHalal=enriched.filter(x=>x.cls.filterGroup==="halal").length;
+const cntRev=enriched.filter(x=>x.cls.filterGroup==="review").length;
+const cntHaram=enriched.filter(x=>x.cls.filterGroup==="haram").length;
+if($("hlTabAll"))$("hlTabAll").textContent=`الكل (${cntAll})`;
+if($("hlTabHalal"))$("hlTabHalal").textContent=`✅ متوافق (${cntHalal})`;
+if($("hlTabReview"))$("hlTabReview").textContent=`⚠️ مراجعة (${cntRev})`;
+if($("hlTabHaram"))$("hlTabHaram").textContent=`❌ حرام (${cntHaram})`;
+const qNorm=normalizeAr(state.halalSearch||"");
 const filtered=enriched.filter(x=>{
-if(state.halalFilter==="halal"&&x.info.status!=="halal")return false;
-if(state.halalFilter==="haram"&&x.info.status!=="haram")return false;
+if(state.halalFilter!=="all"&&x.cls.filterGroup!==state.halalFilter)return false;
 if(!qNorm)return true;
 const s=x.stock;
 return s.ticker.toLowerCase().includes(qNorm)||normalizeAr(s.name).includes(qNorm)||
 String(s.en||"").toLowerCase().includes(qNorm)||normalizeAr(s.sector||"").includes(qNorm);
 });
 filtered.sort((a,b)=>{
-const ord={halal:0,haram:1,doubt:2,pending:3};
-const sa=a.info.source==="live"||a.info.source==="musaffa_seed"?0:1;
-const sb=b.info.source==="live"||b.info.source==="musaffa_seed"?0:1;
-if(sa!==sb)return sa - sb;
-if(ord[a.info.status]!==ord[b.info.status])return ord[a.info.status]- ord[b.info.status];
+const ord={pure:0,halal:1,review:2,haram:3};
+if(ord[a.cls.status]!==ord[b.cls.status])return ord[a.cls.status]- ord[b.cls.status];
 const pa=a.price>0?1:0,pb=b.price>0?1:0;
 if(pa!==pb)return pb - pa;
 return a.stock.ticker.localeCompare(b.stock.ticker);
 });
 if(!filtered.length){
-listEl.innerHTML=`<div class="movers-empty">لا توجد أسهم مطابقة لبحثك — جرّب رمز سهم آخر مثل SWDY أو EGAL أو COMI</div>`;
+listEl.innerHTML=`<div class="movers-empty">لا توجد أسهم مطابقة لبحثك — جرّب البحث برمز أو اسم شركة أخرى</div>`;
 return;
 }
 listEl.innerHTML=filtered.map(x=>{
-const s=x.stock,inf=x.info;
-const st=inf.status||"pending";
-const badgeTxt=st==="halal"?"✅ حلال":st==="haram"?"❌ غير متوافق":st==="doubt"?"⚠️ مشكوك":"🔍 افحص";
+const s=x.stock,c=x.cls;
+const bIcon=c.status==="pure"?"🌿":c.status==="halal"?"✅":c.status==="haram"?"❌":"⚠️";
+const shortLbl=c.status==="pure"?"نقي":c.status==="halal"?"متوافق":c.status==="haram"?"غير متوافق":"مراجعة";
 const isSel=state.halalSelectedTicker===s.ticker;
 const hasP=x.price!=null&&Number.isFinite(x.price)&&x.price>0;
 return `<div class="hl-row ${isSel?"selected":""}" data-hl-pick="${s.ticker}">
@@ -7700,10 +7815,10 @@ ${buildStockLogoHtml(s.ticker,"")}
 <div class="hl-row-info">
 <div class="hl-row-top">
 <span class="hl-tk">${s.ticker}</span>
-<span class="hl-badge ${st}">${badgeTxt}</span>
+<span class="hl-badge ${c.status}">${bIcon} ${shortLbl}</span>
 </div>
 <div class="hl-name">${s.name}</div>
-<div class="hl-sub">${s.sector||"EGX"} • اضغط للتفاصيل</div>
+<div class="hl-sub">${s.sector||"EGX"} • اضغط لمعرفة السبب</div>
 </div>
 </div>
 <div class="hl-row-left">
@@ -7716,9 +7831,10 @@ function openHalalModal(){
 $("halalModalBackdrop")?.classList.add("open");
 syncModalScrollLock();
 renderHalalStockList();
+syncKasheifLive(false);
 const curTk=String(state.ticker||"").toUpperCase();
 if(curTk&&!INDICES_META[curTk]&&!state.halalSelectedTicker){
-openHalalStockDetail(curTk,false);
+openHalalStockDetail(curTk);
 }
 }
 const closeHalalModal=()=>{
@@ -8642,7 +8758,7 @@ $("halalSearchInput").onkeydown=e=>{
 if(e.key==="Enter"){
 e.preventDefault();
 const firstRow=$("halalStockList")?.querySelector("[data-hl-pick]");
-if(firstRow)openHalalStockDetail(firstRow.dataset.hlPick,false);
+if(firstRow)openHalalStockDetail(firstRow.dataset.hlPick);
 }
 };
 }
@@ -8654,7 +8770,7 @@ renderHalalStockList();
 };
 if($("halalStockList"))$("halalStockList").onclick=e=>{
 const row=e.target.closest("[data-hl-pick]");
-if(row)openHalalStockDetail(row.dataset.hlPick,false);
+if(row)openHalalStockDetail(row.dataset.hlPick);
 };
 if($("halalDetailCard"))$("halalDetailCard").onclick=e=>{
 const ch=e.target.closest("[data-hl-open-chart]");
