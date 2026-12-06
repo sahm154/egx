@@ -1405,12 +1405,19 @@ else out[i]=100 -(100 /(1 + pSum / nSum));
 }
 return out;
 };
-const plots=[],hlines=[],markers=[],logs=[],panePlots=[],paneHists=[],paneHlines=[],barColors=new Array(len).fill(null);
+const plots=[],hlines=[],markers=[],logs=[],panePlots=[],paneHists=[],paneHlines=[],barColors=new Array(len).fill(null),bgColors=new Array(len).fill(null);
 const barcolor=(values)=>{
 if(Array.isArray(values)){
 for(let i=0;i<len;i++)if(typeof values[i]==="string"&&values[i])barColors[i]=values[i];
 }else if(typeof values==="string"&&values){
 barColors.fill(values);
+}
+};
+const bgcolor=(values)=>{
+if(Array.isArray(values)){
+for(let i=0;i<len;i++)if(typeof values[i]==="string"&&values[i])bgColors[i]=values[i];
+}else if(typeof values==="string"&&values){
+bgColors.fill(values);
 }
 };
 const plot=(values,opts={})=>{if(Array.isArray(values))plots.push({values,opts});};
@@ -1425,8 +1432,8 @@ if(i>=0&&i<len)markers.push({index:i,position:opts.position||"aboveBar",color:op
 };
 const log=(msg)=>{logs.push(String(msg));};
 return{
-env:{bars,len,open,high,low,close,volume,time,sma,ema,rma,rsi,mfi,atr,macd,bb,highest,lowest,vwap,supertrend,pivots,crossover,crossunder,plot,hline,plotPane,histPane,hlinePane,barcolor,buy,sell,mark,log},
-out:{plots,hlines,markers,logs,panePlots,paneHists,paneHlines,barColors}
+env:{bars,len,open,high,low,close,volume,time,sma,ema,rma,rsi,mfi,atr,macd,bb,highest,lowest,vwap,supertrend,pivots,crossover,crossunder,plot,hline,plotPane,histPane,hlinePane,barcolor,bgcolor,buy,sell,mark,log},
+out:{plots,hlines,markers,logs,panePlots,paneHists,paneHlines,barColors,bgColors}
 };
 }
 function clearProOverlays(){
@@ -1836,7 +1843,7 @@ const taState=new Map();
 const plotBuffers=new Map();
 const hlineDone=new Set();
 const pineLabels=[],pineLines=[],pineBoxes=[];
-const bbBarColors=new Array(len).fill(null);
+const bbBarColors=new Array(len).fill(null),bbBgColors=new Array(len).fill(null);let bgColorsCount=0;
 const timeMs=env.time.map(t=>typeof t==="number"?t*1000:Date.parse(String(t)+"T00:00:00Z"));
 const hl2Arr=env.high.map((h,i)=>(h+env.low[i])/2);
 const hlc3Arr=env.high.map((h,i)=>(h+env.low[i]+env.close[i])/3);
@@ -2295,6 +2302,16 @@ const c=pos[0]!==undefined?pos[0]:kw.color;
 if(typeof c==="string"&&c.trim()){const nc=pineNormColor(c,null);if(nc){bbBarColors[curBar]=nc;barColorsCount++;}}
 return null;
 };
+const handleBgcolor=(pos,kw)=>{
+drawCallsCount++;
+const c=pos[0]!==undefined?pos[0]:kw.color;
+if(typeof c==="string"&&c.trim()){
+const tr=Math.max(76,Math.min(92,Number(kw.transp??84)||84));
+const nc=pineNormColor(c,null,tr);
+if(nc){bbBgColors[curBar]=nc;bgColorsCount++;}
+}
+return null;
+};
 const handlePlotCandle=(pos,kw)=>{
 drawCallsCount++;
 const c=kw.color??pos[4];
@@ -2422,7 +2439,7 @@ plot:Object.assign({__pineSpecial:handlePlot},{style_line:"solid",style_linebr:"
 plotshape:{__pineSpecial:handlePlotShape},plotchar:{__pineSpecial:handlePlotShape},
 plotcandle:{__pineSpecial:handlePlotCandle},plotbar:{__pineSpecial:handlePlotCandle},
 hline:Object.assign({__pineSpecial:handleHline},{style_dashed:"dashed",style_dotted:"dotted",style_solid:"solid"}),
-barcolor:{__pineSpecial:handleBarcolor},bgcolor:noopSpecial,fill:noopSpecial,alertcondition:noopSpecial,
+barcolor:{__pineSpecial:handleBarcolor},bgcolor:{__pineSpecial:handleBgcolor},fill:noopSpecial,alertcondition:noopSpecial,
 alert:Object.assign({__pineSpecial:()=>null},{freq_once_per_bar:"bar",freq_once_per_bar_close:"close",freq_all:"all"}),
 xloc:{bar_index:"bar_index",bar_time:"bar_time"},yloc:{price:"price",abovebar:"abovebar",belowbar:"belowbar"},
 extend:{none:"none",left:"left",right:"right",both:"both"},
@@ -2952,6 +2969,7 @@ bbScope.barstate={isfirst:curBar===0,islast:curBar===len-1,isconfirmed:true,isre
 execAST(astRoot,bbScope);
 }
 if(barColorsCount>0)env.barcolor(bbBarColors);
+if(bgColorsCount>0)env.bgcolor(bbBgColors);
 const shiftPlot=(arr,off)=>{
 const k=Math.round(Number(off)||0);if(!k)return arr;
 const o=new Array(len).fill(null);for(let i=0;i<len;i++){const j=i+k;if(j>=0&&j<len)o[j]=arr[i];}return o;
@@ -2968,7 +2986,8 @@ const styleVal=String(kw.style??buf.pos4??"solid").toLowerCase();
 const isHist=styleVal==="histogram"||styleVal==="columns",isDots=styleVal==="circles"||styleVal==="cross",isStep=styleVal.includes("step");
 const lineStyle=styleVal==="dashed"?"dashed":styleVal==="dotted"?"dotted":"solid";
 const hasCols=colors.some(Boolean);
-const col=pineNormColor(hasCols?colors.find(Boolean):(kw.color??buf.pos2),"#38bdf8",Number(kw.transp||0));
+let _lastCol=null;if(hasCols){for(let _ci=colors.length-1;_ci>=0;_ci--){if(colors[_ci]){_lastCol=colors[_ci];break;}}}
+const col=pineNormColor(_lastCol??(kw.color??buf.pos2),"#10b981",Number(kw.transp||0));
 let useSubPane=!overlayMode;
 if(overlayMode&&valid.length>5&&(env.close[len-1]||1)>15){
 const mx=Math.max(...valid.map(Math.abs)),mn=Math.min(...valid);
@@ -3729,17 +3748,18 @@ scriptsToRun.push(previewOverride);
 const allMarkers=[];
 const allLogs=[];
 const errors=[];
-const mergedBarColors=new Array(currentProBars.length).fill(null);
-let hasBarColors=false;
+const mergedBgColors=new Array(currentProBars.length).fill(null);
+let hasBgColors=false;
 const allPanePlots=[],allPaneHists=[],allPaneHlines=[],paneNames=[];
 const lineStyleMap={solid:0,dotted:1,dashed:2};
 for(const sc of scriptsToRun){
 if(!String(sc.code||"").trim())continue;
 const api=createScriptAPI(currentProBars);
 try{
-if(sc.lang==="py"||(sc.lang!=="js"&&isPythonCode(sc.code))){
+const isForceJs=(sc.builtin&&sc.lang==="js")||/^\s*\/\/\s*@sahm-js\b/m.test(sc.code);
+if(!isForceJs&&(sc.lang==="py"||isPythonCode(sc.code))){
 runPythonScript(sc.code,api);
-}else if(sc.lang!=="js"&&isPineScriptCode(sc.code)){
+}else if(!isForceJs&&isPineScriptCode(sc.code)){
 runPineScript(sc.code,api,currentProBars);
 }else{
 const keys=Object.keys(api.env);
@@ -3795,9 +3815,9 @@ api.out.paneHists.forEach(x=>allPaneHists.push(x));
 api.out.paneHlines.forEach(x=>allPaneHlines.push(x));
 }
 api.out.markers.forEach(m=>allMarkers.push(m));
-if(Array.isArray(api.out.barColors)){
+if(Array.isArray(api.out.bgColors)){
 for(let i=0;i<currentProBars.length;i++){
-if(api.out.barColors[i]){mergedBarColors[i]=api.out.barColors[i];hasBarColors=true;}
+if(api.out.bgColors[i]){mergedBgColors[i]=api.out.bgColors[i];hasBgColors=true;}
 }
 }
 api.out.logs.forEach(l=>allLogs.push(l));
@@ -3896,13 +3916,16 @@ requestAnimationFrame(resizeProCharts);
 }else{
 requestAnimationFrame(resizeProCharts);
 }
-if(hasBarColors&&proCandleSeries){
-proCandleSeries.setData(currentProBars.map((b,i)=>{
-const c=mergedBarColors[i];
-return c
-?{time:b.time,open:b.open,high:b.high,low:b.low,close:b.close,color:c,borderColor:c,wickColor:c}
-:{time:b.time,open:b.open,high:b.high,low:b.low,close:b.close};
-}));
+if(hasBgColors&&proChart){
+const bgSeries=proChart.addHistogramSeries({
+priceScaleId:"__pro_bg__",
+priceLineVisible:false,
+lastValueVisible:false,
+crosshairMarkerVisible:false
+});
+bgSeries.priceScale().applyOptions({scaleMargins:{top:0,bottom:0},visible:false});
+bgSeries.setData(currentProBars.map((b,i)=>mergedBgColors[i]?{time:b.time,value:1,color:mergedBgColors[i]}:{time:b.time}));
+proOverlaySeries.push(bgSeries);
 }
 if(allMarkers.length){
 const dedupMap=new Map();
@@ -8354,7 +8377,8 @@ else state.activeProScripts.push(id);
 localStorage.setItem(LS.PRO_ACTIVE,JSON.stringify(state.activeProScripts));
 markLocalChange(true);syncUserToCloud(true);
 renderProScriptsUI(true);
-runActiveProScripts();
+if(!proChart||!currentProBars.length)renderProChart(false);
+else runActiveProScripts();
 return;
 }
 if(state.proEditorOpen&&state.editingScriptId!==id){
@@ -8369,7 +8393,8 @@ else state.activeProScripts.push(id);
 localStorage.setItem(LS.PRO_ACTIVE,JSON.stringify(state.activeProScripts));
 markLocalChange(true);syncUserToCloud(true);
 renderProScriptsUI();
-runActiveProScripts();
+if(!proChart||!currentProBars.length)renderProChart(false);
+else runActiveProScripts();
 };
 $("proCodeArea").addEventListener("keydown",e=>{
 if(e.key==="Tab"){
@@ -8378,6 +8403,11 @@ const ta=e.target,s=ta.selectionStart,end=ta.selectionEnd;
 ta.value=ta.value.substring(0,s)+ "  " + ta.value.substring(end);
 ta.selectionStart=ta.selectionEnd=s + 2;
 }
+});
+$("proCodeArea").addEventListener("paste",()=>{
+setTimeout(()=>{
+if($("proCodeArea").value.trim())$("proRunCodeBtn").click();
+},60);
 });
 $("proPasteCleanBtn").onclick=async()=>{
 try{
@@ -8490,8 +8520,19 @@ name=tm?tm[1].slice(0,32):(name||"مؤشر مخصص");
 $("proScriptNameInput").value=name;
 }
 const curCustom=state.proScripts.find(s=>s.id===state.editingScriptId&&!s.builtin);
-const previewId=curCustom?curCustom.id:"__draft_preview__";
-runActiveProScripts({id:previewId,name,code});
+if(curCustom){
+curCustom.name=name;
+curCustom.code=code;
+delete curCustom.lang;
+if(!state.activeProScripts.includes(curCustom.id))state.activeProScripts.push(curCustom.id);
+saveProState(true);
+renderProScriptsUI(true);
+if(!proChart||!currentProBars.length)renderProChart(false);
+else runActiveProScripts();
+return;
+}
+if(!proChart||!currentProBars.length){renderProChart(false);return;}
+runActiveProScripts({id:"__draft_preview__",name,code});
 };
 $("proSaveScriptBtn").onclick=()=>{
 const code=$("proCodeArea").value;
@@ -8511,6 +8552,7 @@ let targetId;
 if(existingCustom){
 existingCustom.name=name;
 existingCustom.code=code;
+delete existingCustom.lang;
 targetId=existingCustom.id;
 }else{
 targetId="custom_" + Date.now();
@@ -8520,7 +8562,8 @@ state.editingScriptId=targetId;
 if(!state.activeProScripts.includes(targetId))state.activeProScripts.push(targetId);
 saveProState(true);
 renderProScriptsUI();
-runActiveProScripts();
+if(!proChart||!currentProBars.length)renderProChart(false);
+else runActiveProScripts();
 const con=$("proConsole");
 if(!con.classList.contains("err"))con.textContent="تم الحفظ والتشغيل — " + con.textContent;
 };
