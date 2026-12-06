@@ -3573,7 +3573,7 @@ return true;
 return proxy;
 };
 const df=makeDf();
-const autoColors=["#38bdf8","#f59e0b","#a78bfa","#10b981","#f43f5e","#06b6d4","#eab308"];
+const autoColors=["#10b981","#f43f5e","#f59e0b","#22c55e","#ef4444","#eab308","#a78bfa"];
 let pltColorIdx=0;
 const pltPlot=(...a)=>{
 const{pos,kw}=unwrapKw(a);
@@ -3752,6 +3752,46 @@ const mergedBgColors=new Array(currentProBars.length).fill(null);
 let hasBgColors=false;
 const allPanePlots=[],allPaneHists=[],allPaneHlines=[],paneNames=[];
 const lineStyleMap={solid:0,dotted:1,dashed:2};
+const _isBlueCol=(c)=>{
+if(typeof c!=="string")return false;
+const s=c.trim().toLowerCase();
+if(!s)return false;
+if(/^(?:blue|aqua|cyan|navy|deepskyblue|dodgerblue|royalblue|skyblue)$/.test(s))return true;
+let r=-1,g=-1,b=-1;
+let m=s.match(/^#([0-9a-f]{6})([0-9a-f]{2})?$/);
+if(m){const n=parseInt(m[1],16);r=(n>>16)&255;g=(n>>8)&255;b=n&255;}
+else if((m=s.match(/^#([0-9a-f]{3})$/))){r=parseInt(m[1][0]+m[1][0],16);g=parseInt(m[1][1]+m[1][1],16);b=parseInt(m[1][2]+m[1][2],16);}
+else if((m=s.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/))){r=+m[1];g=+m[2];b=+m[3];}
+else return false;
+if(b>r+45&&b>g&&r<135)return true;
+if(b>=175&&g>=165&&r<95&&b>=g-15)return true;
+return false;
+};
+const _buildCleanPlotData=(values,rawCols,baseCol)=>{
+const cols=Array.isArray(rawCols)?rawCols:null;
+const baseIsBlue=_isBlueCol(baseCol);
+const data=[];
+let prevV=null,lastFinalCol=baseIsBlue?"#10b981":(baseCol||"#10b981");
+for(let i=0;i<currentProBars.length;i++){
+const v=values[i];
+if(Number.isFinite(v)){
+const pt={time:currentProBars[i].time,value:v};
+const rawC=(cols&&cols[i])?cols[i]:null;
+if(rawC){
+const fc=_isBlueCol(rawC)?((prevV===null||v>=prevV)?"#10b981":"#f43f5e"):rawC;
+pt.color=fc;lastFinalCol=fc;
+}else if(baseIsBlue){
+const fc=(prevV===null||v>=prevV)?"#10b981":"#f43f5e";
+pt.color=fc;lastFinalCol=fc;
+}
+prevV=v;
+data.push(pt);
+}else{
+data.push({time:currentProBars[i].time});
+}
+}
+return{data,seriesColor:lastFinalCol};
+};
 for(const sc of scriptsToRun){
 if(!String(sc.code||"").trim())continue;
 const api=createScriptAPI(currentProBars);
@@ -3769,8 +3809,9 @@ fn(...vals);
 }
 api.out.plots.forEach(p=>{
 const isDots=!!p.opts.dots;
+const built=_buildCleanPlotData(p.values,p.opts.colors,p.opts.color||"#10b981");
 const series=proChart.addLineSeries({
-color:p.opts.color||"#38bdf8",
+color:built.seriesColor,
 lineWidth:p.opts.width||2,
 lineStyle:lineStyleMap[p.opts.style]??0,
 lineType:p.opts.step?1:0,
@@ -3782,25 +3823,14 @@ lastValueVisible:!isDots,
 crosshairMarkerVisible:false,
 title:p.opts.title||""
 });
-const data=[];
-const cols=Array.isArray(p.opts.colors)?p.opts.colors:null;
-for(let i=0;i<currentProBars.length;i++){
-const v=p.values[i];
-if(Number.isFinite(v)){
-const pt={time:currentProBars[i].time,value:v};
-if(cols&&cols[i])pt.color=cols[i];
-data.push(pt);
-}else{
-data.push({time:currentProBars[i].time});
-}
-}
-series.setData(data);
+series.setData(built.data);
 proOverlaySeries.push(series);
 });
 api.out.hlines.forEach(h=>{
+const hCol=_isBlueCol(h.opts.color)?"#10b981":(h.opts.color||"#f59e0b");
 const pl=proCandleSeries.createPriceLine({
 price:h.price,
-color:h.opts.color||"#f59e0b",
+color:hCol,
 lineWidth:h.opts.width||1,
 lineStyle:lineStyleMap[h.opts.style]??2,
 axisLabelVisible:true,
@@ -3865,8 +3895,9 @@ if(!anchorSeries)anchorSeries=hs;
 });
 allPanePlots.forEach(p=>{
 const isDots=!!p.opts.dots;
+const built=_buildCleanPlotData(p.values,p.opts.colors,p.opts.color||"#10b981");
 const ls=proSubChart.addLineSeries({
-color:p.opts.color||"#a78bfa",
+color:built.seriesColor,
 lineWidth:p.opts.width||2,
 lineStyle:lineStyleMap[p.opts.style]??0,
 lineType:p.opts.step?1:0,
@@ -3878,17 +3909,7 @@ lastValueVisible:!isDots,
 crosshairMarkerVisible:false,
 title:p.opts.title||""
 });
-const cols=Array.isArray(p.opts.colors)?p.opts.colors:null;
-const data=[];
-for(let i=0;i<currentProBars.length;i++){
-const v=p.values[i];
-if(Number.isFinite(v)){
-const pt={time:currentProBars[i].time,value:v};
-if(cols&&cols[i])pt.color=cols[i];
-data.push(pt);
-}else data.push({time:currentProBars[i].time});
-}
-ls.setData(data);
+ls.setData(built.data);
 proSubSeries.push(ls);
 if(!anchorSeries)anchorSeries=ls;
 });
@@ -3938,7 +3959,7 @@ const finalMarkers=Array.from(dedupMap.values()).sort((a,b)=>a.index - b.index);
 proCandleSeries.setMarkers(finalMarkers.map(m=>({
 time:currentProBars[m.index].time,
 position:m.position,
-color:m.color,
+color:_isBlueCol(m.color)?(m.position==="aboveBar"?"#f43f5e":"#10b981"):m.color,
 shape:m.shape,
 text:m.text
 })));
