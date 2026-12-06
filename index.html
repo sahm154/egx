@@ -72,7 +72,7 @@ UPDATED_AT:"egx_term_updated_at_v5",IND_UPDATED_AT:"egx_term_ind_updated_at_v5",
 CHART_MODE:"egx_term_chart_mode_v6",PRO_SCRIPTS:"egx_term_pro_scripts_v9",PRO_ACTIVE:"egx_term_pro_active_v9",
 AUTH_HINT:"sahm_auth_uid_v1",VERIFIED_SESSION:"sahm_verified_session_v2",LOGOS:"sahm_stock_logos_v1",ALL_STOCKS:"sahm_all_egx_stocks_v1",PORTFOLIO:"sahm_portfolio_v1",RADAR_LOG:"sahm_radar_log_v1",RADAR_AUTODATE:"sahm_radar_autodate_v1",MOVERS_CACHE:"sahm_movers_cache_v1",ACTIVE_TAB:"sahm_active_tab_v1",RADAR_PINNED:"sahm_radar_pinned_v1",MACRO_CACHE:"sahm_macro_cache_v6",SAGHA_ANCHOR:"sahm_sagha_anchor_v1",RADAR_AUTO_PHASE:"sahm_radar_autophase_v1",FAVS_UPDATED_AT:"sahm_favs_updated_at_v1",PF_UPDATED_AT:"sahm_pf_updated_at_v1",QUOTES_CACHE:"sahm_quotes_cache_v1"
 };
-const REMOVED_BUILTIN_PRO_IDS=new Set(["ut_bot","ema_cross","bb_rsi","pro_macd","pro_mfi","pro_rsi","user_macd_exit","user_rsi_buy"]);
+const REMOVED_BUILTIN_PRO_IDS=new Set(["ut_bot","ema_cross","bb_rsi","pro_macd","pro_mfi","pro_rsi","user_macd_exit","user_rsi_buy","pro_scalper","edge_algo"]);
 const USER_PINE_UT_BOT=[
 "//@version=4",
 'study(title="UT Bot Alerts", overlay = true)',
@@ -134,7 +134,8 @@ const USER_PINE_SELL_BUY=[
 'testStopDay = input(30, "Backtest Stop Day")',
 "testPeriodStop = timestamp(testStopYear, testStopMonth, testStopDay, 0, 0)",
 'testPeriodBackground = input(title="Color Background?", type=input.bool, defval=true)',
-"testPeriodBackgroundColor = testPeriodBackground and time >= testPeriodStart and time <= testPeriodStop ? #00FF00 : na",
+"testPeriodBackgroundColor = testPeriodBackground and time >= testPeriodStart and time <= testPeriodStop ?",
+"   #00FF00 : na",
 "testPeriod() =>",
 "    time >= testPeriodStart and time <= testPeriodStop ? true : false",
 "",
@@ -146,6 +147,7 @@ const USER_PINE_SELL_BUY=[
 "",
 "avg_1 = avg(expo, ma)",
 "s2 = cross(expo, ma) ? avg_1 : na",
+"//plot(s2, style=plot.style_line, linewidth=3, color=color.red, transp=0)",
 "",
 "p1 = plot(expo, color=#00FFFF, linewidth=2, transp=0)",
 "p2 = plot(ma, color=color.orange, linewidth=2, transp=0)",
@@ -162,10 +164,8 @@ const USER_PINE_SELL_BUY=[
 'plotshape(shortCondition, title = "Sell Signal", text ="SELL", textcolor = #FFFFFF, style=shape.labeldown, size = size.normal, location=location.abovebar, color = #FF5733, transp = 0)'
 ].join("\n");
 const DEFAULT_PRO_SCRIPTS=[
-{id:"pro_scalper",name:"Pro Scalper",builtin:true,lang:"js",code:"// Pro Scalper (Responsive Kalman Supertrend + Dynamic VWMA Zones + Natural Candles + Reversal/TP)\nconst kNoise = 0.05, kSmooth = 0.22, stAtrLen = 10, stFactor = 1.6;\nconst vwmaLen = Math.min(50, Math.max(14, Math.floor(len / 3)));\nconst innerMult = 1.7, outerMult = 2.6;\n\n// 1. Responsive 1D Kalman Filter on hlc3\nconst kf = new Array(len).fill(null);\nlet kfPrev = null, errCov = 1.0;\nfor (let i = 0; i < len; i++) {\n  const src = (high[i] + low[i] + close[i]) / 3;\n  if (kfPrev === null) kfPrev = src;\n  errCov += kNoise;\n  const kGain = errCov / (errCov + kSmooth);\n  kfPrev = kfPrev + kGain * (src - kfPrev);\n  errCov = (1 - kGain) * errCov;\n  kf[i] = kfPrev;\n}\n\n// 2. Kalman-Adapted Supertrend (with visible trailing stop line & natural candle colors)\nconst aSt = atr(stAtrLen);\nconst upperSt = new Array(len).fill(null);\nconst lowerSt = new Array(len).fill(null);\nconst stUpLine = new Array(len).fill(null);\nconst stDnLine = new Array(len).fill(null);\nconst trend = new Array(len).fill(1);\nlet buyCnt = 0, sellCnt = 0, tpCnt = 0;\n\nfor (let i = 0; i < len; i++) {\n  const av = aSt[i];\n  if (av == null || !Number.isFinite(av)) continue;\n  const bUp = kf[i] + stFactor * av;\n  const bDn = kf[i] - stFactor * av;\n  if (i === 0 || upperSt[i - 1] == null) {\n    upperSt[i] = bUp;\n    lowerSt[i] = bDn;\n    trend[i] = close[i] >= kf[i] ? 1 : -1;\n  } else {\n    upperSt[i] = (bUp < upperSt[i - 1] || close[i - 1] > upperSt[i - 1]) ? bUp : upperSt[i - 1];\n    lowerSt[i] = (bDn > lowerSt[i - 1] || close[i - 1] < lowerSt[i - 1]) ? bDn : lowerSt[i - 1];\n    if (trend[i - 1] === -1 && close[i] > upperSt[i - 1]) trend[i] = 1;\n    else if (trend[i - 1] === 1 && close[i] < lowerSt[i - 1]) trend[i] = -1;\n    else trend[i] = trend[i - 1];\n  }\n  if (trend[i] === 1) stUpLine[i] = lowerSt[i];\n  else stDnLine[i] = upperSt[i];\n\n  if (i > 1 && upperSt[i - 1] != null) {\n    if (trend[i] === 1 && trend[i - 1] === -1) {\n      mark(i, { position: 'belowBar', color: '#00c853', shape: 'arrowUp', text: 'BUY' });\n      buyCnt++;\n    } else if (trend[i] === -1 && trend[i - 1] === 1) {\n      mark(i, { position: 'aboveBar', color: '#ff1744', shape: 'arrowDown', text: 'SELL' });\n      sellCnt++;\n    }\n  }\n}\n\n// 3. Dynamic VWMA Overbought / Oversold Bands\nconst trArr = new Array(len).fill(0);\nfor (let i = 0; i < len; i++) {\n  trArr[i] = i === 0 ? (high[i] - low[i]) : Math.max(high[i] - low[i], Math.abs(high[i] - close[i - 1]), Math.abs(low[i] - close[i - 1]));\n}\nconst bw = rma(trArr, vwmaLen);\nconst obIn = new Array(len).fill(null), obOut = new Array(len).fill(null);\nconst osIn = new Array(len).fill(null), osOut = new Array(len).fill(null);\n\nfor (let i = vwmaLen - 1; i < len; i++) {\n  if (bw[i] == null) continue;\n  let pv = 0, vv = 0, cSum = 0;\n  for (let j = i - vwmaLen + 1; j <= i; j++) {\n    const vol = volume[j] || 0;\n    pv += close[j] * vol;\n    vv += vol;\n    cSum += close[j];\n  }\n  const mid = vv > 0 ? (pv / vv) : (cSum / vwmaLen);\n  obIn[i]  = mid + bw[i] * innerMult;\n  obOut[i] = mid + bw[i] * outerMult;\n  osIn[i]  = mid - bw[i] * innerMult;\n  osOut[i] = mid - bw[i] * outerMult;\n}\n\nplot(stUpLine, { title: 'دعم الاتجاه', color: '#10b981', width: 2, style: 'solid' });\nplot(stDnLine, { title: 'مقاومة الاتجاه', color: '#f43f5e', width: 2, style: 'solid' });\nplot(obOut, { title: 'تشبع شرائي', color: 'rgba(242, 54, 69, 0.72)', width: 1, style: 'solid' });\nplot(obIn,  { title: '',           color: 'rgba(242, 54, 69, 0.32)', width: 1, style: 'dashed' });\nplot(osIn,  { title: '',           color: 'rgba(16, 185, 129, 0.32)', width: 1, style: 'dashed' });\nplot(osOut, { title: 'تشبع بيعي',  color: 'rgba(16, 185, 129, 0.72)', width: 1, style: 'solid' });\n\n// 4. Reversal & Take Profit (TP) Signals\nconst r14 = rsi(close, 14);\nlet lastTpBar = -10;\nfor (let i = vwmaLen; i < len; i++) {\n  if (r14[i] == null || osIn[i] == null || obIn[i] == null) continue;\n  if (i - lastTpBar < 4) continue;\n  const isBuyBar = trend[i] === 1 && trend[i - 1] === -1;\n  const isSellBar = trend[i] === -1 && trend[i - 1] === 1;\n  if (!isBuyBar && low[i] <= osIn[i] && r14[i] <= 38 && close[i] > open[i]) {\n    mark(i, { position: 'belowBar', color: '#38bdf8', shape: 'circle', text: 'TP' });\n    lastTpBar = i; tpCnt++;\n  } else if (!isSellBar && high[i] >= obIn[i] && r14[i] >= 62 && close[i] < open[i]) {\n    mark(i, { position: 'aboveBar', color: '#f59e0b', shape: 'circle', text: 'TP' });\n    lastTpBar = i; tpCnt++;\n  }\n}\n\nconst fmt = v => v < 5 ? v.toFixed(3) : v.toFixed(2);\nconst curStop = trend[len - 1] === 1 ? lowerSt[len - 1] : upperSt[len - 1];\nconst curTrendTxt = trend[len - 1] === 1 ? 'صاعد 🟢' : 'هابط 🔴';\nconst stopLbl = curStop != null ? ` | الوقف المتحرك: ${fmt(curStop)}` : '';\nlog(`Pro Scalper: الاتجاه ${curTrendTxt}${stopLbl} | ${buyCnt} شراء • ${sellCnt} بيع • ${tpCnt} TP`);"},
-{id:"edge_algo",name:"Edge Algo",builtin:true,lang:"js",code:"// EDGE Algo V1 (Volatility Expansion -> Displacement -> Controlled Retracement -> Recovery + Live Trade Status)\nconst a14 = atr(14);\nconst e20 = ema(close, 20);\nconst hh5 = highest(high, 5);\nconst ll5 = lowest(low, 5);\n\nconst runEdgePass = (expMult, bodyRatio) => {\n  const sigs = [];\n  let stage = 0; // 1 = bullish setup, -1 = bearish setup\n  let dispHigh = 0, dispLow = 0, dispBar = -1;\n  let retraceSeen = false, retraceLow = Infinity, retraceHigh = -Infinity;\n  let lastSigBar = -20, lastSigDir = 0;\n\n  for (let i = 15; i < len; i++) {\n    const av = a14[i];\n    if (av == null || av <= 0) continue;\n    const rng = high[i] - low[i];\n    const body = Math.abs(close[i] - open[i]);\n    const isBullBar = close[i] > open[i];\n    const isBearBar = close[i] < open[i];\n\n    // Stage 1 & 2: Volatility Expansion + Directional Displacement\n    const expanded = rng >= expMult * av || body >= (expMult * 0.68) * av;\n    const strongBody = rng > 0 && (body / rng) >= bodyRatio;\n    const bullDisp = expanded && isBullBar && strongBody && (hh5[i - 1] == null || close[i] > hh5[i - 1] || (e20[i] != null && close[i] > e20[i]));\n    const bearDisp = expanded && isBearBar && strongBody && (ll5[i - 1] == null || close[i] < ll5[i - 1] || (e20[i] != null && close[i] < e20[i]));\n\n    if (bullDisp && stage !== 1) {\n      stage = 1; dispHigh = high[i]; dispLow = low[i]; dispBar = i;\n      retraceSeen = false; retraceLow = low[i];\n      continue;\n    }\n    if (bearDisp && stage !== -1) {\n      stage = -1; dispHigh = high[i]; dispLow = low[i]; dispBar = i;\n      retraceSeen = false; retraceHigh = high[i];\n      continue;\n    }\n\n    // Stage 3 & 4: Controlled Retracement -> Recovery Confirmation\n    if (stage === 1) {\n      if (i - dispBar > 14 || close[i] < dispLow - 0.35 * av) { stage = 0; continue; }\n      if (high[i] > dispHigh && !retraceSeen) dispHigh = high[i];\n      if (low[i] <= dispHigh - 0.25 * av || close[i] < close[i - 1]) {\n        retraceSeen = true;\n        retraceLow = Math.min(retraceLow, low[i]);\n      }\n      const recovered = retraceSeen && isBullBar && (close[i] > high[i - 1] || close[i] > (retraceLow + dispHigh) * 0.5);\n      if (recovered && (i - lastSigBar >= 6) && (lastSigDir !== 1 || i - lastSigBar >= 18)) {\n        const entry = close[i];\n        const rawRisk = entry - (Math.min(retraceLow, low[i]) - 0.45 * av);\n        const risk = Math.max(0.8 * av, Math.min(3.2 * av, rawRisk));\n        const sl = entry - risk;\n        sigs.push({ dir: 1, bar: i, entry, sl, tp1: entry + risk, tp2: entry + 2 * risk, tp3: entry + 3 * risk });\n        lastSigBar = i; lastSigDir = 1; stage = 0;\n      }\n    } else if (stage === -1) {\n      if (i - dispBar > 14 || close[i] > dispHigh + 0.35 * av) { stage = 0; continue; }\n      if (low[i] < dispLow && !retraceSeen) dispLow = low[i];\n      if (high[i] >= dispLow + 0.25 * av || close[i] > close[i - 1]) {\n        retraceSeen = true;\n        retraceHigh = Math.max(retraceHigh, high[i]);\n      }\n      const recovered = retraceSeen && isBearBar && (close[i] < low[i - 1] || close[i] < (retraceHigh + dispLow) * 0.5);\n      if (recovered && (i - lastSigBar >= 6) && (lastSigDir !== -1 || i - lastSigBar >= 18)) {\n        const entry = close[i];\n        const rawRisk = (Math.max(retraceHigh, high[i]) + 0.45 * av) - entry;\n        const risk = Math.max(0.8 * av, Math.min(3.2 * av, rawRisk));\n        const sl = entry + risk;\n        sigs.push({ dir: -1, bar: i, entry, sl, tp1: entry - risk, tp2: entry - 2 * risk, tp3: entry - 3 * risk });\n        lastSigBar = i; lastSigDir = -1; stage = 0;\n      }\n    }\n  }\n  return sigs;\n};\n\nlet signals = runEdgePass(1.15, 0.48);\nif (signals.length < 2) signals = runEdgePass(0.88, 0.40);\n\nplot(e20, { title: 'Edge Structure', color: 'rgba(56, 189, 248, 0.45)', width: 1, style: 'solid' });\n\nlet buyCnt = 0, sellCnt = 0;\nsignals.forEach(s => {\n  if (s.dir === 1) {\n    mark(s.bar, { position: 'belowBar', color: '#16a34a', shape: 'arrowUp', text: 'BUY' });\n    buyCnt++;\n  } else {\n    mark(s.bar, { position: 'aboveBar', color: '#ef4444', shape: 'arrowDown', text: 'SELL' });\n    sellCnt++;\n  }\n});\n\nconst fmt = v => v < 5 ? v.toFixed(3) : v.toFixed(2);\nconst last = signals.length ? signals[signals.length - 1] : null;\nif (last) {\n  let statusTxt = 'نشطة';\n  let hitTP = 0, hitSL = false;\n  for (let j = last.bar + 1; j < len; j++) {\n    if (last.dir === 1) {\n      if (low[j] <= last.sl) { hitSL = true; break; }\n      if (high[j] >= last.tp3) hitTP = 3;\n      else if (high[j] >= last.tp2 && hitTP < 2) hitTP = 2;\n      else if (high[j] >= last.tp1 && hitTP < 1) hitTP = 1;\n    } else {\n      if (high[j] >= last.sl) { hitSL = true; break; }\n      if (low[j] <= last.tp3) hitTP = 3;\n      else if (low[j] <= last.tp2 && hitTP < 2) hitTP = 2;\n      else if (low[j] <= last.tp1 && hitTP < 1) hitTP = 1;\n    }\n  }\n  if (hitSL) statusTxt = 'أغلقت عند الوقف ❌';\n  else if (hitTP > 0) statusTxt = `حققت TP${hitTP} ✅`;\n\n  hline(last.sl,    { title: 'STOP LOSS',     color: '#ef4444', style: 'solid',  width: 2 });\n  hline(last.entry, { title: 'ENTRY PRICE',   color: '#3b82f6', style: 'solid',  width: 2 });\n  hline(last.tp1,   { title: 'TAKE PROFIT 1', color: '#16a34a', style: 'dashed', width: 1 });\n  hline(last.tp2,   { title: 'TAKE PROFIT 2', color: '#16a34a', style: 'dashed', width: 1 });\n  hline(last.tp3,   { title: 'TAKE PROFIT 3', color: '#22c55e', style: 'solid',  width: 1 });\n  const dirAr = last.dir === 1 ? 'شراء 🟢' : 'بيع 🔴';\n  log(`Edge Algo (${dirAr} • ${statusTxt}): دخول ${fmt(last.entry)} | وقف ${fmt(last.sl)} | أهداف ${fmt(last.tp1)} • ${fmt(last.tp2)} • ${fmt(last.tp3)}`);\n} else {\n  log(`Edge Algo: لا يوجد نموذج مكتمل حالياً (${buyCnt} شراء • ${sellCnt} بيع)`);\n}"},
 {id:"user_ut_bot",name:"شراء او بيع",builtin:true,code:USER_PINE_UT_BOT},
-{id:"user_ema_cross",name:"sell and buy",builtin:true,code:USER_PINE_SELL_BUY},
+{id:"user_ema_cross",name:"تقاطع EMA",builtin:true,code:USER_PINE_SELL_BUY},
 {
 id:"auto_sr",
 name:"دعوم ومقاومات تلقائية",
@@ -926,7 +926,9 @@ let proCandleSeries=null;
 let proVolumeSeries=null;
 let proOverlaySeries=[];
 let proPriceLines=[];
+let proPrimitives=[];
 let proSubSeries=[];
+let proSubPrimitives=[];
 let proResizeObs=null;
 let isSyncingProRange=false;
 let currentProBars=[];
@@ -979,7 +981,7 @@ $("proSaveScriptBtn").textContent="حفظ كمؤشر جديد";
 }
 function destroyProSubChart(){
 if(proSubChart){try{proSubChart.remove();}catch{}proSubChart=null;}
-proSubSeries=[];
+proSubSeries=[];proSubPrimitives=[];
 const subPane=$("proSubPane");
 if(subPane)subPane.classList.remove("show");
 const subEl=$("proSubChartContainer");
@@ -989,7 +991,7 @@ function destroyProChart(){
 if(proResizeObs){try{proResizeObs.disconnect();}catch{}proResizeObs=null;}
 destroyProSubChart();
 if(proChart){try{proChart.remove();}catch{}proChart=null;}
-proCandleSeries=null;proVolumeSeries=null;proOverlaySeries=[];proPriceLines=[];proRenderedKey="";
+proCandleSeries=null;proVolumeSeries=null;proOverlaySeries=[];proPriceLines=[];proPrimitives=[];proRenderedKey="";
 }
 function resizeProCharts(){
 const c1=$("proChartContainer");
@@ -1405,7 +1407,7 @@ else out[i]=100 -(100 /(1 + pSum / nSum));
 }
 return out;
 };
-const plots=[],hlines=[],markers=[],logs=[],panePlots=[],paneHists=[],paneHlines=[],barColors=new Array(len).fill(null),bgColors=new Array(len).fill(null);
+const plots=[],hlines=[],fills=[],markers=[],logs=[],panePlots=[],paneHists=[],paneHlines=[],paneFills=[],barColors=new Array(len).fill(null),bgColors=new Array(len).fill(null);
 const barcolor=(values)=>{
 if(Array.isArray(values)){
 for(let i=0;i<len;i++)if(typeof values[i]==="string"&&values[i])barColors[i]=values[i];
@@ -1422,9 +1424,11 @@ bgColors.fill(values);
 };
 const plot=(values,opts={})=>{if(Array.isArray(values))plots.push({values,opts});};
 const hline=(price,opts={})=>{if(Number.isFinite(price))hlines.push({price,opts});};
+const fill=(v1,v2,opts={})=>{if(Array.isArray(v1)&&Array.isArray(v2))fills.push({v1,v2,opts});};
 const plotPane=(values,opts={})=>{if(Array.isArray(values))panePlots.push({values,opts});};
 const histPane=(values,opts={})=>{if(Array.isArray(values))paneHists.push({values,opts});};
 const hlinePane=(price,opts={})=>{if(Number.isFinite(price))paneHlines.push({price,opts});};
+const fillPane=(v1,v2,opts={})=>{if(Array.isArray(v1)&&Array.isArray(v2))paneFills.push({v1,v2,opts});};
 const buy=(i,text="شراء")=>{if(i>=0&&i<len)markers.push({index:i,position:"belowBar",color:"#10b981",shape:"arrowUp",text:String(text)});};
 const sell=(i,text="بيع")=>{if(i>=0&&i<len)markers.push({index:i,position:"aboveBar",color:"#f43f5e",shape:"arrowDown",text:String(text)});};
 const mark=(i,opts={})=>{
@@ -1432,8 +1436,8 @@ if(i>=0&&i<len)markers.push({index:i,position:opts.position||"aboveBar",color:op
 };
 const log=(msg)=>{logs.push(String(msg));};
 return{
-env:{bars,len,open,high,low,close,volume,time,sma,ema,rma,rsi,mfi,atr,macd,bb,highest,lowest,vwap,supertrend,pivots,crossover,crossunder,plot,hline,plotPane,histPane,hlinePane,barcolor,bgcolor,buy,sell,mark,log},
-out:{plots,hlines,markers,logs,panePlots,paneHists,paneHlines,barColors,bgColors}
+env:{bars,len,open,high,low,close,volume,time,sma,ema,rma,rsi,mfi,atr,macd,bb,highest,lowest,vwap,supertrend,pivots,crossover,crossunder,plot,hline,fill,plotPane,histPane,hlinePane,fillPane,barcolor,bgcolor,buy,sell,mark,log},
+out:{plots,hlines,fills,markers,logs,panePlots,paneHists,paneHlines,paneFills,barColors,bgColors}
 };
 }
 function clearProOverlays(){
@@ -1442,6 +1446,7 @@ proOverlaySeries.forEach(s=>{try{proChart.removeSeries(s);}catch{}});
 }
 if(proCandleSeries){
 proPriceLines.forEach(l=>{try{proCandleSeries.removePriceLine(l);}catch{}});
+proPrimitives.forEach(pr=>{try{proCandleSeries.detachPrimitive(pr);}catch{}});
 try{proCandleSeries.setMarkers([]);}catch{}
 if(currentProBars.length){
 try{proCandleSeries.setData(currentProBars.map(b=>({time:b.time,open:b.open,high:b.high,low:b.low,close:b.close})));}catch{}
@@ -1449,6 +1454,7 @@ try{proCandleSeries.setData(currentProBars.map(b=>({time:b.time,open:b.open,high
 }
 proOverlaySeries=[];
 proPriceLines=[];
+proPrimitives=[];
 destroyProSubChart();
 }
 function isPythonCode(code){
@@ -1841,6 +1847,7 @@ const varInited=new Set();
 const varHistory=Object.create(null);
 const taState=new Map();
 const plotBuffers=new Map();
+const fillBuffers=new Map();
 const hlineDone=new Set();
 const pineLabels=[],pineLines=[],pineBoxes=[];
 const bbBarColors=new Array(len).fill(null),bbBgColors=new Array(len).fill(null);let bgColorsCount=0;
@@ -2256,23 +2263,24 @@ return null;
 const handlePlot=(pos,kw)=>{
 drawCallsCount++;
 const v=pos[0]!==undefined?pos[0]:kw.series;
-if(kw.display==="none"||kw.display==="data_window"||kw.display==="status_line")return v;
+const hidden=(kw.display==="none"||kw.display==="data_window"||kw.display==="status_line");
 const key=nextKey("plt");
 let buf=plotBuffers.get(key);
 if(!buf){
-buf={values:new Array(len).fill(null),colors:new Array(len).fill(null),kw:{...kw},pos1:pos[1],pos2:pos[2],pos3:pos[3],pos4:pos[4]};
+buf={values:new Array(len).fill(null),colors:new Array(len).fill(null),kw:{...kw},pos1:pos[1],pos2:pos[2],pos3:pos[3],pos4:pos[4],hidden};
 plotBuffers.set(key,buf);
 }
+const ref={__pinePlotKey:key,__val:v,valueOf(){return this.__val;}};
 const hasExplicitColor=("color" in kw)||(pos.length>=3&&pos[2]!==undefined);
 const rawC=("color" in kw)?kw.color:pos[2];
-if(hasExplicitColor&&rawC===null)return v;
+if(hasExplicitColor&&rawC===null)return ref;
 if(typeof v==="number"&&Number.isFinite(v))buf.values[curBar]=v;
 if(typeof rawC==="string"&&rawC.trim()){
 const nc=pineNormColor(rawC,null,Number(kw.transp||0));
-if(nc===null){buf.values[curBar]=null;return v;}
+if(nc===null){buf.values[curBar]=null;return ref;}
 buf.colors[curBar]=nc;
 }
-return v;
+return ref;
 };
 const handlePlotShape=(pos,kw)=>{
 drawCallsCount++;
@@ -2286,15 +2294,50 @@ env.mark(curBar,{position:isDown?"aboveBar":"belowBar",color:col,shape:isDown?"a
 signalsAdded++;return null;
 };
 const handleHline=(pos,kw)=>{
-const k=nextKey("hl");if(hlineDone.has(k))return null;
+const k=nextKey("hl");
 const price=Number(pos[0]!==undefined?pos[0]:kw.price);
 if(!Number.isFinite(price))return null;
+const ref={__pineHlinePrice:price,__val:price,valueOf(){return this.__val;}};
+if(hlineDone.has(k))return ref;
 hlineDone.add(k);linesAdded++;drawCallsCount++;
 const title=String(kw.title??pos[1]??""),col=pineNormColor(kw.color??pos[2],"#94a3b8"),st=String(kw.linestyle??pos[3]??"dashed");
 const style=st.includes("dot")?"dotted":st.includes("solid")?"solid":"dashed";
 if(overlayMode)env.hline(price,{title,color:col,style,width:1});
 else env.hlinePane(price,{title,color:col,style});
-return price;
+return ref;
+};
+const handleFill=(pos,kw)=>{
+drawCallsCount++;
+const p1=pos[0]??kw.plot1??kw.hline1,p2=pos[1]??kw.plot2??kw.hline2;
+if(!p1||!p2)return null;
+const key=nextKey("fill");
+let fbuf=fillBuffers.get(key);
+if(!fbuf){
+fbuf={
+p1Key:p1.__pinePlotKey||null,
+p2Key:p2.__pinePlotKey||null,
+h1Price:p1.__pineHlinePrice??(typeof p1==="number"&&Number.isFinite(p1)?p1:null),
+h2Price:p2.__pineHlinePrice??(typeof p2==="number"&&Number.isFinite(p2)?p2:null),
+colors:new Array(len).fill(null),
+kw:{...kw}
+};
+fillBuffers.set(key,fbuf);
+}
+const hasExplicitC=("color" in kw)||(pos.length>=3&&pos[2]!==undefined);
+const rawC=("color" in kw)?kw.color:pos[2];
+if(hasExplicitC&&rawC===null)return null;
+const hasTr=("transp" in kw)||(pos.length>=4&&pos[3]!==undefined);
+const trVal=hasTr?Number(kw.transp??pos[3]):null;
+if(typeof rawC==="string"&&rawC.trim()){
+const cs=rawC.trim();
+const hasAlpha=/^rgba\(/i.test(cs)||/^#[0-9a-fA-F]{8}$/.test(cs);
+const effTr=trVal!==null?trVal:(hasAlpha?0:80);
+const nc=pineNormColor(cs,"rgba(255,255,255,0.2)",effTr);
+if(nc)fbuf.colors[curBar]=nc;
+}else if(!hasExplicitC){
+fbuf.colors[curBar]="rgba(255,255,255,0.18)";
+}
+return null;
 };
 const handleBarcolor=(pos,kw)=>{
 drawCallsCount++;
@@ -2439,7 +2482,7 @@ plot:Object.assign({__pineSpecial:handlePlot},{style_line:"solid",style_linebr:"
 plotshape:{__pineSpecial:handlePlotShape},plotchar:{__pineSpecial:handlePlotShape},
 plotcandle:{__pineSpecial:handlePlotCandle},plotbar:{__pineSpecial:handlePlotCandle},
 hline:Object.assign({__pineSpecial:handleHline},{style_dashed:"dashed",style_dotted:"dotted",style_solid:"solid"}),
-barcolor:{__pineSpecial:handleBarcolor},bgcolor:{__pineSpecial:handleBgcolor},fill:noopSpecial,alertcondition:noopSpecial,
+barcolor:{__pineSpecial:handleBarcolor},bgcolor:{__pineSpecial:handleBgcolor},fill:{__pineSpecial:handleFill},alertcondition:noopSpecial,
 alert:Object.assign({__pineSpecial:()=>null},{freq_once_per_bar:"bar",freq_once_per_bar_close:"close",freq_all:"all"}),
 xloc:{bar_index:"bar_index",bar_time:"bar_time"},yloc:{price:"price",abovebar:"abovebar",belowbar:"belowbar"},
 extend:{none:"none",left:"left",right:"right",both:"both"},
@@ -2974,7 +3017,8 @@ const shiftPlot=(arr,off)=>{
 const k=Math.round(Number(off)||0);if(!k)return arr;
 const o=new Array(len).fill(null);for(let i=0;i<len;i++){const j=i+k;if(j>=0&&j<len)o[j]=arr[i];}return o;
 };
-plotBuffers.forEach(buf=>{
+const resolvedPlots=new Map();
+plotBuffers.forEach((buf,pKey)=>{
 const off=Math.round(Number(buf.kw.offset||0)||0);
 const values=off?shiftPlot(buf.values,off):buf.values;
 const colors=off?shiftPlot(buf.colors,off):buf.colors;
@@ -2993,12 +3037,26 @@ if(overlayMode&&valid.length>5&&(env.close[len-1]||1)>15){
 const mx=Math.max(...valid.map(Math.abs)),mn=Math.min(...valid);
 if(isHist||(mx<=100&&mn>=-100&&mx<(env.close[len-1]||1)*0.15))useSubPane=true;
 }
+resolvedPlots.set(pKey,{values,useSubPane});
+if(buf.hidden)return;
 plotsAdded++;
 const opts={title,color:col,width,style:lineStyle,dots:isDots,step:isStep,colors:hasCols?colors:null};
 if(useSubPane){
 if(isHist)env.histPane(values,{title,upColor:"rgba(16,185,129,0.55)",downColor:"rgba(244,63,94,0.55)",colors:hasCols?colors:null});
 else env.plotPane(values,opts);
 }else env.plot(values,opts);
+});
+fillBuffers.forEach(fbuf=>{
+const rp1=fbuf.p1Key?resolvedPlots.get(fbuf.p1Key):null;
+const rp2=fbuf.p2Key?resolvedPlots.get(fbuf.p2Key):null;
+const v1=rp1?rp1.values:(Number.isFinite(fbuf.h1Price)?new Array(len).fill(fbuf.h1Price):null);
+const v2=rp2?rp2.values:(Number.isFinite(fbuf.h2Price)?new Array(len).fill(fbuf.h2Price):null);
+if(!v1||!v2)return;
+const useSub=(rp1||rp2)?!!((rp1&&rp1.useSubPane)||(rp2&&rp2.useSubPane)):!overlayMode;
+const hasC=fbuf.colors.some(Boolean);
+const opts={color:"rgba(255,255,255,0.2)",colors:hasC?fbuf.colors:null};
+if(useSub)env.fillPane(v1,v2,opts);
+else env.fill(v1,v2,opts);
 });
 const seenH=[];
 const addCleanH=(price,title,color,style)=>{
@@ -3598,8 +3656,18 @@ if(idx>=0&&idx<len)env.mark(idx,{position:isSell?"aboveBar":"belowBar",color:isS
 });
 };
 const pltBar=(...a)=>{const{pos,kw}=unwrapKw(a);const y=Array.isArray(pos[1])?pos[1]:pos[0];if(Array.isArray(y))env.histPane(y,{title:kw.label||""});};
-const axObj={plot:pltPlot,axhline:pltAxhline,scatter:pltScatter,bar:pltBar,fill_between:()=>{},legend:()=>{},grid:()=>{},set_title:()=>{}};
-const plt={plot:pltPlot,axhline:pltAxhline,scatter:pltScatter,bar:pltBar,fill_between:()=>{},figure:()=>{},subplots:()=>[{},axObj],show:()=>{},legend:()=>{},grid:()=>{},title:()=>{},xlabel:()=>{},ylabel:()=>{},tight_layout:()=>{}};
+const pltFillBetween=(...a)=>{
+const{pos,kw}=unwrapKw(a);
+let y1=Array.isArray(pos[1])?pos[1]:pos[0],y2=Array.isArray(pos[2])?pos[2]:(Array.isArray(pos[1])&&!Array.isArray(pos[2])?pos[1]:pos[1]);
+if(pos.length>=3&&Array.isArray(pos[1])&&Array.isArray(pos[2])){y1=pos[1];y2=pos[2];}
+else if(pos.length>=2&&Array.isArray(pos[0])&&Array.isArray(pos[1])){y1=pos[0];y2=pos[1];}
+if(Array.isArray(y1)&&Array.isArray(y2)){
+const col=String(kw.color||kw.facecolor||"rgba(255,255,255,0.2)");
+env.fill(y1,y2,{color:col});
+}
+};
+const axObj={plot:pltPlot,axhline:pltAxhline,scatter:pltScatter,bar:pltBar,fill_between:pltFillBetween,legend:()=>{},grid:()=>{},set_title:()=>{}};
+const plt={plot:pltPlot,axhline:pltAxhline,scatter:pltScatter,bar:pltBar,fill_between:pltFillBetween,figure:()=>{},subplots:()=>[{},axObj],show:()=>{},legend:()=>{},grid:()=>{},title:()=>{},xlabel:()=>{},ylabel:()=>{},tight_layout:()=>{}};
 const np={
 nan:NaN,inf:Infinity,
 array:(a)=>wrapSeries(Array.isArray(a)?a:[a]),
@@ -3750,7 +3818,7 @@ const allLogs=[];
 const errors=[];
 const mergedBgColors=new Array(currentProBars.length).fill(null);
 let hasBgColors=false;
-const allPanePlots=[],allPaneHists=[],allPaneHlines=[],paneNames=[];
+const allMainFills=[],allPanePlots=[],allPaneHists=[],allPaneHlines=[],allPaneFills=[],paneNames=[];
 const lineStyleMap={solid:0,dotted:1,dashed:2};
 const _isBlueCol=(c)=>{
 if(typeof c!=="string")return false;
@@ -3838,11 +3906,15 @@ title:h.opts.title||""
 });
 proPriceLines.push(pl);
 });
+if(Array.isArray(api.out.fills)&&api.out.fills.length){
+api.out.fills.forEach(x=>allMainFills.push(x));
+}
 if(api.out.panePlots.length||api.out.paneHists.length){
 paneNames.push(sc.name);
 api.out.panePlots.forEach(x=>allPanePlots.push(x));
 api.out.paneHists.forEach(x=>allPaneHists.push(x));
 api.out.paneHlines.forEach(x=>allPaneHlines.push(x));
+if(Array.isArray(api.out.paneFills))api.out.paneFills.forEach(x=>allPaneFills.push(x));
 }
 api.out.markers.forEach(m=>allMarkers.push(m));
 if(Array.isArray(api.out.bgColors)){
@@ -3854,6 +3926,93 @@ api.out.logs.forEach(l=>allLogs.push(l));
 }catch(err){
 errors.push(`${sc.name}: ${err.message}`);
 }
+}
+const _attachFillPrimitive=(chartObj,seriesObj,fillList)=>{
+if(!chartObj||!seriesObj||typeof seriesObj.attachPrimitive!=="function"||!fillList.length)return null;
+const isLight=state.theme==="light";
+const normFillCol=(c,a,b)=>{
+if(!c)return null;
+const s=String(c).trim();
+if(_isBlueCol(s))return a>=b?"rgba(16,185,129,0.18)":"rgba(244,63,94,0.18)";
+if(isLight&&/^rgba?\(\s*255\s*,\s*255\s*,\s*255/i.test(s))return "rgba(100,116,139,0.18)";
+return s;
+};
+const drawFills=(ctx,sx,sy)=>{
+const ts=chartObj.timeScale();
+const vr=ts.getVisibleLogicalRange();
+if(!vr||!currentProBars.length)return;
+const sIdx=Math.max(0,Math.floor(vr.from)-2);
+const eIdx=Math.min(currentProBars.length-1,Math.ceil(vr.to)+2);
+if(eIdx<=sIdx)return;
+for(const fl of fillList){
+const v1=fl.v1,v2=fl.v2;
+const cols=Array.isArray(fl.opts?.colors)?fl.opts.colors:null;
+const defCol=fl.opts?.color||"rgba(255,255,255,0.2)";
+let runCol=null,topPts=[],botPts=[],prevDiff=null,prevX=null,prevY1=null;
+const flush=()=>{
+if(topPts.length>=2&&runCol){
+ctx.save();
+ctx.fillStyle=runCol;
+ctx.beginPath();
+ctx.moveTo(topPts[0].x*sx,topPts[0].y*sy);
+for(let k=1;k<topPts.length;k++)ctx.lineTo(topPts[k].x*sx,topPts[k].y*sy);
+for(let k=botPts.length-1;k>=0;k--)ctx.lineTo(botPts[k].x*sx,botPts[k].y*sy);
+ctx.closePath();
+ctx.fill();
+ctx.restore();
+}
+topPts=[];botPts=[];
+};
+for(let i=sIdx;i<=eIdx;i++){
+const a=v1[i],b=v2[i];
+if(!Number.isFinite(a)||!Number.isFinite(b)){flush();runCol=null;prevDiff=null;continue;}
+const rawC=cols?cols[i]:defCol;
+const col=normFillCol(rawC,a,b);
+if(!col){flush();runCol=null;prevDiff=null;continue;}
+const x=ts.timeToCoordinate(currentProBars[i].time);
+const y1=seriesObj.priceToCoordinate(a);
+const y2=seriesObj.priceToCoordinate(b);
+if(x===null||y1===null||y2===null){flush();runCol=null;prevDiff=null;continue;}
+const diff=a-b;
+if(prevDiff!==null&&diff*prevDiff<0){
+const t=Math.abs(prevDiff)/(Math.abs(prevDiff)+Math.abs(diff));
+const xc=prevX+(x-prevX)*t,yc=prevY1+(y1-prevY1)*t;
+topPts.push({x:xc,y:yc});botPts.push({x:xc,y:yc});
+flush();
+runCol=col;
+topPts.push({x:xc,y:yc});botPts.push({x:xc,y:yc});
+}else if(runCol!==null&&col!==runCol){
+topPts.push({x,y:y1});botPts.push({x,y:y2});
+flush();
+runCol=col;
+}else if(runCol===null){
+runCol=col;
+}
+topPts.push({x,y:y1});botPts.push({x,y:y2});
+prevDiff=diff;prevX=x;prevY1=y1;
+}
+flush();
+}
+};
+const prim={
+paneViews:()=>[{
+zOrder:()=>"bottom",
+renderer:()=>({
+draw:(target)=>{
+if(typeof target.useMediaCoordinateSpace==="function"){
+target.useMediaCoordinateSpace(scope=>drawFills(scope.context,1,1));
+}else if(typeof target.useBitmapCoordinateSpace==="function"){
+target.useBitmapCoordinateSpace(scope=>drawFills(scope.context,scope.horizontalPixelRatio,scope.verticalPixelRatio));
+}
+}
+})
+}]
+};
+try{seriesObj.attachPrimitive(prim);return prim;}catch{return null;}
+};
+if(allMainFills.length&&proChart&&proCandleSeries){
+const mPrim=_attachFillPrimitive(proChart,proCandleSeries,allMainFills);
+if(mPrim)proPrimitives.push(mPrim);
 }
 if(allPanePlots.length||allPaneHists.length){
 const subPane=$("proSubPane");
@@ -3924,6 +4083,10 @@ axisLabelVisible:true,
 title:h.opts.title||""
 });
 });
+if(allPaneFills.length){
+const pPrim=_attachFillPrimitive(proSubChart,anchorSeries,allPaneFills);
+if(pPrim)proSubPrimitives.push(pPrim);
+}
 }
 const curRange=proChart.timeScale().getVisibleLogicalRange();
 if(curRange)proSubChart.timeScale().setVisibleLogicalRange(curRange);
