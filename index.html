@@ -75,16 +75,16 @@ AUTH_HINT:"sahm_auth_uid_v1",VERIFIED_SESSION:"sahm_verified_session_v2",LOGOS:"
 const REMOVED_BUILTIN_PRO_IDS=new Set(["ut_bot","ema_cross","bb_rsi","pro_macd","pro_mfi","pro_rsi","user_macd_exit","user_rsi_buy","pro_scalper","edge_algo"]);
 const USER_PINE_UT_BOT=[
 "//@version=4",
-'study(title="UT Bot Alerts", overlay = true)',
+"study(title=\"UT Bot Alerts\", overlay = true)",
 "",
 "// إعدادات سريعة تلقائية حسب الفريم (Zero-Lag عشان يلحق من أول شمعة انعكاس)",
-'aDaily    = input(0.95,  title = "حساسية اليومي والأسبوعي")',
-'cDaily    = input(8,     title = "فترة ATR لليومي")',
-'leadDaily = input(0.35,  title = "سرعة استجابة اليومي (Zero-Lag)")',
-'aIntraday = input(1.3,   title = "حساسية الساعة والفريمات الصغيرة")',
-'cIntraday = input(10,    title = "فترة ATR للساعة")',
-'leadIntra = input(0.25,  title = "سرعة استجابة الساعة (Zero-Lag)")',
-'h         = input(false, title = "Signals from Heikin Ashi Candles")',
+"aDaily    = input(0.95,  title = \"حساسية اليومي والأسبوعي\")",
+"cDaily    = input(8,     title = \"فترة ATR لليومي\")",
+"leadDaily = input(0.35,  title = \"سرعة استجابة اليومي (Zero-Lag)\")",
+"aIntraday = input(1.3,   title = \"حساسية الساعة والفريمات الصغيرة\")",
+"cIntraday = input(10,    title = \"فترة ATR للساعة\")",
+"leadIntra = input(0.25,  title = \"سرعة استجابة الساعة (Zero-Lag)\")",
+"h         = input(false, title = \"Signals from Heikin Ashi Candles\")",
 "",
 "a        = timeframe.isintraday ? aIntraday : aDaily",
 "lead     = timeframe.isintraday ? leadIntra : leadDaily",
@@ -114,11 +114,11 @@ const USER_PINE_UT_BOT=[
 "buy  = src > xATRTrailingStop and above",
 "sell = src < xATRTrailingStop and below",
 "",
-'plotshape(buy,  title = "Buy",  text = 'Buy',  style = shape.labelup,   location = location.belowbar, color = color.green, textcolor = color.white, transp = 0, size = size.tiny)',
-'plotshape(sell, title = "Sell", text = 'Sell', style = shape.labeldown, location = location.abovebar, color = color.red,   textcolor = color.white, transp = 0, size = size.tiny)',
+"plotshape(buy,  title = \"Buy\",  text = 'Buy',  style = shape.labelup,   location = location.belowbar, color = color.green, textcolor = color.white, transp = 0, size = size.tiny)",
+"plotshape(sell, title = \"Sell\", text = 'Sell', style = shape.labeldown, location = location.abovebar, color = color.red,   textcolor = color.white, transp = 0, size = size.tiny)",
 "",
-'alertcondition(buy,  "UT Long",  "UT Long")',
-'alertcondition(sell, "UT Short", "UT Short")'
+"alertcondition(buy,  \"UT Long\",  \"UT Long\")",
+"alertcondition(sell, \"UT Short\", \"UT Short\")"
 ].join("\n");
 const USER_PINE_SELL_BUY=[
 "//@version=4",
