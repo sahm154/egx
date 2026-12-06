@@ -1444,98 +1444,39 @@ proOverlaySeries=[];
 proPriceLines=[];
 destroyProSubChart();
 }
+function isPythonCode(code){
+const s=String(code||"");
+if(/\/\/\s*@version\s*=/.test(s)||/\b(study|indicator|strategy|plotshape|plotchar|alertcondition|barcolor)\s*\(/.test(s))return false;
+if(/:=/.test(s)&&!/^\s*def\s+/m.test(s))return false;
+const noStr=s.replace(/(?:"{3}[\s\S]*?"{3}|\x27{3}[\s\S]*?\x27{3}|"(?:\\.|[^"\\])*"|\x27(?:\\.|[^\x27\\])*\x27)/g,'""');
+if(/^\s*(?:import\s+[a-zA-Z_]\w*|from\s+[\w.]+\s+import\s+|def\s+[a-zA-Z_]\w*\s*\([^)]*\)\s*(?:->[^:]+)?\s*:|elif\s+.+:|for\s+[\w,\s()]+\s+in\s+.+:|while\s+.+:\s*(?:#.*)?$|class\s+[a-zA-Z_]\w*)/m.test(noStr))return true;
+if(/\b(df\s*\[|pd\.|np\.|plt\.|talib\.|yf\.|\.iloc\b|\.loc\b|\.rolling\s*\(|\.ewm\s*\()/m.test(noStr))return true;
+if(/^\s*if\s+.+:\s*(?:#.*)?$/m.test(noStr)&&!/\b(const|let|var|function)\b/.test(noStr))return true;
+if(/^\s*#(?!!)/m.test(noStr)&&/\b(print|range|len|True|False|None)\b/.test(noStr)&&!/\b(const|let|function)\b/.test(noStr))return true;
+return false;
+}
 function isPineScriptCode(code){
+if(isPythonCode(code))return false;
 const stripped=String(code||"")
 .replace(/\/\/[^\n]*/g,"")
 .replace(/\/\*[\s\S]*?\*\//g,"")
-.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g,'""');
-if(/\/\/@version\s*=/.test(code))return true;
+.replace(/"(?:\\.|[^"\\])*"|\x27(?:\\.|[^\x27\\])*\x27/g,'""');
+if(/\/\/\s*@version\s*=/.test(code))return true;
 if(/^\s*import\s+[A-Za-z_][\w./]*\s+as\s+[a-zA-Z_]\w*/m.test(stripped))return true;
-if(/^\s*method\s+[a-zA-Z_]\w*\s*\(/m.test(stripped))return true;
+if(/^\s*(?:method|type|enum)\s+[a-zA-Z_]\w*/m.test(stripped))return true;
 if(/\b(study|indicator|strategy|plotshape|plotchar|alertcondition|bgcolor|barcolor|fill|plotcandle|plotbar|polyline)\s*\(/.test(stripped))return true;
 if(/\b(ta|math|input|color|shape|location|size|strategy|barstate|syminfo|timeframe|label|line|box|table|array|map|matrix|request|str|ticker|polyline)\.[a-zA-Z_]/.test(stripped))return true;
 if(/\binput\s*\(/.test(stripped))return true;
 if(/:=/.test(stripped))return true;
 if(/=\s*#[0-9a-fA-F]{6,8}\b/.test(stripped))return true;
 const hasJsDecl=/\b(const|let|function\s+\w+\s*\()/.test(stripped);
-if(!hasJsDecl&&/\b(and|or|not|iff|nz)\b/.test(stripped))return true;
+if(!hasJsDecl&&/\b(iff|nz|crossover|crossunder|pivothigh|pivotlow|valuewhen|barssince)\s*\(/.test(stripped))return true;
 return false;
 }
 function runPineScript(rawCode,api,bars){
-const env=api.env;
-const len=env.len;
-let code=String(rawCode||"")
-.replace(/[\u200B-\u200D\uFEFF]/g,"")
-.replace(/\u00A0/g," ")
-.replace(/[\u201C\u201D\u201E\u00AB\u00BB]/g,'"')
-.replace(/[\u2018\u2019\u201A]/g,"'")
-.replace(/[\u2212\u2013\u2014]/g,"-")
-.replace(/(\/\/@version\s*=\s*\d+)([^\r\n]+)/g,"$1\n$2")
-.replace(/\barray\.new\s*<\s*([a-zA-Z_]\w*)\s*>\s*\(/g,"array.new_$1(");
-{
-const fixedLines=[];
-const preLines=code.replace(/\r\n?/g,"\n").split("\n");
-let openQ=null;
-for(let li=0;li<preLines.length;li++){
-const ln=preLines[li];
-if(openQ&&fixedLines.length){
-fixedLines[fixedLines.length - 1]+=ln;
-}else{
-fixedLines.push(ln);
-}
-const cur=fixedLines[fixedLines.length - 1];
-let q=null;
-for(let ci=0;ci<cur.length;ci++){
-const ch=cur[ci];
-if(q){
-if(ch==="\\"){ci++;continue;}
-if(ch===q)q=null;
-}else{
-if(ch==="/"&&cur[ci + 1]==="/")break;
-if(ch==='"'||ch==="'")q=ch;
-}
-}
-openQ=q;
-}
-code=fixedLines.join("\n");
-}
-const importedLibs=[];
-code=code.replace(/^[ \t]*import\s+([A-Za-z_][\w./]*)\s+as\s+([a-zA-Z_]\w*).*$/gm,(_,libPath,alias)=>{
-importedLibs.push({libPath,alias});
-return "// [compat] skipped external import: " + libPath + " (" + alias + ")";
-});
-code=code.replace(/^[ \t]*method\s+([a-zA-Z_]\w*)\s*\(([^)]*)\)\s*(=>)?/gm,(full,mName,rawParams,arrow)=>{
-const cleanParams=rawParams.split(",").map(p=>p.trim()).filter(Boolean).map(p=>{
-const parts=p.split(/\s+/);
-return parts[parts.length-1];
-}).join(", ");
-return arrow ? `${mName}(${cleanParams}) =>` : `${mName}(${cleanParams}) =>`;
-});
-code=code.replace(/\binput\.enum\s*\(\s*([^,)]+)/g,"input($1");
-code=code.replace(/\bmap\.new\s*(?:<[^>]+>)?\s*\(\s*\)/g,"array.new_float()");
-const hasExternalPatternLib=importedLibs.some(x=>/pattern|zigzag|linewrapper|chartpattern|trendoscope/i.test(x.libPath));
-const isSer=(v)=>Array.isArray(v)&&v.__pineSeries===true;
-const mkSer=(arr)=>{arr.__pineSeries=true;return arr;};
-const toSer=(v)=>{
-if(isSer(v))return v;
-if(Array.isArray(v)&&v.length===len)return mkSer(v.slice());
-return mkSer(new Array(len).fill(v===undefined?null:v));
-};
-const valAt=(v,i)=>isSer(v)?v[i]:(Array.isArray(v)&&v.length===len?v[i]:v);
+const env=api.env,len=env.len;
 const isNa=(v)=>v===null||v===undefined||(typeof v==="number"&&!Number.isFinite(v));
 const toNum=(x)=>(x===true?1:x===false?0:Number(x));
-const mapBin=(a,b,fn)=>{
-if(!isSer(a)&&!isSer(b))return fn(a,b);
-const out=new Array(len);
-for(let i=0;i<len;i++)out[i]=fn(valAt(a,i),valAt(b,i));
-return mkSer(out);
-};
-const mapUn=(a,fn)=>{
-if(!isSer(a))return fn(a);
-const out=new Array(len);
-for(let i=0;i<len;i++)out[i]=fn(a[i]);
-return mkSer(out);
-};
 const hexToRgba=(hex,transp=0)=>{
 const t=Math.max(0,Math.min(100,Number(transp)||0));
 if(t>=100)return null;
@@ -1543,1177 +1484,1105 @@ if(t<=0)return hex;
 const m=String(hex||"").trim().match(/^#([0-9a-fA-F]{6})([0-9a-fA-F]{2})?$/);
 if(!m)return hex;
 const n=parseInt(m[1],16);
-const r=(n>>16)&255,g=(n>>8)&255,b=n&255;
-const a=Number(((100 - t)/ 100).toFixed(2));
-return `rgba(${r},${g},${b},${a})`;
+return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${Number(((100-t)/100).toFixed(2))})`;
 };
 const pineNormColor=(c,fallback="#38bdf8",transp=0)=>{
-let col=isSer(c)?c.slice().reverse().find(x=>typeof x==="string"&&x.trim()):c;
-if(typeof col!=="string"||!col.trim())return fallback;
-col=col.trim();
+if(typeof c!=="string"||!c.trim())return fallback;
+const col=c.trim();
 if(/^#[0-9a-fA-F]{8}$/.test(col)){
-const alphaByte=parseInt(col.slice(7,9),16);
-if(alphaByte===0)return null;
-const hex6=col.slice(0,7);
-const alphaPct=Math.round((1 - alphaByte / 255)*100);
-return hexToRgba(hex6,Math.max(alphaPct,Number(transp)||0));
+const aByte=parseInt(col.slice(7,9),16);
+if(aByte===0)return null;
+return hexToRgba(col.slice(0,7),Math.max(Math.round((1-aByte/255)*100),Number(transp)||0));
 }
 return transp?hexToRgba(col,transp):col;
 };
-const pineShift=(src,off)=>{
-const n=Math.max(0,Math.floor(Number(valAt(off,len - 1))||0));
-if(!isSer(src)&&!Array.isArray(src))return src;
-if(n===0)return isSer(src)?src:mkSer(src.slice());
-const out=new Array(len).fill(null);
-for(let i=n;i<len;i++)out[i]=src[i - n];
-return mkSer(out);
-};
-const pineWma=(s,p)=>{
-const src=toSer(s),period=Math.max(1,Math.round(Number(valAt(p,len - 1))||14));
-const out=new Array(len).fill(null),denom=(period*(period + 1))/ 2;
-for(let i=period - 1;i<len;i++){
-let sum=0,ok=true;
-for(let j=0;j<period;j++){
-const v=src[i - period + 1 + j];
-if(isNa(v)){ok=false;break;}
-sum +=v*(j + 1);
+let code=String(rawCode||"")
+.replace(/[\u200B-\u200D\uFEFF]/g,"")
+.replace(/\u00A0/g," ")
+.replace(/[\u201C\u201D\u201E\u00AB\u00BB]/g,'"')
+.replace(/[\u2018\u2019\u201A]/g,"'")
+.replace(/[\u2212\u2013\u2014]/g,"-")
+.replace(/(\/\/\s*@version\s*=\s*\d+)([^\r\n]+)/g,"$1\n$2")
+.replace(/\barray\.new\s*<\s*[^>]+>\s*\(/g,"array.new(")
+.replace(/\bmap\.new\s*<[^>]+>\s*\(/g,"map.new(")
+.replace(/\bmatrix\.new\s*<[^>]+>\s*\(/g,"matrix.new(")
+.replace(/\binput\.enum\s*\(/g,"input(");
+{
+const fixed=[],pre=code.replace(/\r\n?/g,"\n").split("\n");
+let openQ=null;
+for(const ln of pre){
+if(openQ&&fixed.length)fixed[fixed.length-1]+=ln;
+else fixed.push(ln);
+const cur=fixed[fixed.length-1];
+let q=null;
+for(let i=0;i<cur.length;i++){
+const ch=cur[i];
+if(q){if(ch==="\\"){i++;continue;}if(ch===q)q=null;}
+else{if(ch==="/"&&cur[i+1]==="/")break;if(ch==='"'||ch==="'")q=ch;}
 }
-if(ok)out[i]=sum / denom;
+openQ=q;
 }
-return mkSer(out);
-};
-const pineSwma=(s)=>{
-const src=toSer(s),out=new Array(len).fill(null);
-for(let i=3;i<len;i++){
-if(isNa(src[i])||isNa(src[i-1])||isNa(src[i-2])||isNa(src[i-3]))continue;
-out[i]=(src[i-3]+ 2*src[i-2]+ 2*src[i-1]+ src[i])/ 6;
+code=fixed.join("\n");
 }
-return mkSer(out);
-};
-const pineVwma=(s,p)=>{
-const src=toSer(s),period=Math.max(1,Math.round(Number(valAt(p,len - 1))||20));
-const out=new Array(len).fill(null);
-for(let i=period - 1;i<len;i++){
-let pv=0,vv=0;
-for(let j=i - period + 1;j<=i;j++){
-const v=src[j],vol=env.volume[j]||0;
-if(!isNa(v)){pv +=v*vol;vv +=vol;}
-}
-out[i]=vv>0?pv / vv:null;
-}
-return mkSer(out);
-};
-const pineHma=(s,p)=>{
-const period=Math.max(2,Math.round(Number(valAt(p,len - 1))||16));
-const w1=pineWma(s,Math.max(1,Math.floor(period / 2)));
-const w2=pineWma(s,period);
-const diff=mapBin(w1,w2,(a,b)=>(isNa(a)||isNa(b))?null:2*a - b);
-return pineWma(diff,Math.max(1,Math.round(Math.sqrt(period))));
-};
-const pineAlma=(s,p=9,offset=0.85,sigma=6)=>{
-const src=toSer(s),period=Math.max(2,Math.round(Number(valAt(p,len - 1))||9));
-const m=(Number(offset)||0.85)*(period - 1),sd=period /(Number(sigma)||6);
-const w=[],out=new Array(len).fill(null);
-let wSum=0;
-for(let j=0;j<period;j++){const wt=Math.exp(-Math.pow(j - m,2)/(2*sd*sd));w.push(wt);wSum +=wt;}
-for(let i=period - 1;i<len;i++){
-let sum=0,ok=true;
-for(let j=0;j<period;j++){const v=src[i - period + 1 + j];if(isNa(v)){ok=false;break;}sum +=v*w[j];}
-if(ok&&wSum>0)out[i]=sum / wSum;
-}
-return mkSer(out);
-};
-const pineLinreg=(s,p=14,offset=0)=>{
-const src=toSer(s),period=Math.max(2,Math.round(Number(valAt(p,len - 1))||14));
-const off=Math.round(Number(offset)||0),out=new Array(len).fill(null);
-for(let i=period - 1;i<len;i++){
-let sx=0,sy=0,sxy=0,sx2=0,ok=true;
-for(let j=0;j<period;j++){
-const y=src[i - period + 1 + j];
-if(isNa(y)){ok=false;break;}
-sx +=j;sy +=y;sxy +=j*y;sx2 +=j*j;
-}
-if(!ok)continue;
-const denom=period*sx2 - sx*sx;
-if(denom===0)continue;
-const slope=(period*sxy - sx*sy)/ denom;
-const intercept=(sy - slope*sx)/ period;
-out[i]=intercept + slope*(period - 1 - off);
-}
-return mkSer(out);
-};
-const pineStdev=(s,p)=>{
-const src=toSer(s),period=Math.max(1,Math.round(Number(valAt(p,len - 1))||20));
-const mean=mkSer(env.sma(src,period)),out=new Array(len).fill(null);
-for(let i=period - 1;i<len;i++){
-if(isNa(mean[i]))continue;
-let sq=0;
-for(let j=i - period + 1;j<=i;j++){const v=isNa(src[j])?mean[i]:src[j];sq +=(v - mean[i])**2;}
-out[i]=Math.sqrt(sq / period);
-}
-return mkSer(out);
-};
-const pineDev=(s,p)=>{
-const src=toSer(s),period=Math.max(1,Math.round(Number(valAt(p,len - 1))||20));
-const mean=mkSer(env.sma(src,period)),out=new Array(len).fill(null);
-for(let i=period - 1;i<len;i++){
-if(isNa(mean[i]))continue;
-let acc=0;
-for(let j=i - period + 1;j<=i;j++)acc +=Math.abs((isNa(src[j])?mean[i]:src[j])- mean[i]);
-out[i]=acc / period;
-}
-return mkSer(out);
-};
-const pineMedian=(s,p)=>{
-const src=toSer(s),period=Math.max(1,Math.round(Number(valAt(p,len - 1))||14)),out=new Array(len).fill(null);
-for(let i=period - 1;i<len;i++){
-const vals=[];
-for(let j=i - period + 1;j<=i;j++)if(!isNa(src[j]))vals.push(src[j]);
-if(!vals.length)continue;
-vals.sort((a,b)=>a - b);
-const mid=Math.floor(vals.length / 2);
-out[i]=vals.length % 2?vals[mid]:(vals[mid - 1]+ vals[mid])/ 2;
-}
-return mkSer(out);
-};
-const pineTr=(handleNa=false)=>{
-const out=new Array(len).fill(null);
-for(let i=0;i<len;i++){
-if(i===0)out[i]=handleNa?(env.high[i]- env.low[i]):(env.high[i]- env.low[i]);
-else out[i]=Math.max(env.high[i]- env.low[i],Math.abs(env.high[i]- env.close[i - 1]),Math.abs(env.low[i]- env.close[i - 1]));
-}
-return mkSer(out);
-};
-const pineSar=(start=0.02,inc=0.02,maxAf=0.2)=>{
-const out=new Array(len).fill(null);
-if(len<2)return mkSer(out);
-let isUp=env.close[1]>=env.close[0];
-let af=Number(start)||0.02,step=Number(inc)||0.02,maxA=Number(maxAf)||0.2;
-let ep=isUp?env.high[0]:env.low[0];
-let sar=isUp?env.low[0]:env.high[0];
-for(let i=1;i<len;i++){
-sar=sar + af*(ep - sar);
-if(isUp){
-if(env.low[i]<sar){isUp=false;sar=ep;ep=env.low[i];af=Number(start)||0.02;}
-else{if(env.high[i]>ep){ep=env.high[i];af=Math.min(maxA,af + step);}sar=Math.min(sar,env.low[i - 1]);}
-}else{
-if(env.high[i]>sar){isUp=true;sar=ep;ep=env.high[i];af=Number(start)||0.02;}
-else{if(env.low[i]<ep){ep=env.low[i];af=Math.min(maxA,af + step);}sar=Math.max(sar,env.high[i - 1]);}
-}
-out[i]=sar;
-}
-return mkSer(out);
-};
-const pineStoch=(src,hi,lo,p)=>{
-const s=toSer(src),h=toSer(hi),l=toSer(lo),period=Math.max(1,Math.round(Number(valAt(p,len - 1))||14));
-const hh=env.highest(h,period),ll=env.lowest(l,period),out=new Array(len).fill(null);
-for(let i=0;i<len;i++){
-if(isNa(s[i])||isNa(hh[i])||isNa(ll[i]))continue;
-const denom=hh[i]- ll[i];
-out[i]=denom===0?50:((s[i]- ll[i])/ denom)*100;
-}
-return mkSer(out);
-};
-const pineWpr=(p=14)=>{
-const period=Math.max(1,Math.round(Number(valAt(p,len - 1))||14));
-const hh=env.highest(env.high,period),ll=env.lowest(env.low,period),out=new Array(len).fill(null);
-for(let i=0;i<len;i++){
-if(isNa(hh[i])||isNa(ll[i])||hh[i]===ll[i])continue;
-out[i]=((hh[i]- env.close[i])/(hh[i]- ll[i]))*-100;
-}
-return mkSer(out);
-};
-const pineObv=()=>{
-const out=new Array(len).fill(0);
-for(let i=1;i<len;i++){
-const v=env.volume[i]||0;
-out[i]=out[i - 1]+(env.close[i]>env.close[i - 1]?v:env.close[i]<env.close[i - 1]?-v:0);
-}
-return mkSer(out);
-};
-const pineAccdist=()=>{
-const out=new Array(len).fill(0);
-let acc=0;
-for(let i=0;i<len;i++){
-const rng=env.high[i]- env.low[i];
-const mfm=rng===0?0:((env.close[i]- env.low[i])-(env.high[i]- env.close[i]))/ rng;
-acc +=mfm*(env.volume[i]||0);
-out[i]=acc;
-}
-return mkSer(out);
-};
-const pineCci=(src,p)=>{
-const s=toSer(src),period=Math.max(1,Math.round(Number(valAt(p,len - 1))||20));
-const mean=env.sma(s,period),out=new Array(len).fill(null);
-for(let i=period - 1;i<len;i++){
-if(isNa(mean[i])||isNa(s[i]))continue;
-let devSum=0;
-for(let j=i - period + 1;j<=i;j++)devSum +=Math.abs((s[j]??mean[i])- mean[i]);
-const md=devSum / period;
-out[i]=md===0?0:(s[i]- mean[i])/(0.015*md);
-}
-return mkSer(out);
-};
-const pineCmo=(src,p=14)=>{
-const s=toSer(src),period=Math.max(1,Math.round(Number(valAt(p,len - 1))||14)),out=new Array(len).fill(null);
-const up=new Array(len).fill(0),dn=new Array(len).fill(0);
-for(let i=1;i<len;i++){
-if(!isNa(s[i])&&!isNa(s[i - 1])){
-const d=s[i]- s[i - 1];
-if(d>0)up[i]=d;else dn[i]=-d;
-}
-}
-for(let i=period;i<len;i++){
-let su=0,sd=0;
-for(let j=i - period + 1;j<=i;j++){su +=up[j];sd +=dn[j];}
-out[i]=(su + sd)===0?0:100*(su - sd)/(su + sd);
-}
-return mkSer(out);
-};
-const pineTsi=(src,sLen=13,lLen=25)=>{
-const s=toSer(src),mom=new Array(len).fill(null),amom=new Array(len).fill(null);
-for(let i=1;i<len;i++)if(!isNa(s[i])&&!isNa(s[i - 1])){mom[i]=s[i]- s[i - 1];amom[i]=Math.abs(mom[i]);}
-const ds1=env.ema(env.ema(mom,lLen),sLen),ds2=env.ema(env.ema(amom,lLen),sLen);
-return mkSer(ds1.map((v,i)=>(isNa(v)||isNa(ds2[i])||ds2[i]===0)?null:v / ds2[i]));
-};
-const pineDmi=(diLen=14,adxSmooth=14)=>{
-const upMove=new Array(len).fill(0),dnMove=new Array(len).fill(0);
-for(let i=1;i<len;i++){
-const up=env.high[i]- env.high[i - 1],dn=env.low[i - 1]- env.low[i];
-upMove[i]=(up>dn&&up>0)?up:0;
-dnMove[i]=(dn>up&&dn>0)?dn:0;
-}
-const trS=env.rma(pineTr(true),diLen),pS=env.rma(upMove,diLen),mS=env.rma(dnMove,diLen);
-const plus=new Array(len).fill(null),minus=new Array(len).fill(null),dx=new Array(len).fill(null);
-for(let i=0;i<len;i++){
-if(isNa(trS[i])||trS[i]===0)continue;
-plus[i]=(100*(pS[i]||0))/ trS[i];
-minus[i]=(100*(mS[i]||0))/ trS[i];
-const sum=plus[i]+ minus[i];
-dx[i]=sum===0?0:(100*Math.abs(plus[i]- minus[i]))/ sum;
-}
-return[mkSer(plus),mkSer(minus),mkSer(env.rma(dx,adxSmooth))];
-};
-const pineCrossover=(a,b)=>{
-const out=new Array(len).fill(false);
-for(let i=1;i<len;i++){
-const a0=valAt(a,i - 1),b0=valAt(b,i - 1),a1=valAt(a,i),b1=valAt(b,i);
-out[i]=!isNa(a0)&&!isNa(b0)&&!isNa(a1)&&!isNa(b1)&&a0<=b0&&a1>b1;
-}
-return mkSer(out);
-};
-const pineCrossunder=(a,b)=>{
-const out=new Array(len).fill(false);
-for(let i=1;i<len;i++){
-const a0=valAt(a,i - 1),b0=valAt(b,i - 1),a1=valAt(a,i),b1=valAt(b,i);
-out[i]=!isNa(a0)&&!isNa(b0)&&!isNa(a1)&&!isNa(b1)&&a0>=b0&&a1<b1;
-}
-return mkSer(out);
-};
-const pineBarssince=(cond)=>{
-const c=toSer(cond),out=new Array(len).fill(null);
-let cnt=null;
-for(let i=0;i<len;i++){if(c[i])cnt=0;else if(cnt!==null)cnt++;out[i]=cnt;}
-return mkSer(out);
-};
-const pineValuewhen=(cond,src,occ=0)=>{
-const c=toSer(cond),s=toSer(src),k=Math.max(0,Math.round(Number(occ)||0));
-const out=new Array(len).fill(null),hits=[];
-for(let i=0;i<len;i++){if(c[i])hits.unshift(s[i]);out[i]=hits[k]!==undefined?hits[k]:null;}
-return mkSer(out);
-};
-const pineFixnan=(src)=>{
-const s=toSer(src),out=new Array(len).fill(null);
-let last=null;
-for(let i=0;i<len;i++){if(!isNa(s[i]))last=s[i];out[i]=last;}
-return mkSer(out);
-};
-const pineRising=(src,p)=>{
-const s=toSer(src),period=Math.max(1,Math.round(Number(p)||1)),out=new Array(len).fill(false);
-for(let i=period;i<len;i++){
-let ok=!isNa(s[i]);
-for(let j=1;j<=period&&ok;j++)if(isNa(s[i - j])||s[i]<=s[i - j])ok=false;
-out[i]=ok;
-}
-return mkSer(out);
-};
-const pineFalling=(src,p)=>{
-const s=toSer(src),period=Math.max(1,Math.round(Number(p)||1)),out=new Array(len).fill(false);
-for(let i=period;i<len;i++){
-let ok=!isNa(s[i]);
-for(let j=1;j<=period&&ok;j++)if(isNa(s[i - j])||s[i]>=s[i - j])ok=false;
-out[i]=ok;
-}
-return mkSer(out);
-};
-const pinePivotHigh=(src,left,right)=>{
-const s=right===undefined?mkSer(env.high.slice()):toSer(src);
-const l=Math.max(1,Math.round(Number(right===undefined?src:left)||5));
-const r=Math.max(1,Math.round(Number(right===undefined?left:right)||5));
-const out=new Array(len).fill(null);
-for(let i=l;i<len - r;i++){
-if(isNa(s[i]))continue;
-let ok=true;
-for(let j=i - l;j<=i + r;j++)if(j!==i&&!isNa(s[j])&&s[j]>=s[i]){ok=false;break;}
-if(ok)out[i + r]=s[i];
-}
-return mkSer(out);
-};
-const pinePivotLow=(src,left,right)=>{
-const s=right===undefined?mkSer(env.low.slice()):toSer(src);
-const l=Math.max(1,Math.round(Number(right===undefined?src:left)||5));
-const r=Math.max(1,Math.round(Number(right===undefined?left:right)||5));
-const out=new Array(len).fill(null);
-for(let i=l;i<len - r;i++){
-if(isNa(s[i]))continue;
-let ok=true;
-for(let j=i - l;j<=i + r;j++)if(j!==i&&!isNa(s[j])&&s[j]<=s[i]){ok=false;break;}
-if(ok)out[i + r]=s[i];
-}
-return mkSer(out);
-};
-const trSeries=pineTr(true);
-trSeries.__pineCallableSeries=(handleNa)=>pineTr(!!handleNa);
-const vwapSeries=mkSer(env.vwap(20));
-vwapSeries.__pineCallableSeries=()=>mkSer(env.vwap(20));
-let overlayMode=true;
-let pineTitle="";
-let activeCondMask=null;
-let signalsAdded=0;
-let plotsAdded=0;
-let linesAdded=0;
-let barColorsCount=0;
-let drawCallsCount=0;
-const taNS={
-sma:(s,p)=>mkSer(env.sma(toSer(s),Math.max(1,Math.round(Number(valAt(p,len - 1))||20)))),
-ema:(s,p)=>mkSer(env.ema(toSer(s),Math.max(1,Math.round(Number(valAt(p,len - 1))||20)))),
-rma:(s,p)=>mkSer(env.rma(toSer(s),Math.max(1,Math.round(Number(valAt(p,len - 1))||14)))),
-wma:pineWma,swma:pineSwma,vwma:pineVwma,hma:pineHma,alma:pineAlma,linreg:pineLinreg,median:pineMedian,
-rsi:(s,p)=>mkSer(env.rsi(toSer(s),Math.max(1,Math.round(Number(valAt(p,len - 1))||14)))),
-mfi:(s,p)=>mkSer(env.mfi(Math.max(1,Math.round(Number(valAt(p!==undefined?p:s,len - 1))||14)))),
-atr:(p)=>mkSer(env.atr(Math.max(1,Math.round(Number(valAt(p,len - 1))||14)))),
-tr:trSeries,
-vwap:vwapSeries,
-sar:pineSar,cci:pineCci,cmo:pineCmo,tsi:pineTsi,stoch:pineStoch,stdev:pineStdev,dev:pineDev,wpr:pineWpr,
-obv:pineObv(),accdist:pineAccdist(),
-highest:(s,p)=>mkSer(env.highest(p===undefined?env.high:toSer(s),Math.max(1,Math.round(Number(valAt(p===undefined?s:p,len - 1))||20)))),
-lowest:(s,p)=>mkSer(env.lowest(p===undefined?env.low:toSer(s),Math.max(1,Math.round(Number(valAt(p===undefined?s:p,len - 1))||20)))),
-highestbars:(s,p)=>{
-const src=p===undefined?env.high:toSer(s),period=Math.max(1,Math.round(Number(p===undefined?s:p)||20));
-const out=new Array(len).fill(null);
-for(let i=period - 1;i<len;i++){
-let mx=-Infinity,off=0;
-for(let j=0;j<period;j++){const v=src[i - j];if(!isNa(v)&&v>mx){mx=v;off=-j;}}
-out[i]=off;
-}
-return mkSer(out);
-},
-lowestbars:(s,p)=>{
-const src=p===undefined?env.low:toSer(s),period=Math.max(1,Math.round(Number(p===undefined?s:p)||20));
-const out=new Array(len).fill(null);
-for(let i=period - 1;i<len;i++){
-let mn=Infinity,off=0;
-for(let j=0;j<period;j++){const v=src[i - j];if(!isNa(v)&&v<mn){mn=v;off=-j;}}
-out[i]=off;
-}
-return mkSer(out);
-},
-macd:(s,f=12,sl=26,sg=9)=>{
-const m=env.macd(toSer(s),Math.round(Number(f)||12),Math.round(Number(sl)||26),Math.round(Number(sg)||9));
-return[mkSer(m.macd),mkSer(m.signal),mkSer(m.hist)];
-},
-bb:(s,p=20,mult=2)=>{
-const b=env.bb(toSer(s),Math.round(Number(p)||20),Number(mult)||2);
-return[mkSer(b.middle),mkSer(b.upper),mkSer(b.lower)];
-},
-bbw:(s,p=20,mult=2)=>{
-const b=env.bb(toSer(s),Math.round(Number(p)||20),Number(mult)||2);
-return mkSer(b.middle.map((m,i)=>(isNa(m)||m===0||isNa(b.upper[i])||isNa(b.lower[i]))?null:(b.upper[i]- b.lower[i])/ m));
-},
-kc:(s,p=20,mult=1.5,useTR=true)=>{
-const period=Math.round(Number(p)||20);
-const mid=mkSer(env.ema(toSer(s),period));
-const rng=useTR?mkSer(env.atr(period)):mkSer(env.ema(env.high.map((h,i)=>h - env.low[i]),period));
-const m=Number(mult)||1.5;
-return[mid,mapBin(mid,rng,(x,y)=>(isNa(x)||isNa(y))?null:x + m*y),mapBin(mid,rng,(x,y)=>(isNa(x)||isNa(y))?null:x - m*y)];
-},
-supertrend:(factor=3,atrPeriod=10)=>{
-const st=env.supertrend(Math.max(1,Math.round(Number(atrPeriod)||10)),Number(factor)||3);
-return[mkSer(st.line),mkSer(st.dir.map(d=>d===1?-1:1))];
-},
-dmi:pineDmi,crossover:pineCrossover,crossunder:pineCrossunder,
-cross:(a,b)=>mapBin(pineCrossover(a,b),pineCrossunder(a,b),(x,y)=>!!(x||y)),
-change:(s,p=1)=>mapBin(toSer(s),pineShift(toSer(s),p),(a,b)=>(isNa(a)||isNa(b))?null:a - b),
-mom:(s,p=10)=>mapBin(toSer(s),pineShift(toSer(s),p),(a,b)=>(isNa(a)||isNa(b))?null:a - b),
-roc:(s,p=9)=>mapBin(toSer(s),pineShift(toSer(s),p),(a,b)=>(isNa(a)||isNa(b)||b===0)?null:((a - b)/ b)*100),
-rising:pineRising,falling:pineFalling,barssince:pineBarssince,valuewhen:pineValuewhen,
-pivothigh:pinePivotHigh,pivotlow:pinePivotLow,
-variance:(s,p=20)=>mapUn(pineStdev(s,p),v=>isNa(v)?null:v*v),
-percentrank:(s,p=14)=>{
-const src=toSer(s),period=Math.max(1,Math.round(Number(p)||14)),out=new Array(len).fill(null);
-for(let i=period;i<len;i++){
-if(isNa(src[i]))continue;
-let cnt=0;
-for(let j=i - period;j<i;j++)if(!isNa(src[j])&&src[j]<=src[i])cnt++;
-out[i]=(cnt / period)*100;
-}
-return mkSer(out);
-},
-cum:(s)=>{
-const a=toSer(s),out=new Array(len).fill(0);
-let acc=0;
-for(let i=0;i<len;i++){acc +=isNa(a[i])?0:Number(a[i]);out[i]=acc;}
-return mkSer(out);
-}
-};
-const mathNS={
-pi:Math.PI,e:Math.E,phi:1.618033988749895,rphi:0.618033988749895,
-abs:(x)=>mapUn(x,v=>isNa(v)?null:Math.abs(v)),
-round:(x,prec)=>mapUn(x,v=>{if(isNa(v))return null;if(prec!=null&&Number.isFinite(Number(prec))){const f=Math.pow(10,Math.round(Number(prec)));return Math.round(v*f)/ f;}return Math.round(v);}),
-round_to_mintick:(x)=>mapUn(x,v=>isNa(v)?null:Math.round(v*100)/ 100),
-floor:(x)=>mapUn(x,v=>isNa(v)?null:Math.floor(v)),
-ceil:(x)=>mapUn(x,v=>isNa(v)?null:Math.ceil(v)),
-sqrt:(x)=>mapUn(x,v=>isNa(v)?null:Math.sqrt(Math.max(0,v))),
-log:(x)=>mapUn(x,v=>isNa(v)||v<=0?null:Math.log(v)),
-log10:(x)=>mapUn(x,v=>isNa(v)||v<=0?null:Math.log10(v)),
-exp:(x)=>mapUn(x,v=>isNa(v)?null:Math.exp(v)),
-sign:(x)=>mapUn(x,v=>isNa(v)?null:Math.sign(v)),
-sin:(x)=>mapUn(x,v=>isNa(v)?null:Math.sin(v)),
-cos:(x)=>mapUn(x,v=>isNa(v)?null:Math.cos(v)),
-tan:(x)=>mapUn(x,v=>isNa(v)?null:Math.tan(v)),
-asin:(x)=>mapUn(x,v=>isNa(v)?null:Math.asin(v)),
-acos:(x)=>mapUn(x,v=>isNa(v)?null:Math.acos(v)),
-atan:(x)=>mapUn(x,v=>isNa(v)?null:Math.atan(v)),
-todegrees:(x)=>mapUn(x,v=>isNa(v)?null:v*(180 / Math.PI)),
-toradians:(x)=>mapUn(x,v=>isNa(v)?null:v*(Math.PI / 180)),
-pow:(a,b)=>mapBin(a,b,(x,y)=>(isNa(x)||isNa(y))?null:Math.pow(x,y)),
-max:(...args)=>args.reduce((acc,cur)=>mapBin(acc,cur,(x,y)=>isNa(x)?y:isNa(y)?x:Math.max(x,y))),
-min:(...args)=>args.reduce((acc,cur)=>mapBin(acc,cur,(x,y)=>isNa(x)?y:isNa(y)?x:Math.min(x,y))),
-avg:(...args)=>{
-const sum=args.reduce((acc,cur)=>mapBin(acc,cur,(x,y)=>(isNa(x)||isNa(y))?null:x + y));
-return mapUn(sum,v=>isNa(v)?null:v / args.length);
-},
-sum:(s,p)=>{
-const src=toSer(s),period=Math.max(1,Math.round(Number(p)||14)),out=new Array(len).fill(null);
-for(let i=period - 1;i<len;i++){
-let sm=0;for(let j=i - period + 1;j<=i;j++)sm +=isNa(src[j])?0:src[j];
-out[i]=sm;
-}
-return mkSer(out);
-}
-};
-const colorNS={
-green:"#10b981",lime:"#22c55e",red:"#f43f5e",blue:"#38bdf8",
-orange:"#f59e0b",yellow:"#eab308",purple:"#a78bfa",fuchsia:"#d946ef",
-white:"#ffffff",black:"#000000",gray:"#94a3b8",silver:"#cbd5e1",
-aqua:"#06b6d4",teal:"#14b8a6",maroon:"#991b1b",navy:"#1e3a8a",olive:"#65a30d",
-new:(c,tr=0)=>{
-if(isSer(c)||isSer(tr))return mapBin(c,tr,(col,t)=>(typeof col==="string"&&col.trim())?pineNormColor(col,null,t):null);
-return(typeof c==="string"&&c.trim())?pineNormColor(c,null,tr):null;
-},
-rgb:(r,g,b,tr=0)=>{
-const a=Math.max(0,Math.min(1,(100 -(Number(tr)||0))/ 100));
-return a>=1?`rgb(${Math.round(r||0)},${Math.round(g||0)},${Math.round(b||0)})`:`rgba(${Math.round(r||0)},${Math.round(g||0)},${Math.round(b||0)},${a.toFixed(2)})`;
-},
-from_gradient:(v,lo,hi,c1,c2)=>mapUn(v,x=>(isNa(x)||x>=((lo + hi)/ 2))?pineNormColor(c2,"#10b981"):pineNormColor(c1,"#f43f5e"))
-};
-const inputFn=(pos,kw)=>(kw&&kw.defval!==undefined)?kw.defval:(pos.length?pos[0]:14);
-const inputNS=Object.assign({__pineSpecial:inputFn},{
-int:{__pineSpecial:inputFn},float:{__pineSpecial:inputFn},bool:{__pineSpecial:inputFn},
-string:{__pineSpecial:inputFn},source:{__pineSpecial:inputFn},color:{__pineSpecial:inputFn},
-timeframe:{__pineSpecial:inputFn},symbol:{__pineSpecial:inputFn},session:{__pineSpecial:inputFn},
-price:{__pineSpecial:inputFn},time:{__pineSpecial:inputFn},text_area:{__pineSpecial:inputFn}
-});
-const handleMeta=(pos,kw)=>{
-if(pos[0]&&typeof pos[0]==="string")pineTitle=pos[0];
-if(kw&&kw.title)pineTitle=String(kw.title);
-if(kw&&kw.shorttitle&&!pineTitle)pineTitle=String(kw.shorttitle);
-overlayMode=(kw&&kw.overlay!==undefined)?!!kw.overlay:false;
-return null;
-};
-const applySeriesOffset=(arr,off)=>{
-const k=Math.round(Number(off)||0);
-if(!k)return arr;
-const out=new Array(len).fill(null);
-for(let i=0;i<len;i++){
-const dst=i + k;
-if(dst>=0&&dst<len)out[dst]=arr[i];
-}
-return mkSer(out);
-};
-const handlePlot=(pos,kw)=>{
-const rawSrc=pos[0]!==undefined?pos[0]:kw.series;
-if(rawSrc===undefined||rawSrc===null)return null;
-let series=toSer(rawSrc);
-const title=String(kw.title??pos[1]??"");
-const rawCol=kw.color!==undefined?kw.color:pos[2];
-const width=Math.max(1,Math.min(4,Math.round(Number(kw.linewidth??pos[3]??2)||2)));
-const transp=Number(kw.transp??0)||0;
-const offset=Math.round(Number(valAt(kw.offset??0,len - 1))||0);
-let rawStyle=kw.style!==undefined?kw.style:(pos[4]??"solid");
-if(rawStyle===scope.line)rawStyle="solid";
-else if(rawStyle===scope.cross)rawStyle="circles";
-const styleVal=String(rawStyle||"solid").toLowerCase();
-const isHist=styleVal==="histogram"||styleVal==="columns";
-const isDots=styleVal==="circles"||styleVal==="cross";
-const isStep=styleVal==="stepline"||styleVal==="stepline_diamond";
-const lineStyle=styleVal==="dashed"?"dashed":styleVal==="dotted"?"dotted":"solid";
-let colorsArr=null;
-if(isSer(rawCol)){
-const mapped=rawCol.map(c=>(typeof c==="string"&&c.trim())?pineNormColor(c,null,transp):null);
-if(mapped.some(Boolean)){
-colorsArr=mapped;
-series=mkSer(series.map((v,i)=>colorsArr[i]===null?null:v));
-}
-}
-const col=pineNormColor(rawCol,"#38bdf8",transp);
-if(offset!==0){
-series=applySeriesOffset(series,offset);
-if(colorsArr)colorsArr=applySeriesOffset(colorsArr,offset);
-}
-const validVals=series.filter(v=>typeof v==="number"&&Number.isFinite(v));
-if(!validVals.length)return series;
-let useSubPane=!overlayMode;
-if(overlayMode){
-const lastC=env.close[len - 1]||1;
-if(validVals.length>5&&lastC>15){
-const mx=Math.max(...validVals.map(Math.abs));
-const mn=Math.min(...validVals);
-if(isHist||(mx<=100&&mn>=-100&&mx<lastC*0.15))useSubPane=true;
-}
-}
-plotsAdded++;drawCallsCount++;
-const opts={title,color:col,width,style:lineStyle,dots:isDots,step:isStep,colors:colorsArr};
-if(useSubPane){
-if(isHist)env.histPane(series,{title,upColor:"rgba(16,185,129,0.55)",downColor:"rgba(244,63,94,0.55)",colors:colorsArr});
-else env.plotPane(series,opts);
-}else{
-env.plot(series,opts);
-}
-return series;
-};
-const handlePlotShape=(pos,kw)=>{
-drawCallsCount++;
-const rawCond=pos[0]!==undefined?pos[0]:kw.series;
-if(rawCond===undefined||rawCond===null)return null;
-const cond=toSer(rawCond);
-const title=String(kw.title??pos[1]??"");
-const style=String(kw.style??pos[2]??"labelup").toLowerCase();
-const loc=String(kw.location??pos[3]??"").toLowerCase();
-const text=String(kw.text??kw.char??title??"");
-const isDown=loc.includes("above")||loc.includes("top")||style.includes("down")||/sell|short|bear|بيع/i.test(text + " " + title);
-const rawCol=kw.color!==undefined?kw.color:pos[4];
-const fallbackCol=isDown?"#f43f5e":"#10b981";
-const position=isDown?"aboveBar":"belowBar";
-const shape=isDown?"arrowDown":"arrowUp";
-const label=text||(isDown?"SELL":"BUY");
-for(let i=0;i<len;i++){
-const cVal=cond[i];
-const truthy=cVal!==null&&cVal!==undefined&&cVal!==false&&cVal!==0&&!(typeof cVal==="number"&&!Number.isFinite(cVal));
-if(truthy&&(!activeCondMask||activeCondMask[i])){
-const col=pineNormColor(isSer(rawCol)?rawCol[i]:rawCol,fallbackCol);
-env.mark(i,{position,color:col,shape,text:label});
-signalsAdded++;
-}
-}
-return null;
-};
-const handleHline=(pos,kw)=>{
-const rawP=pos[0]!==undefined?pos[0]:kw.price;
-const price=Number(valAt(rawP,len - 1));
-if(!Number.isFinite(price))return null;
-const title=String(kw.title??pos[1]??"");
-const col=pineNormColor(kw.color??pos[2],"#94a3b8");
-const st=String(kw.linestyle??pos[3]??"dashed");
-const style=st.includes("dot")?"dotted":st.includes("solid")?"solid":"dashed";
-linesAdded++;
-if(overlayMode)env.hline(price,{title,color:col,style,width:1});
-else env.hlinePane(price,{title,color:col,style});
-return price;
-};
-const pineLabels=[],pineLines=[],pineBoxes=[];
-const handleLabelNew=(pos,kw)=>{
-drawCallsCount++;
-const xVal=kw.x!==undefined?kw.x:pos[0];
-const yVal=kw.y!==undefined?kw.y:pos[1];
-const txtVal=kw.text!==undefined?kw.text:pos[2];
-const colVal=kw.color!==undefined?kw.color:(kw.textcolor??pos[5]);
-const styleVal=String(kw.style??pos[4]??"").toLowerCase();
-const addLbl=(barIdx,y,txt,c)=>{
-const obj={__pineObj:"label",deleted:false,x:Math.round(Number(barIdx)),y:Number(y),text:String(txt??"").trim(),color:c,style:styleVal};
-pineLabels.push(obj);
-return obj;
-};
-if(activeCondMask){
-const hits=[];
-for(let i=0;i<len;i++){
-if(activeCondMask[i])hits.push({x:valAt(xVal,i)??i,y:valAt(yVal,i),txt:valAt(txtVal,i),c:valAt(colVal,i)});
-}
-let lastObj=null;
-hits.slice(-8).forEach(hit=>{lastObj=addLbl(hit.x,hit.y,hit.txt,hit.c);});
-return lastObj||{__pineObj:"label",deleted:true};
-}
-const i=valAt(xVal,len - 1);
-return addLbl(i??(len - 1),valAt(yVal,len - 1),valAt(txtVal,len - 1),valAt(colVal,len - 1));
-};
-const handleLineNew=(pos,kw)=>{
-drawCallsCount++;
-const y1Val=kw.y1!==undefined?kw.y1:pos[1];
-const y2Val=kw.y2!==undefined?kw.y2:pos[3];
-const colVal=kw.color!==undefined?kw.color:pos[6];
-const stVal=String(kw.style??pos[7]??"dashed");
-const style=stVal.includes("dot")?"dotted":stVal.includes("solid")?"solid":"dashed";
-const addLn=(y,c)=>{
-const obj={__pineObj:"line",deleted:false,y:Number(y),color:c,style};
-pineLines.push(obj);
-return obj;
-};
-if(activeCondMask){
-const hits=[];
-for(let i=0;i<len;i++){
-if(activeCondMask[i])hits.push({y:valAt(y1Val,i)??valAt(y2Val,i),c:valAt(colVal,i)});
-}
-let lastObj=null;
-hits.slice(-6).forEach(hit=>{lastObj=addLn(hit.y,hit.c);});
-return lastObj||{__pineObj:"line",deleted:true};
-}
-return addLn(valAt(y1Val,len - 1)??valAt(y2Val,len - 1),valAt(colVal,len - 1));
-};
-const handleBoxNew=(pos,kw)=>{
-drawCallsCount++;
-const topV=kw.top!==undefined?kw.top:pos[1];
-const botV=kw.bottom!==undefined?kw.bottom:pos[3];
-const colV=kw.border_color??kw.bgcolor??"#38bdf8";
-const addBx=(hi,lo,c)=>{
-const obj={__pineObj:"box",deleted:false,top:Number(hi),bottom:Number(lo),color:c};
-pineBoxes.push(obj);
-return obj;
-};
-if(activeCondMask){
-const hits=[];
-for(let i=0;i<len;i++)if(activeCondMask[i])hits.push({hi:valAt(topV,i),lo:valAt(botV,i),c:valAt(colV,i)});
-let lastObj=null;
-hits.slice(-4).forEach(hit=>{lastObj=addBx(hit.hi,hit.lo,hit.c);});
-return lastObj||{__pineObj:"box",deleted:true};
-}
-return addBx(valAt(topV,len - 1),valAt(botV,len - 1),valAt(colV,len - 1));
-};
-const noopSpecial={__pineSpecial:()=>null};
-const strategyNS={
-long:"long",short:"short",position_size:mkSer(new Array(len).fill(0)),
-opentrades:0,closedtrades:0,equity:100000,netprofit:0,
-percent_of_equity:"percent_of_equity",cash:"cash",fixed:"fixed",
-entry:{
-__pineSpecial:(pos,kw)=>{
-drawCallsCount++;
-const id=String(pos[0]||kw.id||"");
-const dir=String(pos[1]||kw.direction||"long").toLowerCase();
-const label=String(kw.comment||id||(dir==="short"?"SELL":"BUY"));
-const whenSer=kw.when!==undefined?toSer(kw.when):null;
-if(!whenSer&&!activeCondMask)return null;
-const isShort=dir==="short";
-for(let i=0;i<len;i++){
-const ok=(whenSer?!!whenSer[i]:true)&&(activeCondMask?!!activeCondMask[i]:true);
-if(ok){
-env.mark(i,{
-position:isShort?"aboveBar":"belowBar",
-color:isShort?"#f43f5e":"#10b981",
-shape:isShort?"arrowDown":"arrowUp",
-text:label,
-_fromStrategy:true
-});
-signalsAdded++;
-}
-}
-return null;
-}
-},
-close:noopSpecial,close_all:noopSpecial,exit:noopSpecial,order:noopSpecial,cancel:noopSpecial,
-risk:{
-allow_entry_in:noopSpecial,
-max_drawdown:noopSpecial,
-max_intraday_loss:noopSpecial,
-max_position_size:noopSpecial,
-max_intraday_filled_orders:noopSpecial
-}
-};
-const makePineArr=(sz=0,v=null)=>{
-const a=new Array(Math.max(0,Math.round(Number(sz)||0))).fill(v);
-a.__pineArr=true;
-return a;
-};
-const arrayNS={
-new:makePineArr,new_float:makePineArr,new_int:(sz=0,v=0)=>makePineArr(sz,v),
-new_bool:(sz=0,v=false)=>makePineArr(sz,v),new_string:(sz=0,v="")=>makePineArr(sz,v),
-new_color:makePineArr,new_line:(sz=0,v=null)=>makePineArr(sz,v),new_label:(sz=0,v=null)=>makePineArr(sz,v),new_box:(sz=0,v=null)=>makePineArr(sz,v),
-from:(...items)=>{const a=[...items];a.__pineArr=true;return a;},
-push:(a,v)=>{if(Array.isArray(a))a.push(v);return null;},
-unshift:(a,v)=>{if(Array.isArray(a))a.unshift(v);return null;},
-pop:(a)=>(Array.isArray(a)?a.pop():null),
-shift:(a)=>(Array.isArray(a)?a.shift():null),
-get:(a,idx)=>{if(!Array.isArray(a))return null;const i=Math.round(Number(idx)||0);return(i>=0&&i<a.length)?(a[i]??null):null;},
-set:(a,idx,v)=>{if(Array.isArray(a)){const i=Math.round(Number(idx)||0);if(i>=0&&i<2000)a[i]=v;}return null;},
-insert:(a,idx,v)=>{if(Array.isArray(a))a.splice(Math.max(0,Math.round(Number(idx)||0)),0,v);return null;},
-remove:(a,idx)=>{if(!Array.isArray(a))return null;const i=Math.round(Number(idx)||0);return(i>=0&&i<a.length)?a.splice(i,1)[0]:null;},
-includes:(a,v)=>(Array.isArray(a)?a.includes(v):false),
-indexof:(a,v)=>(Array.isArray(a)?a.indexOf(v):-1),
-lastindexof:(a,v)=>(Array.isArray(a)?a.lastIndexOf(v):-1),
-copy:(a)=>{const c=Array.isArray(a)?a.slice():[];c.__pineArr=true;return c;},
-slice:(a,s=0,e)=>{const c=Array.isArray(a)?a.slice(Math.round(Number(s)||0),e!=null?Math.round(Number(e)):undefined):[];c.__pineArr=true;return c;},
-fill:(a,v,s=0,e)=>{if(Array.isArray(a))a.fill(v,Math.round(Number(s)||0),e!=null?Math.round(Number(e)):undefined);return null;},
-sort:(a,ord="asc")=>{if(Array.isArray(a)){const desc=String(ord||"").toLowerCase().includes("desc");a.sort((x,y)=>desc?((Number(y)||0)-(Number(x)||0)):((Number(x)||0)-(Number(y)||0)));}return null;},
-reverse:(a)=>{if(Array.isArray(a))a.reverse();return null;},
-first:(a)=>(Array.isArray(a)&&a.length?a[0]:null),
-last:(a)=>(Array.isArray(a)&&a.length?a[a.length - 1]:null),
-size:(a)=>(Array.isArray(a)?a.length:0),
-clear:(a)=>{if(Array.isArray(a))a.length=0;return null;},
-sum:(a)=>(Array.isArray(a)?a.reduce((s,x)=>s +(Number(x)||0),0):0),
-avg:(a)=>(Array.isArray(a)&&a.length?a.reduce((s,x)=>s +(Number(x)||0),0)/ a.length:null),
-max:(a)=>{if(!Array.isArray(a)||!a.length)return null;const f=a.filter(x=>Number.isFinite(x));return f.length?Math.max(...f):null;},
-min:(a)=>{if(!Array.isArray(a)||!a.length)return null;const f=a.filter(x=>Number.isFinite(x));return f.length?Math.min(...f):null;}
-};
-const calcHeikinAshi=()=>{
-const haO=new Array(len),haH=new Array(len),haL=new Array(len),haC=new Array(len);
-for(let i=0;i<len;i++){
-haC[i]=(env.open[i]+ env.high[i]+ env.low[i]+ env.close[i])/ 4;
-haO[i]=i===0?(env.open[i]+ env.close[i])/ 2:(haO[i - 1]+ haC[i - 1])/ 2;
-haH[i]=Math.max(env.high[i],haO[i],haC[i]);
-haL[i]=Math.min(env.low[i],haO[i],haC[i]);
-}
-return{__ha:true,open:mkSer(haO),high:mkSer(haH),low:mkSer(haL),close:mkSer(haC)};
-};
-const handleSecurity=(pos,kw)=>{
-const symObj=pos[0];
-const exprVal=pos[2]!==undefined?pos[2]:(kw.expression!==undefined?kw.expression:scope.close);
-if(symObj&&symObj.__ha){
-if(exprVal===scope.open)return symObj.open;
-if(exprVal===scope.high)return symObj.high;
-if(exprVal===scope.low)return symObj.low;
-return symObj.close;
-}
-return exprVal;
-};
-const handleBarcolor=(pos,kw)=>{
-drawCallsCount++;
-const rawCol=pos[0]!==undefined?pos[0]:kw.color;
-if(rawCol===undefined||rawCol===null)return null;
-if(isSer(rawCol)){
-const arr=new Array(len).fill(null);
-for(let i=0;i<len;i++){
-if(typeof rawCol[i]==="string"&&rawCol[i].trim()){
-arr[i]=pineNormColor(rawCol[i],null);
-if(arr[i])barColorsCount++;
-}
-}
-env.barcolor(arr);
-}else if(typeof rawCol==="string"&&rawCol.trim()){
-const col=pineNormColor(rawCol,null);
-if(col){env.barcolor(col);barColorsCount +=len;}
-}
-return null;
-};
-const scope=Object.create(null);
-scope.open=mkSer(env.open.slice());
-scope.high=mkSer(env.high.slice());
-scope.low=mkSer(env.low.slice());
-scope.close=mkSer(env.close.slice());
-scope.volume=mkSer(env.volume.slice());
-scope.time=mkSer(env.time.map(t=>typeof t==="number"?t*1000:Date.parse(String(t)+ "T00:00:00Z")));
-scope.timestamp=(y,m=1,d=1,h=0,mn=0,s=0)=>{
-if(typeof y==="string"){const p=Date.parse(y);return Number.isFinite(p)?p:0;}
-return Date.UTC(Number(y)||2000,(Number(m)||1)- 1,Number(d)||1,Number(h)||0,Number(mn)||0,Number(s)||0);
-};
-scope.hl2=mkSer(env.high.map((h,i)=>(h + env.low[i])/ 2));
-scope.hlc3=mkSer(env.high.map((h,i)=>(h + env.low[i]+ env.close[i])/ 3));
-scope.ohlc4=mkSer(env.high.map((h,i)=>(env.open[i]+ h + env.low[i]+ env.close[i])/ 4));
-scope.hlcc4=mkSer(env.high.map((h,i)=>(h + env.low[i]+ 2*env.close[i])/ 4));
-scope.bar_index=mkSer(Array.from({length:len},(_,i)=>i));
-scope.n=scope.bar_index;
-scope.tr=trSeries;
-scope.true=true;
-scope.false=false;
-scope.ta=taNS;
-scope.math=mathNS;
-scope.color=colorNS;
-scope.input=inputNS;
-scope.strategy=strategyNS;
-scope.array=arrayNS;
-scope.ticker={heikinashi:()=>calcHeikinAshi(),renko:()=>({}),new:()=>"EGX:" + state.ticker};
-scope.heikinashi=()=>calcHeikinAshi();
-scope.request={security:{__pineSpecial:handleSecurity},security_lower_tf:{__pineSpecial:handleSecurity}};
-scope.label={
-new:{__pineSpecial:handleLabelNew},
-delete:{__pineSpecial:(pos)=>{if(pos[0]&&pos[0].__pineObj==="label")pos[0].deleted=true;return null;}},
-set_xy:{__pineSpecial:(pos)=>{if(pos[0]&&pos[0].__pineObj==="label"){pos[0].x=Math.round(Number(valAt(pos[1],len - 1)));pos[0].y=Number(valAt(pos[2],len - 1));}return null;}},
-set_text:{__pineSpecial:(pos)=>{if(pos[0]&&pos[0].__pineObj==="label")pos[0].text=String(valAt(pos[1],len - 1)??"").trim();return null;}},
-set_color:{__pineSpecial:(pos)=>{if(pos[0]&&pos[0].__pineObj==="label")pos[0].color=valAt(pos[1],len - 1);return null;}},
-set_textcolor:{__pineSpecial:(pos)=>{if(pos[0]&&pos[0].__pineObj==="label"&&!pos[0].color)pos[0].color=valAt(pos[1],len - 1);return null;}},
-style_label_up:"label_up",style_label_down:"label_down",style_label_left:"label_left",style_label_right:"label_right",
-style_triangleup:"triangleup",style_triangledown:"triangledown",style_none:"none",style_circle:"circle",style_diamond:"diamond"
-};
-scope.line={
-new:{__pineSpecial:handleLineNew},
-delete:{__pineSpecial:(pos)=>{if(pos[0]&&pos[0].__pineObj==="line")pos[0].deleted=true;return null;}},
-set_x1:noopSpecial,set_x2:noopSpecial,
-set_y1:{__pineSpecial:(pos)=>{if(pos[0]&&pos[0].__pineObj==="line")pos[0].y=Number(valAt(pos[1],len - 1));return null;}},
-set_y2:{__pineSpecial:(pos)=>{if(pos[0]&&pos[0].__pineObj==="line")pos[0].y=Number(valAt(pos[1],len - 1));return null;}},
-set_xy1:{__pineSpecial:(pos)=>{if(pos[0]&&pos[0].__pineObj==="line")pos[0].y=Number(valAt(pos[2],len - 1));return null;}},
-set_xy2:{__pineSpecial:(pos)=>{if(pos[0]&&pos[0].__pineObj==="line")pos[0].y=Number(valAt(pos[2],len - 1));return null;}},
-set_color:{__pineSpecial:(pos)=>{if(pos[0]&&pos[0].__pineObj==="line")pos[0].color=valAt(pos[1],len - 1);return null;}},
-set_style:noopSpecial,set_width:noopSpecial,
-style_solid:"solid",style_dashed:"dashed",style_dotted:"dotted",style_arrow_left:"solid",style_arrow_right:"solid"
-};
-scope.box={
-new:{__pineSpecial:handleBoxNew},
-delete:{__pineSpecial:(pos)=>{if(pos[0]&&pos[0].__pineObj==="box")pos[0].deleted=true;return null;}},
-set_left:noopSpecial,set_right:noopSpecial,
-set_top:{__pineSpecial:(pos)=>{if(pos[0]&&pos[0].__pineObj==="box")pos[0].top=Number(valAt(pos[1],len - 1));return null;}},
-set_bottom:{__pineSpecial:(pos)=>{if(pos[0]&&pos[0].__pineObj==="box")pos[0].bottom=Number(valAt(pos[1],len - 1));return null;}},
-set_bgcolor:{__pineSpecial:(pos)=>{if(pos[0]&&pos[0].__pineObj==="box")pos[0].color=valAt(pos[1],len - 1);return null;}},
-set_border_color:{__pineSpecial:(pos)=>{if(pos[0]&&pos[0].__pineObj==="box")pos[0].color=valAt(pos[1],len - 1);return null;}}
-};
-scope.table={new:noopSpecial,cell:noopSpecial,delete:noopSpecial,clear:noopSpecial,merge_cells:noopSpecial};
-scope.xloc={bar_index:"bar_index",bar_time:"bar_time"};
-scope.yloc={price:"price",abovebar:"abovebar",belowbar:"belowbar"};
-scope.extend={none:"none",left:"left",right:"right",both:"both"};
-scope.display={all:"all",none:"none",pane:"pane",data_window:"data_window",status_line:"status_line",price_scale:"price_scale"};
-scope.position={top_right:"tr",top_left:"tl",top_center:"tc",bottom_right:"br",bottom_left:"bl",bottom_center:"bc",middle_right:"mr",middle_left:"ml"};
-scope.shape={
-labelup:"labelup",labeldown:"labeldown",triangleup:"triangleup",triangledown:"triangledown",
-arrowup:"arrowup",arrowdown:"arrowdown",circle:"circle",cross:"cross",xcross:"xcross",
-diamond:"diamond",flag:"flag",square:"square"
-};
-scope.location={belowbar:"belowbar",abovebar:"abovebar",top:"top",bottom:"bottom",absolute:"absolute"};
-scope.size={auto:"auto",tiny:"tiny",small:"small",normal:"normal",large:"large",huge:"huge"};
-scope.plot=Object.assign({__pineSpecial:handlePlot},{
-style_line:"solid",style_linebr:"solid",style_stepline:"stepline",style_stepline_diamond:"stepline",
-style_histogram:"histogram",style_columns:"columns",style_area:"area",style_areabr:"area",
-style_circles:"circles",style_cross:"cross"
-});
-scope.hline=Object.assign({__pineSpecial:handleHline},{style_dashed:"dashed",style_dotted:"dotted",style_solid:"solid"});
-scope.barstate={islast:true,isconfirmed:true,isrealtime:true,isfirst:false,ishistory:false,isnew:true};
-scope.syminfo={ticker:state.ticker,tickerid:"EGX:" + state.ticker,mintick:0.01,pointvalue:1,currency:"EGP",prefix:"EGX",root:state.ticker,type:"stock"};
-scope.timeframe={
-period:state.tf,multiplier:parseInt(state.tf,10)||1,
-isdaily:state.tf==="D",isweekly:state.tf==="W",ismonthly:false,isdwm:state.tf==="D"||state.tf==="W",
-isintraday:["5","15","60","240"].includes(state.tf),isminutes:["5","15","60","240"].includes(state.tf),isseconds:false,
-in_seconds:()=>({"5":300,"15":900,"60":3600,"240":14400,"D":86400,"W":604800}[state.tf]||86400)
-};
-scope.str={
-tostring:(x)=>String(valAt(x,len - 1)??""),
-tonumber:(x)=>{const n=Number(valAt(x,len - 1));return Number.isFinite(n)?n:null;},
-length:(x)=>String(valAt(x,len - 1)??"").length,
-contains:(a,b)=>String(valAt(a,len - 1)??"").includes(String(valAt(b,len - 1)??"")),
-upper:(x)=>String(valAt(x,len - 1)??"").toUpperCase(),
-lower:(x)=>String(valAt(x,len - 1)??"").toLowerCase(),
-format:(f,...args)=>String(f||"").replace(/\{(\d+)\}/g,(_,k)=>String(valAt(args[Number(k)],len - 1)??""))
-};
-scope.format={inherit:"inherit",price:"price",volume:"volume",percent:"percent",mintick:"mintick"};
-scope.order={ascending:"asc",descending:"desc"};
-scope.alert=Object.assign({__pineSpecial:()=>null},{freq_once_per_bar:"bar",freq_once_per_bar_close:"close",freq_all:"all"});
-Object.assign(scope,{
-study:{__pineSpecial:handleMeta},indicator:{__pineSpecial:handleMeta},strategy:Object.assign({__pineSpecial:handleMeta},strategyNS),
-plotshape:{__pineSpecial:handlePlotShape},plotchar:{__pineSpecial:handlePlotShape},
-bgcolor:noopSpecial,barcolor:{__pineSpecial:handleBarcolor},fill:noopSpecial,alertcondition:noopSpecial,
-plotcandle:noopSpecial,plotbar:noopSpecial,
-security:{__pineSpecial:handleSecurity},
-nz:(x,rep=0)=>mapBin(x,rep,(a,b)=>isNa(a)?b:a),
-fixnan:pineFixnan,
-iff:(cond,a,b)=>{
-if(!isSer(cond)&&!isSer(a)&&!isSer(b))return cond?a:b;
-const out=new Array(len);
-for(let i=0;i<len;i++)out[i]=valAt(cond,i)?valAt(a,i):valAt(b,i);
-return mkSer(out);
-},
-float:(x)=>mapUn(x,v=>isNa(v)?null:Number(v)),
-int:(x)=>mapUn(x,v=>isNa(v)?null:Math.trunc(Number(v))),
-bool:(x)=>mapUn(x,v=>!!v),
-tostring:(x)=>String(valAt(x,len - 1)??""),
-green:colorNS.green,lime:colorNS.lime,red:colorNS.red,blue:colorNS.blue,
-orange:colorNS.orange,yellow:colorNS.yellow,purple:colorNS.purple,fuchsia:colorNS.fuchsia,
-white:colorNS.white,black:colorNS.black,gray:colorNS.gray,silver:colorNS.silver,
-aqua:colorNS.aqua,teal:colorNS.teal,maroon:colorNS.maroon,navy:colorNS.navy,olive:colorNS.olive,
-histogram:"histogram",columns:"columns",circles:"circles",area:"area",
-stepline:"stepline",linebr:"solid",areabr:"solid",
-solid:"solid",dashed:"dashed",dotted:"dotted",
-resolution:"resolution",integer:"integer",source:"source",session:"session",
-period:state.tf,interval:state.tf,tickerid:"EGX:" + state.ticker,
-sma:taNS.sma,ema:taNS.ema,rma:taNS.rma,wma:taNS.wma,swma:taNS.swma,vwma:taNS.vwma,hma:taNS.hma,alma:taNS.alma,linreg:taNS.linreg,
-rsi:taNS.rsi,mfi:taNS.mfi,atr:taNS.atr,sar:taNS.sar,cci:taNS.cci,cmo:taNS.cmo,tsi:taNS.tsi,stoch:taNS.stoch,stdev:taNS.stdev,dev:taNS.dev,wpr:taNS.wpr,
-highest:taNS.highest,lowest:taNS.lowest,highestbars:taNS.highestbars,lowestbars:taNS.lowestbars,
-vwap:vwapSeries,macd:taNS.macd,bb:taNS.bb,bbw:taNS.bbw,kc:taNS.kc,supertrend:taNS.supertrend,dmi:taNS.dmi,
-crossover:taNS.crossover,crossunder:taNS.crossunder,cross:taNS.cross,change:taNS.change,mom:taNS.mom,roc:taNS.roc,
-rising:taNS.rising,falling:taNS.falling,barssince:taNS.barssince,valuewhen:taNS.valuewhen,
-pivothigh:taNS.pivothigh,pivotlow:taNS.pivotlow,cum:taNS.cum,percentrank:taNS.percentrank,
-abs:mathNS.abs,round:mathNS.round,floor:mathNS.floor,ceil:mathNS.ceil,
-sqrt:mathNS.sqrt,pow:mathNS.pow,max:mathNS.max,min:mathNS.min,avg:mathNS.avg,sum:mathNS.sum,
-log:mathNS.log,log10:mathNS.log10,exp:mathNS.exp,sign:mathNS.sign
+const importedLibs=[];
+code=code.replace(/^[ \t]*import\s+([A-Za-z_][\w./]*)\s+as\s+([a-zA-Z_]\w*).*$/gm,(_,libPath,alias)=>{
+importedLibs.push({libPath,alias});
+return "";
 });
 const stripLineComment=(line)=>{
-let inS=null;
+let q=null;
 for(let i=0;i<line.length;i++){
 const c=line[i];
-if(inS){if(c==="\\"){i++;continue;}if(c===inS)inS=null;continue;}
-if(c==='"'||c==="'"){inS=c;continue;}
-if(c==="/"&&line[i + 1]==="/")return line.slice(0,i);
+if(q){if(c==="\\"){i++;continue;}if(c===q)q=null;continue;}
+if(c==='"'||c==="'"){q=c;continue;}
+if(c==="/"&&line[i+1]==="/")return line.slice(0,i);
 }
 return line;
 };
 const countDelims=(s)=>{
-let inS=null,p=0,b=0;
+let q=null,p=0,b=0;
 for(let i=0;i<s.length;i++){
 const c=s[i];
-if(inS){if(c==="\\"){i++;continue;}if(c===inS)inS=null;continue;}
-if(c==='"'||c==="'"){inS=c;continue;}
+if(q){if(c==="\\"){i++;continue;}if(c===q)q=null;continue;}
+if(c==='"'||c==="'"){q=c;continue;}
 if(c==="(")p++;else if(c===")")p--;
 else if(c==="[")b++;else if(c==="]")b--;
 }
 return{p,b};
 };
-const splitTopLevelCommaStmts=(lineText)=>{
-const parts=[];
-let start=0,inS=null,p=0,b=0;
-for(let i=0;i<lineText.length;i++){
-const c=lineText[i];
-if(inS){if(c==="\\"){i++;continue;}if(c===inS)inS=null;continue;}
-if(c==='"'||c==="'"){inS=c;continue;}
+const splitTopLevelCommaStmts=(txt)=>{
+const parts=[];let start=0,q=null,p=0,b=0;
+for(let i=0;i<txt.length;i++){
+const c=txt[i];
+if(q){if(c==="\\"){i++;continue;}if(c===q)q=null;continue;}
+if(c==='"'||c==="'"){q=c;continue;}
 if(c==="(")p++;else if(c===")")p--;
 else if(c==="[")b++;else if(c==="]")b--;
 else if(c===","&&p===0&&b===0){
-const left=lineText.slice(start,i).trim();
-const right=lineText.slice(i + 1).trim();
-if(left&&right&&/^(?:(?:var|varip|int|float|bool|string|color)\s+)?[a-zA-Z_]\w*\s*(?::?=)(?!=)/.test(right)){
-parts.push(left);
-start=i + 1;
+const right=txt.slice(i+1).trim();
+if(/^(?:(?:var|varip|int|float|bool|string|color)\s+)?[a-zA-Z_]\w*\s*(?::?=)(?!=)/.test(right)){
+const left=txt.slice(start,i).trim();
+if(left)parts.push(left);
+start=i+1;
 }
 }
 }
-const tail=lineText.slice(start).trim();
+const tail=txt.slice(start).trim();
 if(tail)parts.push(tail);
-return parts.length?parts:[lineText];
+return parts.length?parts:[txt];
 };
-const cleanBlockComments=code.replace(/\/\*[\s\S]*?\*\//g,"");
-const rawLines=cleanBlockComments.replace(/\r\n?/g,"\n").split("\n");
+const rawLines=code.replace(/\/\*[\s\S]*?\*\//g,"").replace(/\r\n?/g,"\n").split("\n");
 const logicalLines=[];
-let curBuf="",curIndent=0,parenDepth=0,brackDepth=0;
-const pushLogical=(ind,txt)=>{
-const trimmedTxt=txt.trim();
-if(!trimmedTxt||/^(?:import|type|method|enum)\b/.test(trimmedTxt))return;
-for(const sub of splitTopLevelCommaStmts(trimmedTxt))logicalLines.push({indent:ind,text:sub});
+const udtDefs=Object.create(null);
+const enumDefs=Object.create(null);
+const methodNames=new Set();
+let curBuf="",curIndent=0,pD=0,bD=0;
+const isBlockHeader=(txt)=>/^(?:if\b|else\b|for\b|while\b|switch\b|type\b|enum\b|export\s+type\b|export\s+enum\b)/.test(txt)||/=>\s*$/.test(txt)||/=\s*(?:if|switch|for|while)\b/.test(txt);
+const flushBuf=()=>{
+if(!curBuf)return;
+const t=curBuf.trim();
+if(t){
+for(const sub of splitTopLevelCommaStmts(t))logicalLines.push({indent:curIndent,text:sub});
+}
+curBuf="";pD=0;bD=0;
 };
-const isBlockHeader=(txt)=>/^(?:if\b|else\b|for\b|while\b|switch\b)/.test(txt)||/=>\s*$/.test(txt)||/=\s*(?:if|switch|for|while)\b/.test(txt);
-for(let li=0;li<rawLines.length;li++){
-const clean=stripLineComment(rawLines[li]);
-const trimmed=clean.trim();
+for(const rl of rawLines){
+const clean=stripLineComment(rl),trimmed=clean.trim();
 if(!trimmed)continue;
-const indent=clean.match(/^[\t ]*/)[0].replace(/\t/g,"    ").length;
-const prevEndsCont=/(?:(?:\band|\bor)\b|[?:+\-*/,]|:=|==|!=|<=|>=|(?<![!<>=])=(?![=>]))\s*$/.test(curBuf);
-const curStartsCont=/^(?:(?:and|or)\b|[?:+\-*/,\)\]])/.test(trimmed);
-const wrappedCont=curBuf&&indent>curIndent&&!isBlockHeader(curBuf)&&!/^(?:var|varip|int|float|bool|string|color)\s+/.test(trimmed)&&!/^[a-zA-Z_]\w*\s*(?::?=)(?!=)/.test(trimmed);
-if(curBuf&&(parenDepth>0||brackDepth>0||curStartsCont||prevEndsCont||wrappedCont)){
-curBuf +=" " + trimmed;
-const d=countDelims(trimmed);
-parenDepth +=d.p;brackDepth +=d.b;
+const ind=clean.match(/^[\t ]*/)[0].replace(/\t/g,"    ").length;
+const prevCont=/(?:(?:\band|\bor)\b|[?:+\-*/,]|:=|==|!=|<=|>=|(?<![!<>=])=(?![=>]))\s*$/.test(curBuf);
+const curCont=/^(?:(?:and|or)\b|[?:+\-*/,\)\]])/.test(trimmed);
+const wrapped=curBuf&&ind>curIndent&&!isBlockHeader(curBuf)&&!/^(?:var|varip|int|float|bool|string|color|line|label|box|table|method|export)\s+/.test(trimmed)&&!/^[a-zA-Z_]\w*\s*(?::?=)(?!=)/.test(trimmed)&&!/^\[/.test(trimmed);
+if(curBuf&&(pD>0||bD>0||curCont||prevCont||wrapped)){
+curBuf+=" "+trimmed;
+const d=countDelims(trimmed);pD+=d.p;bD+=d.b;
 }else{
-if(curBuf)pushLogical(curIndent,curBuf);
-curBuf=trimmed;
-curIndent=indent;
-const d=countDelims(trimmed);
-parenDepth=d.p;brackDepth=d.b;
+flushBuf();
+curBuf=trimmed;curIndent=ind;
+const d=countDelims(trimmed);pD=d.p;bD=d.b;
 }
 }
-if(curBuf)pushLogical(curIndent,curBuf);
+flushBuf();
+const filteredLines=[];
+for(let i=0;i<logicalLines.length;i++){
+const ln=logicalLines[i];
+const tm=ln.text.match(/^(?:export\s+)?type\s+([a-zA-Z_]\w*)/);
+if(tm){
+const fields=[];
+while(i+1<logicalLines.length&&logicalLines[i+1].indent>ln.indent){
+i++;
+const fm=logicalLines[i].text.match(/^(?:(?:series|simple|const)\s+)?(?:[a-zA-Z_][\w.<>\[\]]*\s+)?([a-zA-Z_]\w*)(?:\s*=\s*(.+))?$/);
+if(fm)fields.push({name:fm[1],def:fm[2]?fm[2].trim():null});
+}
+udtDefs[tm[1]]=fields;
+continue;
+}
+const em=ln.text.match(/^(?:export\s+)?enum\s+([a-zA-Z_]\w*)/);
+if(em){
+const obj=Object.create(null);
+while(i+1<logicalLines.length&&logicalLines[i+1].indent>ln.indent){
+i++;
+const m=logicalLines[i].text.match(/^([a-zA-Z_]\w*)(?:\s*=\s*["']([^"']*)["'])?/);
+if(m)obj[m[1]]=m[2]||m[1];
+}
+enumDefs[em[1]]=obj;
+continue;
+}
+const mm=ln.text.match(/^(?:export\s+)?method\s+([a-zA-Z_]\w*)\s*\(([^)]*)\)\s*=>\s*(.*)$/);
+if(mm){
+methodNames.add(mm[1]);
+filteredLines.push({indent:ln.indent,text:`${mm[1]}(${mm[2]}) => ${mm[3]}`});
+continue;
+}
+filteredLines.push(ln);
+}
 const tokenizePine=(src)=>{
-const toks=[];
-let i=0,n=src.length;
+const toks=[];let i=0,n=src.length;
 while(i<n){
 const c=src[i];
 if(/\s/.test(c)){i++;continue;}
 if(c==='"'||c==="'"){
 let s="";i++;
-while(i<n&&src[i]!==c){
-if(src[i]==="\\"&&i + 1<n){s +=src[i + 1];i +=2;}
-else{s +=src[i];i++;}
+while(i<n&&src[i]!==c){if(src[i]==="\\"&&i+1<n){s+=src[i+1];i+=2;}else{s+=src[i++];}}
+i++;toks.push({t:"str",v:s});continue;
 }
-i++;
-toks.push({t:"str",v:s});
-continue;
-}
-if(c==="#"&&/[0-9a-fA-F]{6,8}/.test(src.slice(i + 1,i + 9))){
+if(c==="#"&&/[0-9a-fA-F]{6,8}/.test(src.slice(i+1,i+9))){
 const m=src.slice(i).match(/^#[0-9a-fA-F]{6,8}/);
-toks.push({t:"str",v:m[0]});
-i +=m[0].length;
-continue;
+toks.push({t:"str",v:m[0]});i+=m[0].length;continue;
 }
-if(/[0-9]/.test(c)||(c==="."&&/[0-9]/.test(src[i + 1]||""))){
+if(/[0-9]/.test(c)||(c==="."&&/[0-9]/.test(src[i+1]||""))){
 const m=src.slice(i).match(/^(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/);
-toks.push({t:"num",v:Number(m[0])});
-i +=m[0].length;
-continue;
+toks.push({t:"num",v:Number(m[0])});i+=m[0].length;continue;
 }
-const two=src.slice(i,i + 2);
-if([":=","==","!=","<=",">=","&&","||","=>","+=","-=","*=","/="].includes(two)){
-toks.push({t:"op",v:two});i +=2;continue;
+const two=src.slice(i,i+2);
+if([":=","==","!=","<=",">=","&&","||","=>","+=","-=","*=","/=","%="].includes(two)){
+toks.push({t:"op",v:two});i+=2;continue;
 }
 if("+-*/%<>=?!:,.()[]".includes(c)){toks.push({t:"op",v:c});i++;continue;}
 if(/[a-zA-Z_]/.test(c)){
 const m=src.slice(i).match(/^[a-zA-Z_][a-zA-Z0-9_]*/);
 const w=m[0];
-if(w==="and"||w==="or"||w==="not")toks.push({t:"kw",v:w});
-else toks.push({t:"id",v:w});
-i +=w.length;continue;
+toks.push({t:(w==="and"||w==="or"||w==="not")?"kw":"id",v:w});
+i+=w.length;continue;
 }
 i++;
 }
 return toks;
 };
-const evalExprAtBar=(toks,localScope,barIdx)=>{
-const scalar=barIdx!==null;
+const RESERVED_CALLS=new Set(["plot","plotshape","plotchar","plotcandle","plotbar","hline","study","indicator","strategy","bgcolor","barcolor","fill","alertcondition","alert"]);
+let nextNodeId=1;
+const parseParams=(rawStr)=>{
+const parts=rawStr.split(",").map(s=>s.trim()).filter(Boolean);
+const params=[],defToks=[];
+for(const rp of parts){
+const eqI=rp.indexOf("=");
+if(eqI!==-1){
+params.push(rp.slice(0,eqI).trim().split(/\s+/).pop());
+defToks.push(tokenizePine(rp.slice(eqI+1).trim()));
+}else{
+params.push(rp.split(/\s+/).pop());
+defToks.push(null);
+}
+}
+return{params,defToks};
+};
+const compileSwitch=(arr,startI,swExprTxt,baseInd)=>{
+const cases=[];let i=startI;
+const childInd=i<arr.length?arr[i].indent:baseInd+4;
+while(i<arr.length&&arr[i].indent>=childInd){
+if(arr[i].indent>childInd){i++;continue;}
+const lineTxt=arr[i].text;
+const cm=lineTxt.match(/^(.*?)\s*=>\s*(.*)$/);
+if(cm){
+const kTxt=cm[1].trim(),vTxt=cm[2].trim();
+i++;
+if(vTxt){
+cases.push({keyToks:kTxt?tokenizePine(kTxt):null,exprToks:tokenizePine(vTxt)});
+}else{
+const subInd=i<arr.length?arr[i].indent:childInd+4;
+const sub=subInd>childInd?compileBlock(arr,i,subInd):{nodes:[],next:i};
+cases.push({keyToks:kTxt?tokenizePine(kTxt):null,body:sub.nodes});
+i=sub.next;
+}
+}else{
+cases.push({keyToks:null,exprToks:tokenizePine(lineTxt)});
+i++;
+}
+}
+return{swToks:swExprTxt?tokenizePine(swExprTxt):null,cases,next:i};
+};
+const compileBlock=(arr,startIdx,baseIndent)=>{
+const nodes=[];let i=startIdx;
+while(i<arr.length){
+const{indent,text}=arr[i];
+if(indent<baseIndent)break;
+if(indent>baseIndent){i++;continue;}
+const nid=nextNodeId++;
+if(text==="break"){nodes.push({k:"break",id:nid});i++;continue;}
+if(text==="continue"){nodes.push({k:"continue",id:nid});i++;continue;}
+const fnDef=text.match(/^(?:export\s+)?([a-zA-Z_]\w*)\s*\(([^)]*)\)\s*=>\s*(.*)$/);
+if(fnDef){
+const{params,defToks}=parseParams(fnDef[2]);
+const inlineB=fnDef[3].trim();
+if(inlineB){nodes.push({k:"fndef",id:nid,name:fnDef[1],params,defToks,exprToks:tokenizePine(inlineB)});i++;}
+else{
+i++;
+const ci=i<arr.length?arr[i].indent:baseIndent+4;
+const sub=ci>indent?compileBlock(arr,i,ci):{nodes:[],next:i};
+nodes.push({k:"fndef",id:nid,name:fnDef[1],params,defToks,body:sub.nodes});
+i=sub.next;
+}
+continue;
+}
+const swM=text.match(/^switch(?:\s+(.*))?$/);
+if(swM&&i+1<arr.length&&arr[i+1].indent>indent){
+const sw=compileSwitch(arr,i+1,(swM[1]||"").trim(),indent);
+nodes.push({k:"switch",id:nid,swToks:sw.swToks,cases:sw.cases});
+i=sw.next;continue;
+}
+const forInM=text.match(/^for\s+(?:\[([^\]]+)\]|([a-zA-Z_]\w*))\s+in\s+(.+)$/);
+if(forInM){
+i++;
+const ci=i<arr.length?arr[i].indent:baseIndent+4;
+const sub=ci>indent?compileBlock(arr,i,ci):{nodes:[],next:i};
+nodes.push({k:"forin",id:nid,tuple:forInM[1]?forInM[1].split(",").map(s=>s.trim()):null,v:forInM[2]||null,iterToks:tokenizePine(forInM[3]),body:sub.nodes});
+i=sub.next;continue;
+}
+const forM=text.match(/^for\s+([a-zA-Z_]\w*)\s*=\s*(.+?)\s+to\s+(.+?)(?:\s+by\s+(.+))?$/);
+if(forM){
+i++;
+const ci=i<arr.length?arr[i].indent:baseIndent+4;
+const sub=ci>indent?compileBlock(arr,i,ci):{nodes:[],next:i};
+nodes.push({k:"for",id:nid,v:forM[1],fromToks:tokenizePine(forM[2]),toToks:tokenizePine(forM[3]),byToks:forM[4]?tokenizePine(forM[4]):null,body:sub.nodes});
+i=sub.next;continue;
+}
+const whileM=text.match(/^while\s+(.+)$/);
+if(whileM){
+i++;
+const ci=i<arr.length?arr[i].indent:baseIndent+4;
+const sub=ci>indent?compileBlock(arr,i,ci):{nodes:[],next:i};
+nodes.push({k:"while",id:nid,condToks:tokenizePine(whileM[1]),body:sub.nodes});
+i=sub.next;continue;
+}
+const ifM=text.match(/^if\s+(.+)$/);
+if(ifM){
+const branches=[];i++;
+let ci=i<arr.length?arr[i].indent:baseIndent+4;
+let sub=ci>indent?compileBlock(arr,i,ci):{nodes:[],next:i};
+branches.push({condToks:tokenizePine(ifM[1]),body:sub.nodes});i=sub.next;
+while(i<arr.length&&arr[i].indent===indent&&/^(?:else\s+if\s+|else\b)/.test(arr[i].text)){
+const ei=arr[i].text.match(/^else\s+if\s+(.+)$/);i++;
+ci=i<arr.length?arr[i].indent:baseIndent+4;
+sub=ci>indent?compileBlock(arr,i,ci):{nodes:[],next:i};
+branches.push({condToks:ei?tokenizePine(ei[1]):null,body:sub.nodes});i=sub.next;
+}
+nodes.push({k:"if",id:nid,branches});continue;
+}
+const tupM=text.match(/^(?:(?:var|varip)\s+)?\[([^\]]+)\]\s*(:?=)(?!=)\s*(.+)$/);
+if(tupM){
+const names=tupM[1].split(",").map(s=>s.trim().split(/\s+/).pop());
+nodes.push({k:"tuple",id:nid,names,isReassign:tupM[2]===":=",toks:tokenizePine(tupM[3])});
+i++;continue;
+}
+const propAsgn=text.match(/^([a-zA-Z_]\w*)\.([a-zA-Z_]\w*)\s*(:?=|\+=|-=|\*=|\/=)\s*(.+)$/);
+if(propAsgn){
+nodes.push({k:"prop_asgn",id:nid,obj:propAsgn[1],prop:propAsgn[2],op:propAsgn[3],toks:tokenizePine(propAsgn[4])});
+i++;continue;
+}
+const compM=text.match(/^([a-zA-Z_]\w*)\s*(\+=|-=|\*=|\/=|%=)\s*(.+)$/);
+if(compM){
+nodes.push({k:"comp",id:nid,v:compM[1],op:compM[2],toks:tokenizePine(compM[3])});
+i++;continue;
+}
+const asgnM=text.match(/^(?:(var|varip)\s+)?(?:(?:simple|series|input|const)\s+)?(?:(?:float|int|bool|string|color|line|label|box|table|linefill|polyline|array|map|matrix|[A-Z][a-zA-Z0-9_]*)(?:<[^>]+>|\[\])?\s+)?([a-zA-Z_]\w*)\s*(:?=)(?!=)\s*(.+)$/);
+if(asgnM&&!RESERVED_CALLS.has(asgnM[2])){
+const isVar=!!asgnM[1],vName=asgnM[2],isReassign=asgnM[3]===":=",rhsTxt=asgnM[4].trim();
+if(/^if\s+/.test(rhsTxt)&&i+1<arr.length&&arr[i+1].indent>indent){
+const branches=[];const c1=rhsTxt.replace(/^if\s+/,"");i++;
+let ci=arr[i].indent,sub=compileBlock(arr,i,ci);
+branches.push({condToks:tokenizePine(c1),body:sub.nodes});i=sub.next;
+while(i<arr.length&&arr[i].indent===indent&&/^(?:else\s+if\s+|else\b)/.test(arr[i].text)){
+const ei=arr[i].text.match(/^else\s+if\s+(.+)$/);i++;
+ci=i<arr.length?arr[i].indent:baseIndent+4;
+sub=ci>indent?compileBlock(arr,i,ci):{nodes:[],next:i};
+branches.push({condToks:ei?tokenizePine(ei[1]):null,body:sub.nodes});i=sub.next;
+}
+nodes.push({k:"assign_if",id:nid,isVar,isReassign,v:vName,branches});continue;
+}
+const rhsSw=rhsTxt.match(/^switch(?:\s+(.*))?$/);
+if(rhsSw&&i+1<arr.length&&arr[i+1].indent>indent){
+const sw=compileSwitch(arr,i+1,(rhsSw[1]||"").trim(),indent);
+nodes.push({k:"assign_sw",id:nid,isVar,isReassign,v:vName,swToks:sw.swToks,cases:sw.cases});
+i=sw.next;continue;
+}
+nodes.push({k:"assign",id:nid,isVar,isReassign,v:vName,toks:tokenizePine(rhsTxt)});
+i++;continue;
+}
+nodes.push({k:"expr",id:nid,toks:tokenizePine(text)});
+i++;
+}
+return{nodes,next:i};
+};
+const astRoot=compileBlock(filteredLines,0,filteredLines.length?filteredLines[0].indent:0).nodes;
+let curBar=0,opCount=0,curNodeId=0,callSeq=0,callStack="r";
+const MAX_OPS=750000;
+let overlayMode=true,pineTitle="",signalsAdded=0,plotsAdded=0,linesAdded=0,barColorsCount=0,drawCallsCount=0;
+let stratPos=0;
+const varInited=new Set();
+const varHistory=Object.create(null);
+const taState=new Map();
+const plotBuffers=new Map();
+const hlineDone=new Set();
+const pineLabels=[],pineLines=[],pineBoxes=[];
+const bbBarColors=new Array(len).fill(null);
+const timeMs=env.time.map(t=>typeof t==="number"?t*1000:Date.parse(String(t)+"T00:00:00Z"));
+const hl2Arr=env.high.map((h,i)=>(h+env.low[i])/2);
+const hlc3Arr=env.high.map((h,i)=>(h+env.low[i]+env.close[i])/3);
+const ohlc4Arr=env.high.map((h,i)=>(env.open[i]+h+env.low[i]+env.close[i])/4);
+const hlcc4Arr=env.high.map((h,i)=>(h+env.low[i]+2*env.close[i])/4);
+const barIdxArr=Array.from({length:len},(_,i)=>i);
+const trArr=env.high.map((h,i)=>i===0?(h-env.low[0]):Math.max(h-env.low[i],Math.abs(h-env.close[i-1]),Math.abs(env.low[i]-env.close[i-1])));
+const obvArr=(()=>{const o=new Array(len).fill(0);for(let i=1;i<len;i++){const v=env.volume[i]||0;o[i]=o[i-1]+(env.close[i]>env.close[i-1]?v:env.close[i]<env.close[i-1]?-v:0);}return o;})();
+const accdistArr=(()=>{const o=new Array(len).fill(0);let a=0;for(let i=0;i<len;i++){const r=env.high[i]-env.low[i];a+=(r?((env.close[i]-env.low[i])-(env.high[i]-env.close[i]))/r:0)*(env.volume[i]||0);o[i]=a;}return o;})();
+const builtinSeries={open:env.open,high:env.high,low:env.low,close:env.close,volume:env.volume,time:timeMs,hl2:hl2Arr,hlc3:hlc3Arr,ohlc4:ohlc4Arr,hlcc4:hlcc4Arr,bar_index:barIdxArr,n:barIdxArr,tr:trArr};
+const haData=(()=>{
+const o=new Array(len),h=new Array(len),l=new Array(len),c=new Array(len);
+for(let i=0;i<len;i++){
+c[i]=(env.open[i]+env.high[i]+env.low[i]+env.close[i])/4;
+o[i]=i===0?(env.open[i]+env.close[i])/2:(o[i-1]+c[i-1])/2;
+h[i]=Math.max(env.high[i],o[i],c[i]);
+l[i]=Math.min(env.low[i],o[i],c[i]);
+}
+return{__ha:true,open:o,high:h,low:l,close:c};
+})();
+const getSt=(k)=>{let s=taState.get(k);if(!s){s={};taState.set(k,s);}return s;};
+const nextKey=(tag)=>`${callStack}:${curNodeId}:${callSeq++}:${tag}`;
+const recBuf=(k,v)=>{const s=getSt(k);if(!s.a)s.a=new Array(len).fill(null);s.a[curBar]=v;return s.a;};
+const defKw=(paramGroups,fn)=>({
+__pineSpecial:(pos,kw)=>{
+const args=paramGroups.map((names,idx)=>{
+if(pos[idx]!==undefined)return pos[idx];
+for(const nm of names)if(kw[nm]!==undefined)return kw[nm];
+return undefined;
+});
+return fn(...args);
+}
+});
+const stSma=(k,val,p)=>{
+const period=Math.max(1,Math.round(Number(p)||14)),arr=recBuf(k,val);
+if(curBar<period-1)return null;
+let sum=0;
+for(let j=curBar-period+1;j<=curBar;j++){if(isNa(arr[j]))return null;sum+=arr[j];}
+return sum/period;
+};
+const stEma=(k,val,p)=>{
+const period=Math.max(1,Math.round(Number(p)||14)),s=getSt(k);
+if(isNa(val))return s.prev??null;
+if(period===1){s.prev=val;return val;}
+if(s.prev===undefined){
+s.sum=(s.sum||0)+val;s.cnt=(s.cnt||0)+1;
+if(s.cnt===period){s.prev=s.sum/period;return s.prev;}
+return null;
+}
+const alpha=2/(period+1);
+s.prev=val*alpha+s.prev*(1-alpha);
+return s.prev;
+};
+const stRma=(k,val,p)=>{
+const period=Math.max(1,Math.round(Number(p)||14)),s=getSt(k);
+if(isNa(val))return s.prev??null;
+if(period===1){s.prev=val;return val;}
+if(s.prev===undefined){
+s.sum=(s.sum||0)+val;s.cnt=(s.cnt||0)+1;
+if(s.cnt===period){s.prev=s.sum/period;return s.prev;}
+return null;
+}
+s.prev=(s.prev*(period-1)+val)/period;
+return s.prev;
+};
+const stWma=(k,val,p)=>{
+const period=Math.max(1,Math.round(Number(p)||14)),arr=recBuf(k,val);
+if(curBar<period-1)return null;
+let sum=0,den=(period*(period+1))/2;
+for(let j=0;j<period;j++){const v=arr[curBar-period+1+j];if(isNa(v))return null;sum+=v*(j+1);}
+return sum/den;
+};
+const stSwma=(k,val)=>{
+const arr=recBuf(k,val);
+if(curBar<3)return null;
+const a=arr[curBar-3],b=arr[curBar-2],c=arr[curBar-1],d=arr[curBar];
+return(isNa(a)||isNa(b)||isNa(c)||isNa(d))?null:(a+2*b+2*c+d)/6;
+};
+const stVwma=(k,val,p)=>{
+const period=Math.max(1,Math.round(Number(p)||20)),arr=recBuf(k,val);
+if(curBar<period-1)return null;
+let pv=0,vv=0;
+for(let j=curBar-period+1;j<=curBar;j++){if(!isNa(arr[j])){const vol=env.volume[j]||0;pv+=arr[j]*vol;vv+=vol;}}
+return vv>0?pv/vv:null;
+};
+const stHma=(k,val,p)=>{
+const period=Math.max(2,Math.round(Number(p)||16));
+const w1=stWma(k+":1",val,Math.max(1,Math.floor(period/2)));
+const w2=stWma(k+":2",val,period);
+return stWma(k+":3",(isNa(w1)||isNa(w2))?null:(2*w1-w2),Math.max(1,Math.round(Math.sqrt(period))));
+};
+const stAlma=(k,val,p=9,offset=0.85,sigma=6)=>{
+const period=Math.max(2,Math.round(Number(p)||9)),arr=recBuf(k,val);
+if(curBar<period-1)return null;
+const m=(Number(offset)||0.85)*(period-1),sd=period/(Number(sigma)||6);
+let sum=0,wSum=0;
+for(let j=0;j<period;j++){const v=arr[curBar-period+1+j];if(isNa(v))return null;const wt=Math.exp(-Math.pow(j-m,2)/(2*sd*sd));sum+=v*wt;wSum+=wt;}
+return wSum>0?sum/wSum:null;
+};
+const stStdev=(k,val,p)=>{
+const period=Math.max(1,Math.round(Number(p)||20)),arr=recBuf(k,val);
+const mean=stSma(k+":m",val,period);
+if(isNa(mean))return null;
+let sq=0;for(let j=curBar-period+1;j<=curBar;j++)sq+=((isNa(arr[j])?mean:arr[j])-mean)**2;
+return Math.sqrt(sq/period);
+};
+const stRsi=(k,val,p)=>{
+const period=Math.max(1,Math.round(Number(p)||14)),s=getSt(k);
+let g=null,l=null;
+if(!isNa(val)&&!isNa(s.prev)){const d=val-s.prev;g=d>0?d:0;l=d<0?-d:0;}
+s.prev=val;
+const ag=stRma(k+":g",g,period),al=stRma(k+":l",l,period);
+if(isNa(ag)||isNa(al))return null;
+return al===0?100:100-100/(1+ag/al);
+};
+const stAtr=(k,p)=>stRma(k+":a",trArr[curBar],Math.max(1,Math.round(Number(p)||14)));
+const stHighest=(k,val,p)=>{
+const period=Math.max(1,Math.round(Number(p)||20)),arr=recBuf(k,val);
+let mx=-Infinity,from=Math.max(0,curBar-period+1);
+for(let j=from;j<=curBar;j++)if(!isNa(arr[j])&&arr[j]>mx)mx=arr[j];
+return Number.isFinite(mx)?mx:null;
+};
+const stLowest=(k,val,p)=>{
+const period=Math.max(1,Math.round(Number(p)||20)),arr=recBuf(k,val);
+let mn=Infinity,from=Math.max(0,curBar-period+1);
+for(let j=from;j<=curBar;j++)if(!isNa(arr[j])&&arr[j]<mn)mn=arr[j];
+return Number.isFinite(mn)?mn:null;
+};
+const stCrossover=(k,a,b)=>{
+const s=getSt(k);
+const hit=!isNa(s.pa)&&!isNa(s.pb)&&!isNa(a)&&!isNa(b)&&s.pa<=s.pb&&a>b;
+s.pa=a;s.pb=b;return hit;
+};
+const stCrossunder=(k,a,b)=>{
+const s=getSt(k);
+const hit=!isNa(s.pa)&&!isNa(s.pb)&&!isNa(a)&&!isNa(b)&&s.pa>=s.pb&&a<b;
+s.pa=a;s.pb=b;return hit;
+};
+const stSupertrend=(k,factor=3,atrP=10)=>{
+const s=getSt(k),av=stAtr(k+":atr",atrP),f=Number(factor)||3;
+if(isNa(av))return[null,1];
+const hl2=hl2Arr[curBar],bUp=hl2+f*av,bDn=hl2-f*av;
+if(s.up===undefined){s.up=bUp;s.dn=bDn;s.dir=env.close[curBar]>=hl2?-1:1;}
+else{
+const prevC=env.close[curBar-1];
+s.up=(bUp<s.up||prevC>s.up)?bUp:s.up;
+s.dn=(bDn>s.dn||prevC<s.dn)?bDn:s.dn;
+if(s.dir===1&&env.close[curBar]>s.up)s.dir=-1;
+else if(s.dir===-1&&env.close[curBar]<s.dn)s.dir=1;
+}
+return[s.dir===-1?s.dn:s.up,s.dir];
+};
+const stPivot=(k,val,l,r,isHigh)=>{
+const arr=recBuf(k,val),L=Math.max(1,Math.round(Number(l)||5)),R=Math.max(1,Math.round(Number(r)||5));
+const idx=curBar-R;
+if(idx<L||isNa(arr[idx]))return null;
+for(let j=idx-L;j<=curBar;j++){
+if(j===idx||isNa(arr[j]))continue;
+if(isHigh?arr[j]>=arr[idx]:arr[j]<=arr[idx])return null;
+}
+return arr[idx];
+};
+const taNS={
+sma:defKw([["source","series"],["length"]],(v,p)=>stSma(nextKey("sma"),v,p)),
+ema:defKw([["source","series"],["length"]],(v,p)=>stEma(nextKey("ema"),v,p)),
+rma:defKw([["source","series"],["length"]],(v,p)=>stRma(nextKey("rma"),v,p)),
+wma:defKw([["source","series"],["length"]],(v,p)=>stWma(nextKey("wma"),v,p)),
+swma:(v)=>stSwma(nextKey("swma"),v),
+vwma:defKw([["source","series"],["length"]],(v,p)=>stVwma(nextKey("vwma"),v,p)),
+hma:defKw([["source","series"],["length"]],(v,p)=>stHma(nextKey("hma"),v,p)),
+alma:defKw([["series","source"],["length"],["offset"],["sigma"]],(v,p=9,o=0.85,s=6)=>stAlma(nextKey("alma"),v,p,o,s)),
+linreg:defKw([["source","series"],["length"],["offset"]],(v,p=14,off=0)=>{
+const k=nextKey("lr"),period=Math.max(2,Math.round(Number(p)||14)),arr=recBuf(k,v);
+if(curBar<period-1)return null;
+let sx=0,sy=0,sxy=0,sx2=0;
+for(let j=0;j<period;j++){const y=arr[curBar-period+1+j];if(isNa(y))return null;sx+=j;sy+=y;sxy+=j*y;sx2+=j*j;}
+const den=period*sx2-sx*sx;if(!den)return null;
+const sl=(period*sxy-sx*sy)/den,ic=(sy-sl*sx)/period;
+return ic+sl*(period-1-Math.round(Number(off)||0));
+}),
+rsi:defKw([["source","series"],["length"]],(v,p)=>stRsi(nextKey("rsi"),p===undefined?env.close[curBar]:v,p===undefined?v:p)),
+mfi:defKw([["series","source"],["length"]],(v,p)=>{
+const k=nextKey("mfi"),period=Math.max(1,Math.round(Number(p===undefined?v:p)||14));
+const tp=p===undefined?hlc3Arr[curBar]:v,s=getSt(k);
+if(!s.pos){s.pos=new Array(len).fill(0);s.neg=new Array(len).fill(0);}
+if(curBar>0&&!isNa(tp)&&!isNa(s.prev)){
+const mf=tp*(env.volume[curBar]||0);
+if(tp>s.prev)s.pos[curBar]=mf;else if(tp<s.prev)s.neg[curBar]=mf;
+}
+s.prev=tp;
+if(curBar<period)return null;
+let ps=0,ns=0;for(let j=curBar-period+1;j<=curBar;j++){ps+=s.pos[j];ns+=s.neg[j];}
+return(ps===0&&ns===0)?50:(ns===0?100:100-100/(1+ps/ns));
+}),
+atr:defKw([["length"]],(p)=>stAtr(nextKey("atr"),p)),
+tr:Object.assign(()=>trArr[curBar],{__scalarAtBar:()=>trArr[curBar]}),
+obv:{__scalarAtBar:()=>obvArr[curBar]},
+accdist:{__scalarAtBar:()=>accdistArr[curBar]},
+vwap:Object.assign(()=>{const k=nextKey("vw");const s=getSt(k);s.pv=(s.pv||0)+hlc3Arr[curBar]*(env.volume[curBar]||0);s.vv=(s.vv||0)+(env.volume[curBar]||0);return s.vv>0?s.pv/s.vv:hlc3Arr[curBar];},{__scalarAtBar:()=>env.vwap(20)[curBar]}),
+stdev:defKw([["source","series"],["length"]],(v,p)=>stStdev(nextKey("sd"),v,p)),
+variance:defKw([["source","series"],["length"]],(v,p)=>{const d=stStdev(nextKey("var"),v,p);return isNa(d)?null:d*d;}),
+dev:defKw([["source","series"],["length"]],(v,p)=>{
+const k=nextKey("dev"),period=Math.max(1,Math.round(Number(p)||20)),arr=recBuf(k,v),m=stSma(k+":m",v,period);
+if(isNa(m))return null;
+let acc=0;for(let j=curBar-period+1;j<=curBar;j++)acc+=Math.abs((isNa(arr[j])?m:arr[j])-m);
+return acc/period;
+}),
+median:defKw([["source","series"],["length"]],(v,p)=>{
+const k=nextKey("med"),period=Math.max(1,Math.round(Number(p)||14)),arr=recBuf(k,v);
+const vals=[];for(let j=Math.max(0,curBar-period+1);j<=curBar;j++)if(!isNa(arr[j]))vals.push(arr[j]);
+if(!vals.length)return null;vals.sort((a,b)=>a-b);
+const m=Math.floor(vals.length/2);return vals.length%2?vals[m]:(vals[m-1]+vals[m])/2;
+}),
+highest:defKw([["source","series"],["length"]],(v,p)=>stHighest(nextKey("hi"),p===undefined?env.high[curBar]:v,p===undefined?v:p)),
+lowest:defKw([["source","series"],["length"]],(v,p)=>stLowest(nextKey("lo"),p===undefined?env.low[curBar]:v,p===undefined?v:p)),
+highestbars:defKw([["source","series"],["length"]],(v,p)=>{
+const k=nextKey("hib"),src=p===undefined?env.high[curBar]:v,period=Math.max(1,Math.round(Number(p===undefined?v:p)||20)),arr=recBuf(k,src);
+let mx=-Infinity,off=0;for(let j=0;j<period&&curBar-j>=0;j++){if(!isNa(arr[curBar-j])&&arr[curBar-j]>mx){mx=arr[curBar-j];off=-j;}}
+return off;
+}),
+lowestbars:defKw([["source","series"],["length"]],(v,p)=>{
+const k=nextKey("lob"),src=p===undefined?env.low[curBar]:v,period=Math.max(1,Math.round(Number(p===undefined?v:p)||20)),arr=recBuf(k,src);
+let mn=Infinity,off=0;for(let j=0;j<period&&curBar-j>=0;j++){if(!isNa(arr[curBar-j])&&arr[curBar-j]<mn){mn=arr[curBar-j];off=-j;}}
+return off;
+}),
+macd:defKw([["source","series"],["fastlen"],["slowlen"],["siglen"]],(v,f=12,sl=26,sg=9)=>{
+const k=nextKey("macd"),ef=stEma(k+":f",v,f),es=stEma(k+":s",v,sl);
+const line=(isNa(ef)||isNa(es))?null:(ef-es);
+const sig=stEma(k+":g",line,sg);
+return[line,sig,(isNa(line)||isNa(sig))?null:(line-sig)];
+}),
+bb:defKw([["series","source"],["length"],["mult"]],(v,p=20,m=2)=>{
+const k=nextKey("bb"),mid=stSma(k+":m",v,p),sd=stStdev(k+":s",v,p),mult=Number(m)||2;
+return[mid,(isNa(mid)||isNa(sd))?null:mid+mult*sd,(isNa(mid)||isNa(sd))?null:mid-mult*sd];
+}),
+bbw:defKw([["series","source"],["length"],["mult"]],(v,p=20,m=2)=>{
+const k=nextKey("bbw"),mid=stSma(k+":m",v,p),sd=stStdev(k+":s",v,p),mult=Number(m)||2;
+return(isNa(mid)||!mid||isNa(sd))?null:(2*mult*sd)/mid;
+}),
+kc:defKw([["series","source"],["length"],["mult"],["useTrueRange"]],(v,p=20,m=1.5,useTr=true)=>{
+const k=nextKey("kc"),mid=stEma(k+":m",v,p),rng=useTr?stAtr(k+":a",p):stEma(k+":r",env.high[curBar]-env.low[curBar],p),mult=Number(m)||1.5;
+return[mid,(isNa(mid)||isNa(rng))?null:mid+mult*rng,(isNa(mid)||isNa(rng))?null:mid-mult*rng];
+}),
+supertrend:defKw([["factor"],["atrPeriod"]],(f=3,p=10)=>stSupertrend(nextKey("st"),f,p)),
+dmi:defKw([["diLength"],["adxSmoothing"]],(diLen=14,adxS=14)=>{
+const k=nextKey("dmi");
+const up=curBar>0?env.high[curBar]-env.high[curBar-1]:0,dn=curBar>0?env.low[curBar-1]-env.low[curBar]:0;
+const trS=stRma(k+":tr",trArr[curBar],diLen),pS=stRma(k+":p",(up>dn&&up>0)?up:0,diLen),mS=stRma(k+":m",(dn>up&&dn>0)?dn:0,diLen);
+if(isNa(trS)||!trS)return[null,null,null];
+const plus=100*(pS||0)/trS,minus=100*(mS||0)/trS,sm=plus+minus;
+const dx=sm?100*Math.abs(plus-minus)/sm:0;
+return[plus,minus,stRma(k+":adx",dx,adxS)];
+}),
+stoch:defKw([["source"],["high"],["low"],["length"]],(src,hi,lo,p=14)=>{
+const k=nextKey("sto"),hh=stHighest(k+":h",hi,p),ll=stLowest(k+":l",lo,p);
+if(isNa(src)||isNa(hh)||isNa(ll))return null;
+return hh===ll?50:((src-ll)/(hh-ll))*100;
+}),
+cci:defKw([["source","series"],["length"]],(v,p=20)=>{
+const k=nextKey("cci"),m=stSma(k+":m",v,p),arr=recBuf(k,v),period=Math.max(1,Math.round(Number(p)||20));
+if(isNa(m)||isNa(v))return null;
+let ds=0;for(let j=curBar-period+1;j<=curBar;j++)ds+=Math.abs((arr[j]??m)-m);
+const md=ds/period;return md===0?0:(v-m)/(0.015*md);
+}),
+cmo:defKw([["series","source"],["length"]],(v,p=14)=>{
+const k=nextKey("cmo"),period=Math.max(1,Math.round(Number(p)||14)),s=getSt(k);
+if(!s.up){s.up=new Array(len).fill(0);s.dn=new Array(len).fill(0);}
+if(!isNa(v)&&!isNa(s.prev)){const d=v-s.prev;if(d>0)s.up[curBar]=d;else s.dn[curBar]=-d;}
+s.prev=v;
+if(curBar<period)return null;
+let su=0,sd=0;for(let j=curBar-period+1;j<=curBar;j++){su+=s.up[j];sd+=s.dn[j];}
+return(su+sd)===0?0:100*(su-sd)/(su+sd);
+}),
+tsi:defKw([["source","series"],["short_length"],["long_length"]],(v,sLen=13,lLen=25)=>{
+const k=nextKey("tsi"),s=getSt(k);
+const mom=(!isNa(v)&&!isNa(s.prev))?(v-s.prev):null;s.prev=v;
+const amom=isNa(mom)?null:Math.abs(mom);
+const ds1=stEma(k+":e2",stEma(k+":e1",mom,lLen),sLen),ds2=stEma(k+":a2",stEma(k+":a1",amom,lLen),sLen);
+return(isNa(ds1)||isNa(ds2)||ds2===0)?null:ds1/ds2;
+}),
+wpr:(p=14)=>{
+const k=nextKey("wpr"),hh=stHighest(k+":h",env.high[curBar],p),ll=stLowest(k+":l",env.low[curBar],p);
+return(isNa(hh)||isNa(ll)||hh===ll)?null:((hh-env.close[curBar])/(hh-ll))*-100;
+},
+sar:(start=0.02,inc=0.02,maxA=0.2)=>{
+const s=getSt(nextKey("sar")),st=Number(start)||0.02,sp=Number(inc)||0.02,mx=Number(maxA)||0.2;
+if(curBar===0){s.up=true;s.af=st;s.ep=env.high[0];s.sar=env.low[0];return null;}
+s.sar=s.sar+s.af*(s.ep-s.sar);
+if(s.up){
+if(env.low[curBar]<s.sar){s.up=false;s.sar=s.ep;s.ep=env.low[curBar];s.af=st;}
+else{if(env.high[curBar]>s.ep){s.ep=env.high[curBar];s.af=Math.min(mx,s.af+sp);}s.sar=Math.min(s.sar,env.low[curBar-1]);}
+}else{
+if(env.high[curBar]>s.sar){s.up=true;s.sar=s.ep;s.ep=env.high[curBar];s.af=st;}
+else{if(env.low[curBar]<s.ep){s.ep=env.low[curBar];s.af=Math.min(mx,s.af+sp);}s.sar=Math.max(s.sar,env.high[curBar-1]);}
+}
+return s.sar;
+},
+crossover:(a,b)=>stCrossover(nextKey("xo"),a,b),
+crossunder:(a,b)=>stCrossunder(nextKey("xu"),a,b),
+cross:(a,b)=>{const k=nextKey("xc");return stCrossover(k+":o",a,b)||stCrossunder(k+":u",a,b);},
+change:defKw([["source","series"],["length"]],(v,p=1)=>{const arr=recBuf(nextKey("chg"),v),n=Math.max(1,Math.round(Number(p)||1));return(curBar>=n&&!isNa(v)&&!isNa(arr[curBar-n]))?v-arr[curBar-n]:null;}),
+mom:defKw([["source","series"],["length"]],(v,p=10)=>{const arr=recBuf(nextKey("mom"),v),n=Math.max(1,Math.round(Number(p)||10));return(curBar>=n&&!isNa(v)&&!isNa(arr[curBar-n]))?v-arr[curBar-n]:null;}),
+roc:defKw([["source","series"],["length"]],(v,p=9)=>{const arr=recBuf(nextKey("roc"),v),n=Math.max(1,Math.round(Number(p)||9));const pr=curBar>=n?arr[curBar-n]:null;return(!isNa(v)&&!isNa(pr)&&pr!==0)?((v-pr)/pr)*100:null;}),
+rising:defKw([["source","series"],["length"]],(v,p=1)=>{const arr=recBuf(nextKey("ris"),v),n=Math.max(1,Math.round(Number(p)||1));if(curBar<n||isNa(v))return false;for(let j=1;j<=n;j++)if(isNa(arr[curBar-j])||v<=arr[curBar-j])return false;return true;}),
+falling:defKw([["source","series"],["length"]],(v,p=1)=>{const arr=recBuf(nextKey("fal"),v),n=Math.max(1,Math.round(Number(p)||1));if(curBar<n||isNa(v))return false;for(let j=1;j<=n;j++)if(isNa(arr[curBar-j])||v>=arr[curBar-j])return false;return true;}),
+barssince:(cond)=>{const s=getSt(nextKey("bs"));if(cond)s.c=0;else if(s.c!==undefined)s.c++;return s.c??null;},
+valuewhen:(cond,src,occ=0)=>{const s=getSt(nextKey("vw"));if(!s.h)s.h=[];if(cond)s.h.unshift(src);const idx=Math.max(0,Math.round(Number(occ)||0));return s.h[idx]!==undefined?s.h[idx]:null;},
+pivothigh:{__pineSpecial:(pos,kw)=>{
+if(kw.leftbars!==undefined||kw.rightbars!==undefined)return stPivot(nextKey("ph"),kw.source!==undefined?kw.source:(pos[0]!==undefined?pos[0]:env.high[curBar]),kw.leftbars??pos[0]??5,kw.rightbars??pos[1]??5,true);
+return stPivot(nextKey("ph"),pos[2]===undefined?env.high[curBar]:pos[0],pos[2]===undefined?pos[0]:pos[1],pos[2]===undefined?pos[1]:pos[2],true);
+}},
+pivotlow:{__pineSpecial:(pos,kw)=>{
+if(kw.leftbars!==undefined||kw.rightbars!==undefined)return stPivot(nextKey("pl"),kw.source!==undefined?kw.source:(pos[0]!==undefined?pos[0]:env.low[curBar]),kw.leftbars??pos[0]??5,kw.rightbars??pos[1]??5,false);
+return stPivot(nextKey("pl"),pos[2]===undefined?env.low[curBar]:pos[0],pos[2]===undefined?pos[0]:pos[1],pos[2]===undefined?pos[1]:pos[2],false);
+}},
+cum:(v)=>{const s=getSt(nextKey("cum"));s.sum=(s.sum||0)+(isNa(v)?0:Number(v));return s.sum;},
+percentrank:defKw([["source","series"],["length"]],(v,p=14)=>{
+const period=Math.max(1,Math.round(Number(p)||14)),arr=recBuf(nextKey("pr"),v);
+if(curBar<period||isNa(v))return null;
+let c=0;for(let j=curBar-period;j<curBar;j++)if(!isNa(arr[j])&&arr[j]<=v)c++;
+return(c/period)*100;
+})
+};
+const mathNS={
+pi:Math.PI,e:Math.E,phi:1.618033988749895,rphi:0.618033988749895,
+abs:(x)=>isNa(x)?null:Math.abs(x),
+round:(x,pr)=>isNa(x)?null:(pr!=null?Math.round(x*10**Math.round(pr))/10**Math.round(pr):Math.round(x)),
+round_to_mintick:(x)=>isNa(x)?null:Math.round(x*100)/100,
+floor:(x)=>isNa(x)?null:Math.floor(x),ceil:(x)=>isNa(x)?null:Math.ceil(x),
+sqrt:(x)=>isNa(x)?null:Math.sqrt(Math.max(0,x)),
+log:(x)=>(isNa(x)||x<=0)?null:Math.log(x),log10:(x)=>(isNa(x)||x<=0)?null:Math.log10(x),
+exp:(x)=>isNa(x)?null:Math.exp(x),sign:(x)=>isNa(x)?null:Math.sign(x),
+sin:(x)=>isNa(x)?null:Math.sin(x),cos:(x)=>isNa(x)?null:Math.cos(x),tan:(x)=>isNa(x)?null:Math.tan(x),
+asin:(x)=>isNa(x)?null:Math.asin(x),acos:(x)=>isNa(x)?null:Math.acos(x),atan:(x)=>isNa(x)?null:Math.atan(x),
+todegrees:(x)=>isNa(x)?null:x*(180/Math.PI),toradians:(x)=>isNa(x)?null:x*(Math.PI/180),
+random:(lo=0,hi=1)=>lo+Math.random()*(hi-lo),
+pow:(a,b)=>(isNa(a)||isNa(b))?null:Math.pow(a,b),
+max:(...a)=>{const f=a.filter(x=>!isNa(x));return f.length?Math.max(...f):null;},
+min:(...a)=>{const f=a.filter(x=>!isNa(x));return f.length?Math.min(...f):null;},
+avg:(...a)=>{const f=a.filter(x=>!isNa(x));return f.length?f.reduce((s,x)=>s+x,0)/f.length:null;},
+sum:(v,p)=>{const period=Math.max(1,Math.round(Number(p)||14)),arr=recBuf(nextKey("msum"),v);let sm=0;for(let j=Math.max(0,curBar-period+1);j<=curBar;j++)sm+=isNa(arr[j])?0:arr[j];return sm;}
+};
+const colorNS=Object.assign((x)=>typeof x==="string"?x:null,{
+green:"#10b981",lime:"#22c55e",red:"#f43f5e",blue:"#38bdf8",orange:"#f59e0b",yellow:"#eab308",
+purple:"#a78bfa",fuchsia:"#d946ef",white:"#ffffff",black:"#000000",gray:"#94a3b8",silver:"#cbd5e1",
+aqua:"#06b6d4",teal:"#14b8a6",maroon:"#991b1b",navy:"#1e3a8a",olive:"#65a30d",
+new:(c,tr=0)=>(typeof c==="string"&&c.trim())?pineNormColor(c,null,tr):null,
+rgb:(r,g,b,tr=0)=>{const a=Math.max(0,Math.min(1,(100-(Number(tr)||0))/100));return a>=1?`rgb(${Math.round(r||0)},${Math.round(g||0)},${Math.round(b||0)})`:`rgba(${Math.round(r||0)},${Math.round(g||0)},${Math.round(b||0)},${a.toFixed(2)})`;},
+from_gradient:(v,lo,hi,c1,c2)=>(isNa(v)||v>=(lo+hi)/2)?pineNormColor(c2,"#10b981"):pineNormColor(c1,"#f43f5e"),
+r:()=>128,g:()=>128,b:()=>128,t:()=>0
+});
+const inputFn=(pos,kw)=>(kw&&kw.defval!==undefined)?kw.defval:(pos.length?pos[0]:14);
+const inputNS=Object.assign({__pineSpecial:inputFn},Object.fromEntries(
+["int","float","bool","string","source","color","timeframe","symbol","session","price","time","text_area"].map(k=>[k,{__pineSpecial:inputFn}])
+));
+const noopSpecial={__pineSpecial:()=>null};
+const makePineArr=(sz=0,v=null)=>{const a=new Array(Math.max(0,Math.round(Number(sz)||0))).fill(v);a.__pineArr=true;return a;};
+const arrayNS={
+new:makePineArr,new_float:makePineArr,new_int:(s=0,v=0)=>makePineArr(s,v),new_bool:(s=0,v=false)=>makePineArr(s,v),
+new_string:(s=0,v="")=>makePineArr(s,v),new_color:makePineArr,new_line:makePineArr,new_label:makePineArr,new_box:makePineArr,
+from:(...items)=>{const a=[...items];a.__pineArr=true;return a;},
+push:(a,v)=>{if(Array.isArray(a))a.push(v);return null;},unshift:(a,v)=>{if(Array.isArray(a))a.unshift(v);return null;},
+pop:(a)=>Array.isArray(a)?a.pop():null,shift:(a)=>Array.isArray(a)?a.shift():null,
+get:(a,i)=>Array.isArray(a)?(a[Math.round(Number(i)||0)]??null):null,
+set:(a,i,v)=>{if(Array.isArray(a)){const idx=Math.round(Number(i)||0);if(idx>=0&&idx<3000)a[idx]=v;}return null;},
+insert:(a,i,v)=>{if(Array.isArray(a))a.splice(Math.max(0,Math.round(Number(i)||0)),0,v);return null;},
+remove:(a,i)=>Array.isArray(a)?(a.splice(Math.round(Number(i)||0),1)[0]??null):null,
+includes:(a,v)=>Array.isArray(a)?a.includes(v):false,indexof:(a,v)=>Array.isArray(a)?a.indexOf(v):-1,lastindexof:(a,v)=>Array.isArray(a)?a.lastIndexOf(v):-1,
+copy:(a)=>{const c=Array.isArray(a)?a.slice():[];c.__pineArr=true;return c;},
+slice:(a,s=0,e)=>{const c=Array.isArray(a)?a.slice(Math.round(Number(s)||0),e!=null?Math.round(Number(e)):undefined):[];c.__pineArr=true;return c;},
+fill:(a,v,s=0,e)=>{if(Array.isArray(a))a.fill(v,Math.round(Number(s)||0),e!=null?Math.round(Number(e)):undefined);return null;},
+sort:(a,ord="asc")=>{if(Array.isArray(a)){const desc=String(ord||"").toLowerCase().includes("desc");a.sort((x,y)=>desc?((Number(y)||0)-(Number(x)||0)):((Number(x)||0)-(Number(y)||0)));}return null;},
+reverse:(a)=>{if(Array.isArray(a))a.reverse();return null;},
+first:(a)=>(Array.isArray(a)&&a.length)?a[0]:null,last:(a)=>(Array.isArray(a)&&a.length)?a[a.length-1]:null,
+size:(a)=>Array.isArray(a)?a.length:0,clear:(a)=>{if(Array.isArray(a))a.length=0;return null;},
+sum:(a)=>Array.isArray(a)?a.reduce((s,x)=>s+(Number(x)||0),0):0,
+avg:(a)=>(Array.isArray(a)&&a.length)?a.reduce((s,x)=>s+(Number(x)||0),0)/a.length:null,
+max:(a)=>{if(!Array.isArray(a)||!a.length)return null;const f=a.filter(Number.isFinite);return f.length?Math.max(...f):null;},
+min:(a)=>{if(!Array.isArray(a)||!a.length)return null;const f=a.filter(Number.isFinite);return f.length?Math.min(...f):null;}
+};
+const mapNS={
+new:()=>({__pineMap:true,m:new Map()}),
+put:(mp,k,v)=>{if(mp?.m)mp.m.set(k,v);return null;},
+get:(mp,k)=>mp?.m?mp.m.get(k)??null:null,
+contains:(mp,k)=>mp?.m?mp.m.has(k):false,
+remove:(mp,k)=>mp?.m?(mp.m.delete(k),null):null,
+clear:(mp)=>{if(mp?.m)mp.m.clear();return null;},
+size:(mp)=>mp?.m?mp.m.size:0,
+keys:(mp)=>mp?.m?Array.from(mp.m.keys()):[],
+values:(mp)=>mp?.m?Array.from(mp.m.values()):[]
+};
+const resolveBarX=(rawX)=>{
+const x=Number(rawX);
+if(!Number.isFinite(x))return curBar;
+if(x>len*10&&timeMs.length){
+let best=0,bestD=Infinity;
+for(let i=0;i<timeMs.length;i++){const d=Math.abs(timeMs[i]-x);if(d<bestD){bestD=d;best=i;}}
+return best;
+}
+return Math.round(x);
+};
+const handleMeta=(pos,kw)=>{
+if(curBar>0)return null;
+if(pos[0]&&typeof pos[0]==="string")pineTitle=pos[0];
+if(kw?.title)pineTitle=String(kw.title);
+if(kw?.shorttitle&&!pineTitle)pineTitle=String(kw.shorttitle);
+overlayMode=(kw&&kw.overlay!==undefined)?!!kw.overlay:false;
+return null;
+};
+const handlePlot=(pos,kw)=>{
+drawCallsCount++;
+const v=pos[0]!==undefined?pos[0]:kw.series;
+if(kw.display==="none"||kw.display==="data_window"||kw.display==="status_line")return v;
+const key=nextKey("plt");
+let buf=plotBuffers.get(key);
+if(!buf){
+buf={values:new Array(len).fill(null),colors:new Array(len).fill(null),kw:{...kw},pos1:pos[1],pos2:pos[2],pos3:pos[3],pos4:pos[4]};
+plotBuffers.set(key,buf);
+}
+const hasExplicitColor=("color" in kw)||(pos.length>=3&&pos[2]!==undefined);
+const rawC=("color" in kw)?kw.color:pos[2];
+if(hasExplicitColor&&rawC===null)return v;
+if(typeof v==="number"&&Number.isFinite(v))buf.values[curBar]=v;
+if(typeof rawC==="string"&&rawC.trim()){
+const nc=pineNormColor(rawC,null,Number(kw.transp||0));
+if(nc===null){buf.values[curBar]=null;return v;}
+buf.colors[curBar]=nc;
+}
+return v;
+};
+const handlePlotShape=(pos,kw)=>{
+drawCallsCount++;
+const cond=pos[0]!==undefined?pos[0]:kw.series;
+if(cond===null||cond===undefined||cond===false||cond===0||(typeof cond==="number"&&!Number.isFinite(cond)))return null;
+const title=String(kw.title??pos[1]??""),style=String(kw.style??pos[2]??"labelup").toLowerCase(),loc=String(kw.location??pos[3]??"").toLowerCase();
+const text=String(kw.text??kw.char??title??"");
+const isDown=loc.includes("above")||loc.includes("top")||style.includes("down")||/sell|short|bear|بيع/i.test(text+" "+title);
+const col=pineNormColor(kw.color!==undefined?kw.color:pos[4],isDown?"#f43f5e":"#10b981");
+env.mark(curBar,{position:isDown?"aboveBar":"belowBar",color:col,shape:isDown?"arrowDown":"arrowUp",text:text||(isDown?"SELL":"BUY")});
+signalsAdded++;return null;
+};
+const handleHline=(pos,kw)=>{
+const k=nextKey("hl");if(hlineDone.has(k))return null;
+const price=Number(pos[0]!==undefined?pos[0]:kw.price);
+if(!Number.isFinite(price))return null;
+hlineDone.add(k);linesAdded++;drawCallsCount++;
+const title=String(kw.title??pos[1]??""),col=pineNormColor(kw.color??pos[2],"#94a3b8"),st=String(kw.linestyle??pos[3]??"dashed");
+const style=st.includes("dot")?"dotted":st.includes("solid")?"solid":"dashed";
+if(overlayMode)env.hline(price,{title,color:col,style,width:1});
+else env.hlinePane(price,{title,color:col,style});
+return price;
+};
+const handleBarcolor=(pos,kw)=>{
+drawCallsCount++;
+const c=pos[0]!==undefined?pos[0]:kw.color;
+if(typeof c==="string"&&c.trim()){const nc=pineNormColor(c,null);if(nc){bbBarColors[curBar]=nc;barColorsCount++;}}
+return null;
+};
+const handlePlotCandle=(pos,kw)=>{
+drawCallsCount++;
+const c=kw.color??pos[4];
+if(typeof c==="string"&&c.trim()){const nc=pineNormColor(c,null);if(nc){bbBarColors[curBar]=nc;barColorsCount++;}}
+return null;
+};
+const handleSecurity=(pos,kw)=>{
+const sym=pos[0],expr=pos[2]!==undefined?pos[2]:(kw.expression!==undefined?kw.expression:env.close[curBar]);
+if(sym&&sym.__ha){
+if(expr===env.close[curBar])return sym.close[curBar];
+if(expr===env.high[curBar])return sym.high[curBar];
+if(expr===env.low[curBar])return sym.low[curBar];
+if(expr===env.open[curBar])return sym.open[curBar];
+return sym.close[curBar];
+}
+return expr;
+};
+const strategyNS=Object.assign({__pineSpecial:handleMeta},{
+long:"long",short:"short",opentrades:0,closedtrades:0,equity:100000,netprofit:0,
+percent_of_equity:"percent_of_equity",cash:"cash",fixed:"fixed",
+get position_size(){return stratPos;},
+entry:{__pineSpecial:(pos,kw)=>{
+drawCallsCount++;
+if(kw.when!==undefined&&!kw.when)return null;
+const id=String(pos[0]||kw.id||""),dir=String(pos[1]||kw.direction||"long").toLowerCase();
+const isShort=dir==="short",nextPos=isShort?-1:1;
+if(stratPos===nextPos)return null;
+stratPos=nextPos;
+env.mark(curBar,{position:isShort?"aboveBar":"belowBar",color:isShort?"#f43f5e":"#10b981",shape:isShort?"arrowDown":"arrowUp",text:String(kw.comment||id||(isShort?"SELL":"BUY")),_fromStrategy:true});
+signalsAdded++;return null;
+}},
+close:{__pineSpecial:(pos,kw)=>{
+drawCallsCount++;
+if(kw.when!==undefined&&!kw.when)return null;
+if(stratPos===0)return null;
+const wasLong=stratPos>0;stratPos=0;
+env.mark(curBar,{position:wasLong?"aboveBar":"belowBar",color:"#f59e0b",shape:"circle",text:String(kw.comment||"EXIT"),_fromStrategy:true});
+signalsAdded++;return null;
+}},
+close_all:{__pineSpecial:(pos,kw)=>{if(kw.when===undefined||kw.when)stratPos=0;return null;}},
+exit:noopSpecial,order:noopSpecial,cancel:noopSpecial,
+risk:{allow_entry_in:noopSpecial,max_drawdown:noopSpecial,max_intraday_loss:noopSpecial,max_position_size:noopSpecial,max_intraday_filled_orders:noopSpecial}
+});
+const labelNS=Object.assign((x)=>x||null,{
+new:{__pineSpecial:(pos,kw)=>{
+drawCallsCount++;
+const x=resolveBarX(kw.x!==undefined?kw.x:(pos[0]??curBar));
+const y=Number(kw.y!==undefined?kw.y:pos[1]);
+const obj={__pineObj:"label",deleted:false,x,y,text:String(kw.text!==undefined?kw.text:(pos[2]??"")).trim(),color:kw.color!==undefined?kw.color:(kw.textcolor??pos[5]),style:String(kw.style??pos[4]??"").toLowerCase()};
+pineLabels.push(obj);return obj;
+}},
+delete:{__pineSpecial:(p)=>{if(p[0]?.__pineObj==="label")p[0].deleted=true;return null;}},
+set_xy:{__pineSpecial:(p)=>{if(p[0]?.__pineObj==="label"){p[0].x=resolveBarX(p[1]);p[0].y=Number(p[2]);}return null;}},
+set_x:{__pineSpecial:(p)=>{if(p[0]?.__pineObj==="label")p[0].x=resolveBarX(p[1]);return null;}},
+set_y:{__pineSpecial:(p)=>{if(p[0]?.__pineObj==="label")p[0].y=Number(p[1]);return null;}},
+set_text:{__pineSpecial:(p)=>{if(p[0]?.__pineObj==="label")p[0].text=String(p[1]??"").trim();return null;}},
+set_color:{__pineSpecial:(p)=>{if(p[0]?.__pineObj==="label")p[0].color=p[1];return null;}},
+set_textcolor:{__pineSpecial:(p)=>{if(p[0]?.__pineObj==="label"&&!p[0].color)p[0].color=p[1];return null;}},
+get_x:{__pineSpecial:(p)=>p[0]?.__pineObj==="label"?p[0].x:null},
+get_y:{__pineSpecial:(p)=>p[0]?.__pineObj==="label"?p[0].y:null},
+get_text:{__pineSpecial:(p)=>p[0]?.__pineObj==="label"?p[0].text:""},
+style_label_up:"label_up",style_label_down:"label_down",style_label_left:"label_left",style_label_right:"label_right",
+style_triangleup:"triangleup",style_triangledown:"triangledown",style_none:"none",style_circle:"circle",style_diamond:"diamond"
+});
+const lineNS=Object.assign((x)=>x||null,{
+new:{__pineSpecial:(pos,kw)=>{
+drawCallsCount++;
+const x1=resolveBarX(kw.x1!==undefined?kw.x1:(pos[0]??curBar));
+const y1=Number(kw.y1!==undefined?kw.y1:pos[1]);
+const x2=resolveBarX(kw.x2!==undefined?kw.x2:(pos[2]??curBar));
+const y2=Number(kw.y2!==undefined?kw.y2:(pos[3]??y1));
+const stVal=String(kw.style??pos[7]??"solid");
+const obj={__pineObj:"line",deleted:false,x1,y1,x2,y2,color:kw.color!==undefined?kw.color:pos[6],extend:String(kw.extend??pos[5]??"none"),width:Math.max(1,Math.min(3,Math.round(Number(kw.width??pos[8]??1)||1))),style:stVal.includes("dot")?"dotted":stVal.includes("dash")?"dashed":"solid"};
+pineLines.push(obj);return obj;
+}},
+delete:{__pineSpecial:(p)=>{if(p[0]?.__pineObj==="line")p[0].deleted=true;return null;}},
+set_x1:{__pineSpecial:(p)=>{if(p[0]?.__pineObj==="line")p[0].x1=resolveBarX(p[1]);return null;}},
+set_x2:{__pineSpecial:(p)=>{if(p[0]?.__pineObj==="line")p[0].x2=resolveBarX(p[1]);return null;}},
+set_y1:{__pineSpecial:(p)=>{if(p[0]?.__pineObj==="line")p[0].y1=Number(p[1]);return null;}},
+set_y2:{__pineSpecial:(p)=>{if(p[0]?.__pineObj==="line")p[0].y2=Number(p[1]);return null;}},
+set_xy1:{__pineSpecial:(p)=>{if(p[0]?.__pineObj==="line"){p[0].x1=resolveBarX(p[1]);p[0].y1=Number(p[2]);}return null;}},
+set_xy2:{__pineSpecial:(p)=>{if(p[0]?.__pineObj==="line"){p[0].x2=resolveBarX(p[1]);p[0].y2=Number(p[2]);}return null;}},
+set_color:{__pineSpecial:(p)=>{if(p[0]?.__pineObj==="line")p[0].color=p[1];return null;}},
+set_extend:{__pineSpecial:(p)=>{if(p[0]?.__pineObj==="line")p[0].extend=String(p[1]||"none");return null;}},
+set_style:noopSpecial,set_width:noopSpecial,
+get_x1:{__pineSpecial:(p)=>p[0]?.__pineObj==="line"?p[0].x1:null},
+get_x2:{__pineSpecial:(p)=>p[0]?.__pineObj==="line"?p[0].x2:null},
+get_y1:{__pineSpecial:(p)=>p[0]?.__pineObj==="line"?p[0].y1:null},
+get_y2:{__pineSpecial:(p)=>p[0]?.__pineObj==="line"?p[0].y2:null},
+style_solid:"solid",style_dashed:"dashed",style_dotted:"dotted",style_arrow_left:"solid",style_arrow_right:"solid"
+});
+const boxNS=Object.assign((x)=>x||null,{
+new:{__pineSpecial:(pos,kw)=>{
+drawCallsCount++;
+const obj={__pineObj:"box",deleted:false,left:resolveBarX(kw.left??pos[0]??curBar),top:Number(kw.top??pos[1]),right:resolveBarX(kw.right??pos[2]??curBar),bottom:Number(kw.bottom??pos[3]),color:kw.border_color??kw.bgcolor??"#38bdf8"};
+pineBoxes.push(obj);return obj;
+}},
+delete:{__pineSpecial:(p)=>{if(p[0]?.__pineObj==="box")p[0].deleted=true;return null;}},
+set_left:{__pineSpecial:(p)=>{if(p[0]?.__pineObj==="box")p[0].left=resolveBarX(p[1]);return null;}},
+set_right:{__pineSpecial:(p)=>{if(p[0]?.__pineObj==="box")p[0].right=resolveBarX(p[1]);return null;}},
+set_top:{__pineSpecial:(p)=>{if(p[0]?.__pineObj==="box")p[0].top=Number(p[1]);return null;}},
+set_bottom:{__pineSpecial:(p)=>{if(p[0]?.__pineObj==="box")p[0].bottom=Number(p[1]);return null;}},
+set_bgcolor:{__pineSpecial:(p)=>{if(p[0]?.__pineObj==="box")p[0].color=p[1];return null;}},
+set_border_color:{__pineSpecial:(p)=>{if(p[0]?.__pineObj==="box")p[0].color=p[1];return null;}},
+get_top:{__pineSpecial:(p)=>p[0]?.__pineObj==="box"?p[0].top:null},
+get_bottom:{__pineSpecial:(p)=>p[0]?.__pineObj==="box"?p[0].bottom:null},
+get_left:{__pineSpecial:(p)=>p[0]?.__pineObj==="box"?p[0].left:null},
+get_right:{__pineSpecial:(p)=>p[0]?.__pineObj==="box"?p[0].right:null}
+});
+const rootScope=Object.create(null);
+Object.assign(rootScope,{
+true:true,false:false,ta:taNS,math:mathNS,color:colorNS,input:inputNS,strategy:strategyNS,array:arrayNS,map:mapNS,
+matrix:{new:()=>[],get:()=>null,set:()=>null,rows:()=>0,columns:()=>0},
+label:labelNS,line:lineNS,box:boxNS,
+table:Object.assign((x)=>x||null,{new:noopSpecial,cell:noopSpecial,delete:noopSpecial,clear:noopSpecial,merge_cells:noopSpecial}),
+linefill:{new:noopSpecial,delete:noopSpecial,set_color:noopSpecial},
+polyline:{new:noopSpecial,delete:noopSpecial},
+chart:{point:{new:noopSpecial,from_index:(i,p)=>({index:i,price:p}),from_time:(t,p)=>({time:t,price:p})}},
+ticker:{heikinashi:()=>haData,renko:()=>({}),new:()=>"EGX:"+state.ticker},
+heikinashi:()=>haData,
+request:{security:{__pineSpecial:handleSecurity},security_lower_tf:{__pineSpecial:handleSecurity}},
+security:{__pineSpecial:handleSecurity},
+study:{__pineSpecial:handleMeta},indicator:{__pineSpecial:handleMeta},
+plot:Object.assign({__pineSpecial:handlePlot},{style_line:"solid",style_linebr:"solid",style_stepline:"stepline",style_stepline_diamond:"stepline",style_histogram:"histogram",style_columns:"columns",style_area:"area",style_areabr:"area",style_circles:"circles",style_cross:"cross"}),
+plotshape:{__pineSpecial:handlePlotShape},plotchar:{__pineSpecial:handlePlotShape},
+plotcandle:{__pineSpecial:handlePlotCandle},plotbar:{__pineSpecial:handlePlotCandle},
+hline:Object.assign({__pineSpecial:handleHline},{style_dashed:"dashed",style_dotted:"dotted",style_solid:"solid"}),
+barcolor:{__pineSpecial:handleBarcolor},bgcolor:noopSpecial,fill:noopSpecial,alertcondition:noopSpecial,
+alert:Object.assign({__pineSpecial:()=>null},{freq_once_per_bar:"bar",freq_once_per_bar_close:"close",freq_all:"all"}),
+xloc:{bar_index:"bar_index",bar_time:"bar_time"},yloc:{price:"price",abovebar:"abovebar",belowbar:"belowbar"},
+extend:{none:"none",left:"left",right:"right",both:"both"},
+display:{all:"all",none:"none",pane:"pane",data_window:"data_window",status_line:"status_line",price_scale:"price_scale"},
+position:{top_right:"tr",top_left:"tl",top_center:"tc",bottom_right:"br",bottom_left:"bl",bottom_center:"bc",middle_right:"mr",middle_left:"ml"},
+shape:{labelup:"labelup",labeldown:"labeldown",triangleup:"triangleup",triangledown:"triangledown",arrowup:"arrowup",arrowdown:"arrowdown",circle:"circle",cross:"cross",xcross:"xcross",diamond:"diamond",flag:"flag",square:"square"},
+location:{belowbar:"belowbar",abovebar:"abovebar",top:"top",bottom:"bottom",absolute:"absolute"},
+size:{auto:"auto",tiny:"tiny",small:"small",normal:"normal",large:"large",huge:"huge"},
+format:{inherit:"inherit",price:"price",volume:"volume",percent:"percent",mintick:"mintick"},
+order:{ascending:"asc",descending:"desc"},
+syminfo:{ticker:state.ticker,tickerid:"EGX:"+state.ticker,mintick:0.01,pointvalue:1,currency:"EGP",prefix:"EGX",root:state.ticker,type:"stock"},
+timeframe:{period:state.tf,multiplier:parseInt(state.tf,10)||1,isdaily:state.tf==="D",isweekly:state.tf==="W",ismonthly:false,isdwm:state.tf==="D"||state.tf==="W",isintraday:["5","15","60","240"].includes(state.tf),isminutes:["5","15","60","240"].includes(state.tf),isseconds:false,in_seconds:()=>({"5":300,"15":900,"60":3600,"240":14400,"D":86400,"W":604800}[state.tf]||86400)},
+str:{tostring:(x)=>String(x??""),tonumber:(x)=>{const n=Number(x);return Number.isFinite(n)?n:null;},length:(x)=>String(x??"").length,contains:(a,b)=>String(a??"").includes(String(b??"")),upper:(x)=>String(x??"").toUpperCase(),lower:(x)=>String(x??"").toLowerCase(),replace:(s,t,r)=>String(s??"").replace(String(t??""),String(r??"")),split:(s,sep)=>String(s??"").split(String(sep??",")),format:(f,...args)=>String(f||"").replace(/\{(\d+)[^}]*\}/g,(_,k)=>String(args[Number(k)]??""))},
+timestamp:(y,m=1,d=1,h=0,mn=0,s=0)=>typeof y==="string"?(Date.parse(y)||0):Date.UTC(Number(y)||2000,(Number(m)||1)-1,Number(d)||1,Number(h)||0,Number(mn)||0,Number(s)||0),
+nz:(x,rep=0)=>isNa(x)?rep:x,
+fixnan:(v)=>{const s=getSt(nextKey("fn"));if(!isNa(v))s.last=v;return s.last??null;},
+iff:(c,a,b)=>c?a:b,
+float:(x)=>isNa(x)?null:Number(x),int:(x)=>isNa(x)?null:Math.trunc(Number(x)),bool:(x)=>!!x,string:(x)=>x==null?"":String(x),tostring:(x)=>String(x??""),
+green:colorNS.green,lime:colorNS.lime,red:colorNS.red,blue:colorNS.blue,orange:colorNS.orange,yellow:colorNS.yellow,purple:colorNS.purple,fuchsia:colorNS.fuchsia,white:colorNS.white,black:colorNS.black,gray:colorNS.gray,silver:colorNS.silver,aqua:colorNS.aqua,teal:colorNS.teal,maroon:colorNS.maroon,navy:colorNS.navy,olive:colorNS.olive,
+histogram:"histogram",columns:"columns",circles:"circles",area:"area",stepline:"stepline",linebr:"solid",areabr:"solid",solid:"solid",dashed:"dashed",dotted:"dotted",
+period:state.tf,interval:state.tf,tickerid:"EGX:"+state.ticker,
+...taNS,...mathNS
+});
+for(const[uName,fields]of Object.entries(udtDefs)){
+rootScope[uName]={
+new:{__pineSpecial:(pos,kw)=>{
+const obj={__udt:uName};
+fields.forEach((f,idx)=>{
+obj[f.name]=pos[idx]!==undefined?pos[idx]:(kw[f.name]!==undefined?kw[f.name]:(f.def?evalToks(tokenizePine(f.def),rootScope):null));
+});
+obj.copy=()=>({...obj});
+return obj;
+}}
+};
+}
+for(const[eName,eObj]of Object.entries(enumDefs))rootScope[eName]=eObj;
+for(const lib of importedLibs){
+rootScope[lib.alias]=new Proxy({},{get:()=>noopSpecial});
+}
+const builtinFns={...rootScope};
+const evalToks=(toks,sc)=>{
+if(++opCount>MAX_OPS)return null;
 let pos=0;
-const peek=(k=0)=>toks[pos + k]||null;
+const peek=(k=0)=>toks[pos+k]||null;
 const next=()=>toks[pos++]||null;
 const matchOp=(v)=>{if(peek()&&(peek().t==="op"||peek().t==="kw")&&peek().v===v){pos++;return true;}return false;};
-const bin=(a,b,fn)=>scalar?fn(a,b):mapBin(a,b,fn);
-const un=(a,fn)=>scalar?fn(a):mapUn(a,fn);
 const parseTernary=()=>{
 let left=parseOr();
 if(matchOp("?")){
 const tVal=parseTernary();
 matchOp(":");
 const fVal=parseTernary();
-if(scalar||!isSer(left))return left?tVal:fVal;
-const out=new Array(len);
-for(let i=0;i<len;i++)out[i]=left[i]?valAt(tVal,i):valAt(fVal,i);
-return mkSer(out);
+return left?tVal:fVal;
 }
 return left;
 };
-const parseOr=()=>{
-let left=parseAnd();
-while(matchOp("or")||matchOp("||")){const r=parseAnd();left=bin(left,r,(a,b)=>!!(a||b));}
-return left;
-};
-const parseAnd=()=>{
-let left=parseEq();
-while(matchOp("and")||matchOp("&&")){const r=parseEq();left=bin(left,r,(a,b)=>!!(a&&b));}
-return left;
-};
+const parseOr=()=>{let l=parseAnd();while(matchOp("or")||matchOp("||")){const r=parseAnd();l=!!(l||r);}return l;};
+const parseAnd=()=>{let l=parseEq();while(matchOp("and")||matchOp("&&")){const r=parseEq();l=!!(l&&r);}return l;};
 const parseEq=()=>{
-let left=parseCmp();
+let l=parseCmp();
 while(true){
-if(matchOp("==")){const r=parseCmp();left=bin(left,r,(a,b)=>(isNa(a)&&isNa(b))?true:a===b);}
-else if(matchOp("!=")){const r=parseCmp();left=bin(left,r,(a,b)=>(isNa(a)&&isNa(b))?false:a!==b);}
+if(matchOp("==")){const r=parseCmp();l=(isNa(l)&&isNa(r))?true:l===r;}
+else if(matchOp("!=")){const r=parseCmp();l=(isNa(l)&&isNa(r))?false:l!==r;}
 else break;
 }
-return left;
+return l;
 };
 const parseCmp=()=>{
-let left=parseAdd();
+let l=parseAdd();
 while(true){
-if(matchOp("<")){const r=parseAdd();left=bin(left,r,(a,b)=>!isNa(a)&&!isNa(b)&&a<b);}
-else if(matchOp("<=")){const r=parseAdd();left=bin(left,r,(a,b)=>!isNa(a)&&!isNa(b)&&a<=b);}
-else if(matchOp(">")){const r=parseAdd();left=bin(left,r,(a,b)=>!isNa(a)&&!isNa(b)&&a>b);}
-else if(matchOp(">=")){const r=parseAdd();left=bin(left,r,(a,b)=>!isNa(a)&&!isNa(b)&&a>=b);}
+if(matchOp("<")){const r=parseAdd();l=!isNa(l)&&!isNa(r)&&l<r;}
+else if(matchOp("<=")){const r=parseAdd();l=!isNa(l)&&!isNa(r)&&l<=r;}
+else if(matchOp(">")){const r=parseAdd();l=!isNa(l)&&!isNa(r)&&l>r;}
+else if(matchOp(">=")){const r=parseAdd();l=!isNa(l)&&!isNa(r)&&l>=r;}
 else break;
 }
-return left;
+return l;
 };
 const parseAdd=()=>{
-let left=parseMul();
+let l=parseMul();
 while(true){
-if(matchOp("+")){const r=parseMul();left=bin(left,r,(a,b)=>(typeof a==="string"||typeof b==="string")?String(a??"")+ String(b??""):(isNa(a)||isNa(b))?null:toNum(a)+ toNum(b));}
-else if(matchOp("-")){const r=parseMul();left=bin(left,r,(a,b)=>(isNa(a)||isNa(b))?null:toNum(a)- toNum(b));}
+if(matchOp("+")){const r=parseMul();l=(typeof l==="string"||typeof r==="string")?(String(l??"")+String(r??"")):((isNa(l)||isNa(r))?null:toNum(l)+toNum(r));}
+else if(matchOp("-")){const r=parseMul();l=(isNa(l)||isNa(r))?null:toNum(l)-toNum(r);}
 else break;
 }
-return left;
+return l;
 };
 const parseMul=()=>{
-let left=parseUnary();
+let l=parseUnary();
 while(true){
-if(matchOp("*")){const r=parseUnary();left=bin(left,r,(a,b)=>(isNa(a)||isNa(b))?null:toNum(a)*toNum(b));}
-else if(matchOp("/")){const r=parseUnary();left=bin(left,r,(a,b)=>(isNa(a)||isNa(b)||toNum(b)===0)?null:toNum(a)/ toNum(b));}
-else if(matchOp("%")){const r=parseUnary();left=bin(left,r,(a,b)=>(isNa(a)||isNa(b)||toNum(b)===0)?null:toNum(a)% toNum(b));}
+if(matchOp("*")){const r=parseUnary();l=(isNa(l)||isNa(r))?null:toNum(l)*toNum(r);}
+else if(matchOp("/")){const r=parseUnary();l=(isNa(l)||isNa(r)||toNum(r)===0)?null:toNum(l)/toNum(r);}
+else if(matchOp("%")){const r=parseUnary();l=(isNa(l)||isNa(r)||toNum(r)===0)?null:toNum(l)%toNum(r);}
 else break;
 }
-return left;
+return l;
 };
 const parseUnary=()=>{
-if(matchOp("not")||matchOp("!"))return un(parseUnary(),a=>!a);
-if(matchOp("-"))return un(parseUnary(),a=>isNa(a)?null:-toNum(a));
+if(matchOp("not")||matchOp("!"))return !parseUnary();
+if(matchOp("-")){const v=parseUnary();return isNa(v)?null:-toNum(v);}
 if(matchOp("+"))return parseUnary();
 return parsePostfix();
 };
 const parsePostfix=()=>{
+const startTok=peek();
+const startId=(startTok&&startTok.t==="id")?startTok.v:null;
+let isFirstDot=true;
 let val=parsePrimary();
 while(peek()){
 if(matchOp(".")){
 const prop=next();
-if(val&&val.__pineArr&&prop&&typeof arrayNS[prop.v]==="function"){
-const arrRef=val,fn=arrayNS[prop.v];
-val=(...args)=>fn(arrRef,...args);
-}else if(val&&val.__pineObj&&prop){
-const objRef=val;
-const ns=objRef.__pineObj==="label"?scope.label:objRef.__pineObj==="line"?scope.line:objRef.__pineObj==="box"?scope.box:null;
+if(!prop){val=null;isFirstDot=false;continue;}
+if(val&&val.__pineArr&&typeof arrayNS[prop.v]==="function"){
+const ref=val,fn=arrayNS[prop.v];val=(...a)=>fn(ref,...a);
+}else if(val&&val.__pineMap&&typeof mapNS[prop.v]==="function"){
+const ref=val,fn=mapNS[prop.v];val=(...a)=>fn(ref,...a);
+}else if(val&&val.__pineObj){
+const ref=val,ns=ref.__pineObj==="label"?labelNS:ref.__pineObj==="line"?lineNS:boxNS;
 const m=ns&&ns[prop.v];
-if(m&&typeof m.__pineSpecial==="function"){
-val={__pineSpecial:(pA,kA)=>m.__pineSpecial([objRef,...pA],kA)};
+val=(m&&typeof m.__pineSpecial==="function")?{__pineSpecial:(pA,kA)=>m.__pineSpecial([ref,...pA],kA)}:ref[prop.v];
+}else if(val&&methodNames.has(prop.v)&&sc[prop.v]){
+const ref=val,fn=sc[prop.v];
+val={__pineSpecial:(pA,kA)=>fn.__pineSpecial([ref,...pA],kA)};
 }else{
-val=(val!=null&&prop)?val[prop.v]:undefined;
+let nextVal=(val!=null&&(typeof val==="object"||typeof val==="function"))?val[prop.v]:undefined;
+if(nextVal===undefined&&isFirstDot&&startId&&builtinFns[startId]&&(typeof builtinFns[startId]==="object"||typeof builtinFns[startId]==="function")){
+nextVal=builtinFns[startId][prop.v];
 }
-}else{
-val=(val!=null&&prop)?val[prop.v]:undefined;
+val=nextVal!==undefined?nextVal:null;
+if(val&&typeof val.__scalarAtBar==="function"&&!(peek()&&peek().t==="op"&&peek().v==="(")){
+val=val.__scalarAtBar();
 }
+}
+isFirstDot=false;
 }else if(matchOp("(")){
 const posArgs=[],kwArgs={};
 if(!matchOp(")")){
 while(peek()){
-if(peek().t==="id"&&peek(1)&&peek(1).t==="op"&&peek(1).v==="="){
-const kName=next().v;next();
-kwArgs[kName]=parseTernary();
-}else{
-posArgs.push(parseTernary());
-}
+if(peek().t==="id"&&peek(1)?.t==="op"&&peek(1).v==="="){
+const kn=next().v;next();kwArgs[kn]=parseTernary();
+}else{posArgs.push(parseTernary());}
 if(matchOp(","))continue;
 matchOp(")");break;
 }
 }
-if(val&&typeof val==="object"&&typeof val.__pineSpecial==="function"){
-val=val.__pineSpecial(posArgs,kwArgs);
-}else if(val&&typeof val==="object"&&val.__pineUserFn){
-const sub=Object.create(localScope);
-val.params.forEach((pn,idx)=>{sub[pn]=posArgs[idx]!==undefined?posArgs[idx]:(kwArgs[pn]!==undefined?kwArgs[pn]:val.defaults[idx]);});
-if(val.bodyLines)val=execBlock(val.bodyLines,sub);
-else val=evalExprAtBar(tokenizePine(val.body),sub,barIdx);
-}else if(val&&typeof val.__pineCallableSeries==="function"){
-const callArgs=Object.keys(kwArgs).length?[...posArgs,...Object.values(kwArgs)]:posArgs;
-const res=val.__pineCallableSeries(...callArgs);
-if(scalar&&isSer(res))val=(peek()&&peek().t==="op"&&peek().v==="[")?{__rawRef:res}:res[barIdx];
-else val=res;
-}else if(typeof val==="function"){
-const callArgs=Object.keys(kwArgs).length?[...posArgs,...Object.values(kwArgs)]:posArgs;
-const res=val(...callArgs);
-if(scalar&&isSer(res)){
-val=(peek()&&peek().t==="op"&&peek().v==="[")?{__rawRef:res}:res[barIdx];
-}else{
-val=res;
+if((!val||(typeof val!=="function"&&typeof val.__pineSpecial!=="function"))&&isFirstDot&&startId&&builtinFns[startId]){
+val=builtinFns[startId];
 }
-}else{
-val=null;
-}
+if(val&&typeof val.__pineSpecial==="function")val=val.__pineSpecial(posArgs,kwArgs);
+else if(typeof val==="function")val=val(...(Object.keys(kwArgs).length?[...posArgs,...Object.values(kwArgs)]:posArgs));
+else val=null;
+isFirstDot=false;
 }else if(matchOp("[")){
-const idxVal=parseTernary();
+const off=Math.max(0,Math.floor(Number(parseTernary())||0));
 matchOp("]");
-if(scalar){
-const off=Math.max(0,Math.floor(Number(idxVal)||0));
-if(val&&val.__rawRef)val=(barIdx - off>=0)?val.__rawRef[barIdx - off]:null;
-else if(isSer(val))val=(barIdx - off>=0)?val[barIdx - off]:null;
-}else{
-val=pineShift(val,idxVal);
-}
+if(val&&val.__histRef)val=(curBar-off>=0)?val.__histRef[curBar-off]:null;
+else if(Array.isArray(val))val=val[off]??null;
+else val=null;
+isFirstDot=false;
 }else break;
 }
-if(scalar&&val&&val.__rawRef)val=val.__rawRef[barIdx];
-if(scalar&&isSer(val))val=val[barIdx];
+if(val&&val.__histRef)val=val.__histRef[curBar];
 return val;
 };
 const parsePrimary=()=>{
@@ -2723,556 +2592,43 @@ if(tok.t==="num"||tok.t==="str"){next();return tok.v;}
 if(matchOp("(")){const v=parseTernary();matchOp(")");return v;}
 if(matchOp("[")){
 const arr=[];
-if(!matchOp("]")){
-while(peek()){arr.push(parseTernary());if(matchOp(","))continue;matchOp("]");break;}
-}
+if(!matchOp("]")){while(peek()){arr.push(parseTernary());if(matchOp(","))continue;matchOp("]");break;}}
 return arr;
 }
 if(tok.t==="id"){
 next();
 if(tok.v==="na"){
-if(peek()&&peek().t==="op"&&peek().v==="("){
-return(x)=>scalar?isNa(x):mapUn(x,v=>isNa(v));
-}
+if(peek()?.t==="op"&&peek().v==="(")return(x)=>isNa(x);
 return null;
 }
-const v=tok.v in localScope?localScope[tok.v]:null;
-if(scalar&&isSer(v)){
-if(peek()&&peek().t==="op"&&peek().v==="[")return{__rawRef:v};
-if(peek()&&peek().t==="op"&&peek().v==="("&&typeof v.__pineCallableSeries==="function")return v;
-return v[barIdx];
+const nextIsBrack=peek()?.t==="op"&&peek().v==="[";
+if(nextIsBrack){
+if(builtinSeries[tok.v])return{__histRef:builtinSeries[tok.v]};
+if(varHistory[tok.v])return{__histRef:varHistory[tok.v]};
 }
+if(builtinSeries[tok.v]&&!(tok.v in sc))return builtinSeries[tok.v][curBar];
+const v=tok.v in sc?sc[tok.v]:(tok.v in rootScope?rootScope[tok.v]:null);
+if(v&&typeof v.__scalarAtBar==="function"&&!(peek()?.t==="op"&&peek().v==="("))return v.__scalarAtBar();
 return v;
 }
-next();
-return null;
+next();return null;
 };
 return parseTernary();
 };
-const evalExpr=(exprText,localScope)=>evalExprAtBar(tokenizePine(exprText),localScope,null);
-const RESERVED_CALLS=new Set(["plot","plotshape","plotchar","hline","study","indicator","strategy","bgcolor","barcolor","fill","alertcondition","alert","plotcandle","plotbar"]);
-const varStateNames=new Set();
-const execBlock=(lines,localScope)=>{
-let lastVal=null;
-for(let idx=0;idx<lines.length;idx++){
-const{indent,text}=lines[idx];
-try{
-const fnDef=text.match(/^(?:export\s+)?([a-zA-Z_]\w*)\s*\(([^)]*)\)\s*=>\s*(.*)$/);
-if(fnDef){
-const rawParams=fnDef[2].split(",").map(s=>s.trim()).filter(Boolean);
-const params=[],defaults=[];
-for(const rp of rawParams){
-const eqIdx=rp.indexOf("=");
-if(eqIdx!==-1){
-params.push(rp.slice(0,eqIdx).trim().split(/\s+/).pop());
-defaults.push(evalExpr(rp.slice(eqIdx + 1).trim(),localScope));
-}else{
-params.push(rp.split(/\s+/).pop());
-defaults.push(null);
-}
-}
-const inlineBody=fnDef[3].trim();
-if(inlineBody){
-localScope[fnDef[1]]={__pineUserFn:true,params,defaults,body:inlineBody};
-}else{
-const bodyLines=[];
-while(idx + 1<lines.length&&lines[idx + 1].indent>indent){idx++;bodyLines.push(lines[idx]);}
-localScope[fnDef[1]]={__pineUserFn:true,params,defaults,bodyLines};
-}
-continue;
-}
-const forMatch=text.match(/^for\s+([a-zA-Z_]\w*)\s*=\s*(.+?)\s+to\s+(.+?)(?:\s+by\s+(.+))?$/);
-if(forMatch){
-const vName=forMatch[1];
-const startV=Math.round(Number(valAt(evalExpr(forMatch[2],localScope),len - 1))||0);
-const endV=Math.round(Number(valAt(evalExpr(forMatch[3],localScope),len - 1))||0);
-const stepV=forMatch[4]?Math.max(1,Math.round(Math.abs(Number(valAt(evalExpr(forMatch[4],localScope),len - 1))||1))):1;
-const bodyLines=[];
-while(idx + 1<lines.length&&lines[idx + 1].indent>indent){idx++;bodyLines.push(lines[idx]);}
-const maxSteps=80;
-let iter=0;
-if(startV<=endV){
-for(let k=startV;k<=endV&&iter<maxSteps;k +=stepV,iter++){localScope[vName]=k;lastVal=execBlock(bodyLines,localScope);}
-}else{
-for(let k=startV;k>=endV&&iter<maxSteps;k -=stepV,iter++){localScope[vName]=k;lastVal=execBlock(bodyLines,localScope);}
-}
-continue;
-}
-const ifMatch=text.match(/^if\s+(.+)$/);
-if(ifMatch){
-const branches=[];
-const readIndented=()=>{
-const blk=[];
-while(idx + 1<lines.length&&lines[idx + 1].indent>indent){idx++;blk.push(lines[idx]);}
-return blk;
-};
-branches.push({condText:ifMatch[1].trim(),blk:readIndented()});
-while(idx + 1<lines.length&&lines[idx + 1].indent===indent&&/^(?:else\s+if\s+|else\b)/.test(lines[idx + 1].text)){
-idx++;
-const t=lines[idx].text;
-const ei=t.match(/^else\s+if\s+(.+)$/);
-if(ei)branches.push({condText:ei[1].trim(),blk:readIndented()});
-else branches.push({condText:null,blk:readIndented()});
-}
-const mutatedVars=new Set();
-let isSimpleAssignChain=true;
-for(const br of branches){
-for(const st of br.blk){
-const am=st.text.match(/^([a-zA-Z_]\w*)\s*:=\s*(.+)$/);
-if(am)mutatedVars.add(am[1]);
-else isSimpleAssignChain=false;
-}
-}
-const prevMask=activeCondMask;
-if(mutatedVars.size>0&&isSimpleAssignChain){
-const origSeeds={};
-for(const vn of mutatedVars){
-const cur=localScope[vn];
-origSeeds[vn]=isSer(cur)?cur.slice():null;
-const initVal=isSer(cur)?(cur[0]??null):(cur??null);
-localScope[vn]=mkSer(new Array(len).fill(initVal));
-}
-const compiledBranches=branches.map(br=>({
-condToks:br.condText?tokenizePine(br.condText):null,
-stmts:br.blk.map(st=>{
-const am=st.text.match(/^([a-zA-Z_]\w*)\s*:=\s*(.+)$/);
-return{v:am[1],toks:tokenizePine(am[2])};
-})
-}));
-for(let i=0;i<len;i++){
-for(const vn of mutatedVars){
-if(i>0){
-if(varStateNames.has(vn)||!origSeeds[vn])localScope[vn][i]=localScope[vn][i - 1];
-else localScope[vn][i]=origSeeds[vn][i];
-}
-}
-if(prevMask&&!prevMask[i])continue;
-for(const br of compiledBranches){
-const matched=br.condToks?!!evalExprAtBar(br.condToks,localScope,i):true;
-if(matched){
-for(const st of br.stmts)localScope[st.v][i]=evalExprAtBar(st.toks,localScope,i);
-break;
-}
-}
-}
-}else{
-let takenMask=mkSer(new Array(len).fill(false));
-for(const br of branches){
-const rawCond=br.condText?toSer(evalExpr(br.condText,localScope)):mkSer(new Array(len).fill(true));
-const branchMask=mkSer(new Array(len));
-for(let i=0;i<len;i++){
-const m=!!rawCond[i]&&!takenMask[i]&&(!prevMask||!!prevMask[i]);
-branchMask[i]=m;
-if(m)takenMask[i]=true;
-}
-activeCondMask=branchMask;
-execBlock(br.blk,localScope);
-}
-activeCondMask=prevMask;
-}
-continue;
-}
-const tupleMatch=text.match(/^\[([^\]]+)\]\s*=\s*(.+)$/);
-if(tupleMatch){
-const names=tupleMatch[1].split(",").map(s=>s.trim());
-const vals=evalExpr(tupleMatch[2],localScope);
-if(Array.isArray(vals)){
-names.forEach((nm,k)=>{if(nm&&nm!=="_")localScope[nm]=vals[k]!==undefined?vals[k]:null;});
-}
-continue;
-}
-const assignMatch=text.match(/^(?:(var|varip)\s+)?(?:(?:simple|series|input|const)\s+)?(?:(?:float|int|bool|string|color|line|label|box|table)\s+)?([a-zA-Z_]\w*)\s*(:?=)(?!=)\s*(.+)$/);
-if(assignMatch&&!RESERVED_CALLS.has(assignMatch[2])){
-const isVarDecl=!!assignMatch[1],varName=assignMatch[2],rhsText=assignMatch[4].trim();
-if(isVarDecl)varStateNames.add(varName);
-if(/^if\s+/.test(rhsText)&&idx + 1<lines.length&&lines[idx + 1].indent>indent){
-const cond1=toSer(evalExpr(rhsText.replace(/^if\s+/,""),localScope));
-const blk1=[];
-while(idx + 1<lines.length&&lines[idx + 1].indent>indent){idx++;blk1.push(lines[idx]);}
-const v1=execBlock(blk1,Object.create(localScope));
-let v2=null;
-if(idx + 1<lines.length&&lines[idx + 1].indent===indent&&/^else\b/.test(lines[idx + 1].text)){
-idx++;
-const blk2=[];
-while(idx + 1<lines.length&&lines[idx + 1].indent>indent){idx++;blk2.push(lines[idx]);}
-v2=execBlock(blk2,Object.create(localScope));
-}
-const merged=new Array(len);
-for(let i=0;i<len;i++)merged[i]=cond1[i]?valAt(v1,i):valAt(v2,i);
-localScope[varName]=mkSer(merged);
-lastVal=localScope[varName];
-continue;
-}
-if(/^switch\b/.test(rhsText)&&idx + 1<lines.length&&lines[idx + 1].indent>indent){
-const swExprTxt=rhsText.replace(/^switch\b/,"").trim();
-const swVal=swExprTxt?evalExpr(swExprTxt,localScope):null;
-const cases=[];
-while(idx + 1<lines.length&&lines[idx + 1].indent>indent){
-idx++;
-const cm=lines[idx].text.match(/^(.+?)\s*=>\s*(.+)$/);
-if(cm)cases.push({k:cm[1].trim(),v:cm[2].trim()});
-else cases.push({k:null,v:lines[idx].text.trim()});
-}
-let picked=null;
-for(const c of cases){
-if(c.k===null){picked=evalExpr(c.v,localScope);break;}
-const kv=evalExpr(c.k,localScope);
-if(swExprTxt?(valAt(swVal,len - 1)===valAt(kv,len - 1)):!!valAt(kv,len - 1)){
-picked=evalExpr(c.v,localScope);break;
-}
-}
-localScope[varName]=picked;
-lastVal=picked;
-continue;
-}
-const selfRefRe=new RegExp("\\b" + varName + "\\s*\\[");
-if(selfRefRe.test(rhsText)){
-const seed=localScope[varName];
-const arr=mkSer(new Array(len).fill(isSer(seed)?null:(seed??null)));
-if(isSer(seed))for(let i=0;i<len;i++)arr[i]=seed[i];
-localScope[varName]=arr;
-const rhsToks=tokenizePine(rhsText);
-for(let i=0;i<len;i++){
-if(activeCondMask&&!activeCondMask[i]){
-if(i>0&&(arr[i]===null||varStateNames.has(varName)))arr[i]=arr[i - 1];
-continue;
-}
-arr[i]=evalExprAtBar(rhsToks,localScope,i);
-}
-lastVal=arr;
-continue;
-}
-const rhsVal=evalExpr(rhsText,localScope);
-if(activeCondMask){
-const oldV=varName in localScope?localScope[varName]:null;
-const merged=new Array(len);
-for(let i=0;i<len;i++)merged[i]=activeCondMask[i]?valAt(rhsVal,i):valAt(oldV,i);
-localScope[varName]=mkSer(merged);
-}else{
-localScope[varName]=rhsVal;
-}
-lastVal=localScope[varName];
-continue;
-}
-lastVal=evalExpr(text,localScope);
-}catch(stmtErr){
-console.warn("Pine stmt skip:",text.slice(0,80),stmtErr);
-}
-}
-return lastVal;
-};
-let syntaxHint="";
-{
-let pBal=0,bBal=0,firstUnclosedLine=-1;
-for(let li=0;li<rawLines.length;li++){
-const ln=stripLineComment(rawLines[li]);
-let inQ=null;
-for(let ci=0;ci<ln.length;ci++){
-const ch=ln[ci];
-if(inQ){if(ch==="\\"){ci++;continue;}if(ch===inQ)inQ=null;continue;}
-if(ch==='"'||ch==="'"){inQ=ch;continue;}
-if(ch==="("){if(pBal===0)firstUnclosedLine=li + 1;pBal++;}
-else if(ch===")")pBal--;
-else if(ch==="[")bBal++;
-else if(ch==="]")bBal--;
-}
-if(inQ&&!syntaxHint)syntaxHint=`علامة تنصيص غير مغلقة في السطر ${li + 1}: ${ln.trim().slice(0,42)}`;
-}
-if(!syntaxHint&&pBal!==0){
-syntaxHint=`خطأ في الكود (أقواس غير متوازنة عند السطر ${firstUnclosedLine>0?firstUnclosedLine:"؟"}) — اضغط مسح ثم لصق وتأكد من نسخ الكود كاملاً`;
-}else if(!syntaxHint&&bBal!==0){
-syntaxHint=`أقواس مربعة [ ] غير متوازنة في الكود — تأكد من نسخ الكود كامل`;
-}
-}
-const needsBarByBar=logicalLines.some(l=>
-/\b(array\.|line\.new|box\.new|label\.new|barstate\.|for\s+[a-zA-Z_]|while\s+|var\s+|varip\s+)/.test(l.text)
-);
-if(needsBarByBar){
-const compileBlock=(linesArr,startIdx,baseIndent)=>{
-const nodes=[];
-let i=startIdx;
-while(i<linesArr.length){
-const{indent,text}=linesArr[i];
-if(indent<baseIndent)break;
-if(indent>baseIndent){i++;continue;}
-if(text==="break"){nodes.push({k:"break"});i++;continue;}
-if(text==="continue"){nodes.push({k:"continue"});i++;continue;}
-const fnDef=text.match(/^(?:export\s+)?([a-zA-Z_]\w*)\s*\(([^)]*)\)\s*=>\s*(.*)$/);
-if(fnDef){
-const rawParams=fnDef[2].split(",").map(s=>s.trim()).filter(Boolean);
-const params=[],defToks=[];
-for(const rp of rawParams){
-const eqI=rp.indexOf("=");
-if(eqI!==-1){
-params.push(rp.slice(0,eqI).trim().split(/\s+/).pop());
-defToks.push(tokenizePine(rp.slice(eqI + 1).trim()));
-}else{
-params.push(rp.split(/\s+/).pop());
-defToks.push(null);
-}
-}
-const inlineB=fnDef[3].trim();
-if(inlineB){
-nodes.push({k:"fndef",name:fnDef[1],params,defToks,exprToks:tokenizePine(inlineB)});
-i++;
-}else{
-i++;
-const childInd=i<linesArr.length?linesArr[i].indent:baseIndent + 4;
-const sub=childInd>indent?compileBlock(linesArr,i,childInd):{nodes:[],next:i};
-nodes.push({k:"fndef",name:fnDef[1],params,defToks,body:sub.nodes});
-i=sub.next;
-}
-continue;
-}
-const forInM=text.match(/^for\s+(?:\[([^\]]+)\]|([a-zA-Z_]\w*))\s+in\s+(.+)$/);
-if(forInM){
-i++;
-const childInd=i<linesArr.length?linesArr[i].indent:baseIndent + 4;
-const sub=childInd>indent?compileBlock(linesArr,i,childInd):{nodes:[],next:i};
-nodes.push({k:"forin",tuple:forInM[1]?forInM[1].split(",").map(s=>s.trim()):null,v:forInM[2]||null,iterToks:tokenizePine(forInM[3]),body:sub.nodes});
-i=sub.next;
-continue;
-}
-const forM=text.match(/^for\s+([a-zA-Z_]\w*)\s*=\s*(.+?)\s+to\s+(.+?)(?:\s+by\s+(.+))?$/);
-if(forM){
-i++;
-const childInd=i<linesArr.length?linesArr[i].indent:baseIndent + 4;
-const sub=childInd>indent?compileBlock(linesArr,i,childInd):{nodes:[],next:i};
-nodes.push({k:"for",v:forM[1],fromToks:tokenizePine(forM[2]),toToks:tokenizePine(forM[3]),byToks:forM[4]?tokenizePine(forM[4]):null,body:sub.nodes});
-i=sub.next;
-continue;
-}
-const whileM=text.match(/^while\s+(.+)$/);
-if(whileM){
-i++;
-const childInd=i<linesArr.length?linesArr[i].indent:baseIndent + 4;
-const sub=childInd>indent?compileBlock(linesArr,i,childInd):{nodes:[],next:i};
-nodes.push({k:"while",condToks:tokenizePine(whileM[1]),body:sub.nodes});
-i=sub.next;
-continue;
-}
-const ifM=text.match(/^if\s+(.+)$/);
-if(ifM){
-const branches=[];
-i++;
-let childInd=i<linesArr.length?linesArr[i].indent:baseIndent + 4;
-let sub=childInd>indent?compileBlock(linesArr,i,childInd):{nodes:[],next:i};
-branches.push({condToks:tokenizePine(ifM[1]),body:sub.nodes});
-i=sub.next;
-while(i<linesArr.length&&linesArr[i].indent===indent&&/^(?:else\s+if\s+|else\b)/.test(linesArr[i].text)){
-const t=linesArr[i].text;
-const ei=t.match(/^else\s+if\s+(.+)$/);
-i++;
-childInd=i<linesArr.length?linesArr[i].indent:baseIndent + 4;
-sub=childInd>indent?compileBlock(linesArr,i,childInd):{nodes:[],next:i};
-branches.push({condToks:ei?tokenizePine(ei[1]):null,body:sub.nodes});
-i=sub.next;
-}
-nodes.push({k:"if",branches});
-continue;
-}
-const tupM=text.match(/^\[([^\]]+)\]\s*=\s*(.+)$/);
-if(tupM){
-nodes.push({k:"tuple",names:tupM[1].split(",").map(s=>s.trim()),toks:tokenizePine(tupM[2])});
-i++;
-continue;
-}
-const compM=text.match(/^([a-zA-Z_]\w*)\s*(\+=|-=|\*=|\/=)\s*(.+)$/);
-if(compM){
-nodes.push({k:"comp",v:compM[1],op:compM[2],toks:tokenizePine(compM[3])});
-i++;
-continue;
-}
-const asgnM=text.match(/^(?:(var|varip)\s+)?(?:(?:simple|series|input|const)\s+)?(?:(?:float|int|bool|string|color|line|label|box|table)(?:\[\])?|array<[^>]+>)?\s*([a-zA-Z_]\w*)\s*(:?=)(?!=)\s*(.+)$/);
-if(asgnM&&!RESERVED_CALLS.has(asgnM[2])){
-const isVar=!!asgnM[1],vName=asgnM[2],op=asgnM[3],rhsTxt=asgnM[4].trim();
-if(/^if\s+/.test(rhsTxt)&&i + 1<linesArr.length&&linesArr[i + 1].indent>indent){
-const branches=[];
-const c1=rhsTxt.replace(/^if\s+/,"");
-i++;
-let childInd=linesArr[i].indent;
-let sub=compileBlock(linesArr,i,childInd);
-branches.push({condToks:tokenizePine(c1),body:sub.nodes});
-i=sub.next;
-while(i<linesArr.length&&linesArr[i].indent===indent&&/^(?:else\s+if\s+|else\b)/.test(linesArr[i].text)){
-const t=linesArr[i].text;
-const ei=t.match(/^else\s+if\s+(.+)$/);
-i++;
-childInd=i<linesArr.length?linesArr[i].indent:baseIndent + 4;
-sub=childInd>indent?compileBlock(linesArr,i,childInd):{nodes:[],next:i};
-branches.push({condToks:ei?tokenizePine(ei[1]):null,body:sub.nodes});
-i=sub.next;
-}
-nodes.push({k:"assign_if",isVar,isReassign:op===":=",v:vName,branches});
-continue;
-}
-nodes.push({k:"assign",isVar,isReassign:op===":=",v:vName,toks:tokenizePine(rhsTxt),id:i});
-i++;
-continue;
-}
-nodes.push({k:"expr",toks:tokenizePine(text),id:i});
-i++;
-}
-return{nodes,next:i};
-};
-const astRoot=compileBlock(logicalLines,0,logicalLines.length?logicalLines[0].indent:0).nodes;
-let curBar=0;
-let opCount=0;
-const MAX_OPS=450000;
-const varInited=new Set();
-const varHistory=Object.create(null);
-const taCache=new Map();
-const plotBuffers=new Map();
-let curStmtKey=0;
-const wrapTaFn=(name,fn)=>(...args)=>{
-const sig=name + "|" + curStmtKey + "|" + args.map(a=>{
-if(a===scope.close)return "$c";
-if(a===scope.high)return "$h";
-if(a===scope.low)return "$l";
-if(a===scope.open)return "$o";
-if(a===scope.volume)return "$v";
-if(a===scope.hl2)return "$hl2";
-if(a===scope.hlc3)return "$hlc3";
-if(typeof a==="number"||typeof a==="boolean"||typeof a==="string")return String(a);
-return "S";
-}).join(",");
-let res=taCache.get(sig);
-if(res===undefined){
-res=fn(...args);
-taCache.set(sig,res);
-}
-if(Array.isArray(res)&&!isSer(res)){
-return res.map(x=>isSer(x)?x[curBar]:x);
-}
-return isSer(res)?res[curBar]:res;
-};
-const bbScope=Object.create(scope);
-const bbTa=Object.create(taNS);
-for(const k of Object.keys(taNS)){
-if(typeof taNS[k]==="function")bbTa[k]=wrapTaFn(k,taNS[k]);
-}
-bbScope.ta=bbTa;
-["sma","ema","rma","wma","swma","vwma","hma","alma","linreg","rsi","mfi","atr","sar","cci","cmo","tsi","stoch","stdev","dev","wpr","highest","lowest","highestbars","lowestbars","macd","bb","bbw","kc","supertrend","dmi","crossover","crossunder","cross","change","mom","roc","rising","falling","barssince","valuewhen","pivothigh","pivotlow","cum","percentrank"].forEach(k=>{
-if(typeof taNS[k]==="function")bbScope[k]=bbTa[k];
-});
-bbScope.plot=Object.assign({
-__pineSpecial:(pos,kw)=>{
-drawCallsCount++;
-const v=pos[0]!==undefined?pos[0]:kw.series;
-const key="p_" + curStmtKey;
-let buf=plotBuffers.get(key);
-if(!buf){
-buf={values:new Array(len).fill(null),colors:new Array(len).fill(null),kw:{...kw},pos1:pos[1],pos2:pos[2],pos3:pos[3],pos4:pos[4]};
-plotBuffers.set(key,buf);
-}
-if(typeof v==="number"&&Number.isFinite(v))buf.values[curBar]=v;
-const rawC=kw.color!==undefined?kw.color:pos[2];
-if(typeof rawC==="string"&&rawC.trim())buf.colors[curBar]=pineNormColor(rawC,null,Number(kw.transp||0));
-return v;
-}
-},scope.plot);
-bbScope.plotshape={
-__pineSpecial:(pos,kw)=>{
-drawCallsCount++;
-const cond=pos[0]!==undefined?pos[0]:kw.series;
-const truthy=cond!==null&&cond!==undefined&&cond!==false&&cond!==0&&!(typeof cond==="number"&&!Number.isFinite(cond));
-if(!truthy)return null;
-const title=String(kw.title??pos[1]??"");
-const style=String(kw.style??pos[2]??"labelup").toLowerCase();
-const loc=String(kw.location??pos[3]??"").toLowerCase();
-const text=String(kw.text??kw.char??title??"");
-const isDown=loc.includes("above")||loc.includes("top")||style.includes("down")||/sell|short|bear|بيع/i.test(text + " " + title);
-const col=pineNormColor(kw.color!==undefined?kw.color:pos[4],isDown?"#f43f5e":"#10b981");
-env.mark(curBar,{position:isDown?"aboveBar":"belowBar",color:col,shape:isDown?"arrowDown":"arrowUp",text:text||(isDown?"SELL":"BUY")});
-signalsAdded++;
-return null;
-}
-};
-bbScope.plotchar=bbScope.plotshape;
-const bbBarColors=new Array(len).fill(null);
-bbScope.barcolor={
-__pineSpecial:(pos,kw)=>{
-drawCallsCount++;
-const c=pos[0]!==undefined?pos[0]:kw.color;
-if(typeof c==="string"&&c.trim()){
-const nc=pineNormColor(c,null);
-if(nc){bbBarColors[curBar]=nc;barColorsCount++;}
-}
-return null;
-}
-};
-const bbLabelNew=(pos,kw)=>{
-drawCallsCount++;
-const x=Math.round(Number(kw.x!==undefined?kw.x:(pos[0]??curBar)));
-const y=Number(kw.y!==undefined?kw.y:pos[1]);
-const txt=String(kw.text!==undefined?kw.text:(pos[2]??"")).trim();
-const col=kw.color!==undefined?kw.color:(kw.textcolor??pos[5]);
-const style=String(kw.style??pos[4]??"").toLowerCase();
-const obj={__pineObj:"label",deleted:false,x:Number.isFinite(x)?x:curBar,y,text:txt,color:col,style};
-pineLabels.push(obj);
-return obj;
-};
-const bbLineNew=(pos,kw)=>{
-drawCallsCount++;
-const x1=Math.round(Number(kw.x1!==undefined?kw.x1:(pos[0]??curBar)));
-const y1=Number(kw.y1!==undefined?kw.y1:pos[1]);
-const x2=Math.round(Number(kw.x2!==undefined?kw.x2:(pos[2]??curBar)));
-const y2=Number(kw.y2!==undefined?kw.y2:(pos[3]??y1));
-const col=kw.color!==undefined?kw.color:pos[6];
-const stVal=String(kw.style??pos[7]??"dashed");
-const style=stVal.includes("dot")?"dotted":stVal.includes("solid")?"solid":"dashed";
-const obj={__pineObj:"line",deleted:false,x1,y1,x2,y2,y:Number.isFinite(y1)?y1:y2,color:col,style};
-pineLines.push(obj);
-return obj;
-};
-const bbBoxNew=(pos,kw)=>{
-drawCallsCount++;
-const left=Math.round(Number(kw.left!==undefined?kw.left:(pos[0]??curBar)));
-const top=Number(kw.top!==undefined?kw.top:pos[1]);
-const right=Math.round(Number(kw.right!==undefined?kw.right:(pos[2]??curBar)));
-const bottom=Number(kw.bottom!==undefined?kw.bottom:pos[3]);
-const col=kw.border_color??kw.bgcolor??"#38bdf8";
-const obj={__pineObj:"box",deleted:false,left,top,right,bottom,color:col};
-pineBoxes.push(obj);
-return obj;
-};
-bbScope.label=Object.assign({},scope.label,{
-new:{__pineSpecial:bbLabelNew},
-get_y:{__pineSpecial:(pos)=>(pos[0]&&pos[0].__pineObj==="label")?pos[0].y:null},
-get_text:{__pineSpecial:(pos)=>(pos[0]&&pos[0].__pineObj==="label")?pos[0].text:""}
-});
-bbScope.line=Object.assign({},scope.line,{
-new:{__pineSpecial:bbLineNew},
-get_y1:{__pineSpecial:(pos)=>(pos[0]&&pos[0].__pineObj==="line")?pos[0].y1:null},
-get_y2:{__pineSpecial:(pos)=>(pos[0]&&pos[0].__pineObj==="line")?pos[0].y2:null},
-set_y1:{__pineSpecial:(pos)=>{if(pos[0]&&pos[0].__pineObj==="line"){pos[0].y1=Number(pos[1]);pos[0].y=pos[0].y1;}return null;}},
-set_y2:{__pineSpecial:(pos)=>{if(pos[0]&&pos[0].__pineObj==="line"){pos[0].y2=Number(pos[1]);}return null;}},
-set_xy1:{__pineSpecial:(pos)=>{if(pos[0]&&pos[0].__pineObj==="line"){pos[0].x1=Math.round(Number(pos[1]));pos[0].y1=Number(pos[2]);pos[0].y=pos[0].y1;}return null;}},
-set_xy2:{__pineSpecial:(pos)=>{if(pos[0]&&pos[0].__pineObj==="line"){pos[0].x2=Math.round(Number(pos[1]));pos[0].y2=Number(pos[2]);}return null;}}
-});
-bbScope.box=Object.assign({},scope.box,{
-new:{__pineSpecial:bbBoxNew},
-get_top:{__pineSpecial:(pos)=>(pos[0]&&pos[0].__pineObj==="box")?pos[0].top:null},
-get_bottom:{__pineSpecial:(pos)=>(pos[0]&&pos[0].__pineObj==="box")?pos[0].bottom:null}
-});
+const bbScope=Object.create(rootScope);
 const BREAK_SIG={__sig:"break"},CONT_SIG={__sig:"continue"};
-const evalBB=(toks,sc)=>{
-opCount++;
-if(opCount>MAX_OPS)return null;
-return evalExprAtBar(toks,sc,curBar);
-};
-const setVarBB=(sc,name,val,isReassign)=>{
+const setVar=(sc,name,val,isReassign)=>{
 let target=sc;
 if(isReassign){
 let cur=sc;
-while(cur&&cur!==scope){
+while(cur&&cur!==rootScope){
 if(Object.prototype.hasOwnProperty.call(cur,name)){target=cur;break;}
 cur=Object.getPrototypeOf(cur);
 }
 }
 target[name]=val;
 if(target===bbScope){
-if(!varHistory[name])varHistory[name]=mkSer(new Array(len).fill(null));
+if(!varHistory[name])varHistory[name]=new Array(len).fill(null);
 varHistory[name][curBar]=val;
 }
 };
@@ -3281,265 +2637,211 @@ let lastV=null;
 for(let ni=0;ni<nodes.length;ni++){
 if(++opCount>MAX_OPS)return lastV;
 const nd=nodes[ni];
-if(nd.id!==undefined)curStmtKey=nd.id;
+curNodeId=nd.id;callSeq=0;
 try{
 if(nd.k==="break")return BREAK_SIG;
 if(nd.k==="continue")return CONT_SIG;
 if(nd.k==="fndef"){
-sc[nd.name]={
-__pineSpecial:(posA,kwA)=>{
+sc[nd.name]={__pineSpecial:(posA,kwA)=>{
+const prevStack=callStack,prevNid=curNodeId,prevSeq=callSeq;
+callStack=`${prevStack}>${nd.name}_${prevNid}_${prevSeq}`;
 const fnSc=Object.create(sc);
 nd.params.forEach((pn,pi)=>{
-fnSc[pn]=posA[pi]!==undefined?posA[pi]:(kwA[pn]!==undefined?kwA[pn]:(nd.defToks[pi]?evalBB(nd.defToks[pi],sc):null));
+fnSc[pn]=posA[pi]!==undefined?posA[pi]:(kwA[pn]!==undefined?kwA[pn]:(nd.defToks[pi]?evalToks(nd.defToks[pi],sc):null));
 });
-return nd.body?execAST(nd.body,fnSc):evalBB(nd.exprToks,fnSc);
-}
-};
+const res=nd.body?execAST(nd.body,fnSc):evalToks(nd.exprToks,fnSc);
+callStack=prevStack;curNodeId=prevNid;callSeq=prevSeq;
+return res;
+}};
 continue;
 }
 if(nd.k==="assign"){
 if(nd.isVar){
-const vk=(sc===bbScope?"G:":"L:")+ nd.v + ":" + nd.id;
+const vk=`${callStack}:${nd.v}:${nd.id}`;
 if(varInited.has(vk)){
 if(sc===bbScope&&varHistory[nd.v])varHistory[nd.v][curBar]=sc[nd.v];
 continue;
 }
 varInited.add(vk);
 }
-const v=evalBB(nd.toks,sc);
-setVarBB(sc,nd.v,v,nd.isReassign);
-lastV=v;
-continue;
+const v=evalToks(nd.toks,sc);
+setVar(sc,nd.v,v,nd.isReassign);lastV=v;continue;
 }
 if(nd.k==="assign_if"){
-if(nd.isVar&&varInited.has("G:" + nd.v + ":" + nd.id))continue;
-if(nd.isVar)varInited.add("G:" + nd.v + ":" + nd.id);
+const vk=`${callStack}:${nd.v}:${nd.id}`;
+if(nd.isVar&&varInited.has(vk)){if(sc===bbScope&&varHistory[nd.v])varHistory[nd.v][curBar]=sc[nd.v];continue;}
+if(nd.isVar)varInited.add(vk);
 let v=null;
-for(const br of nd.branches){
-if(!br.condToks||!!evalBB(br.condToks,sc)){v=execAST(br.body,Object.create(sc));break;}
+for(const br of nd.branches){if(!br.condToks||!!evalToks(br.condToks,sc)){v=execAST(br.body,Object.create(sc));break;}}
+setVar(sc,nd.v,v,nd.isReassign);lastV=v;continue;
 }
-setVarBB(sc,nd.v,v,nd.isReassign);
-lastV=v;
+if(nd.k==="assign_sw"||nd.k==="switch"){
+const swVal=nd.swToks?evalToks(nd.swToks,sc):null;
+let picked=null;
+for(const c of nd.cases){
+const hit=!c.keyToks||(nd.swToks?(swVal===evalToks(c.keyToks,sc)):!!evalToks(c.keyToks,sc));
+if(hit){picked=c.body?execAST(c.body,Object.create(sc)):evalToks(c.exprToks,sc);break;}
+}
+if(nd.k==="assign_sw")setVar(sc,nd.v,picked,nd.isReassign);
+lastV=picked;continue;
+}
+if(nd.k==="prop_asgn"){
+const obj=sc[nd.obj];
+if(obj&&typeof obj==="object"){
+const rhs=evalToks(nd.toks,sc);
+if(nd.op==="="||nd.op===":=")obj[nd.prop]=rhs;
+else if(nd.op==="+=")obj[nd.prop]=(Number(obj[nd.prop])||0)+(Number(rhs)||0);
+else if(nd.op==="-=")obj[nd.prop]=(Number(obj[nd.prop])||0)-(Number(rhs)||0);
+else if(nd.op==="*=")obj[nd.prop]=(Number(obj[nd.prop])||0)*(Number(rhs)||0);
+else if(nd.op==="/="&&Number(rhs))obj[nd.prop]=(Number(obj[nd.prop])||0)/Number(rhs);
+}
 continue;
 }
 if(nd.k==="comp"){
-const curV=Number(sc[nd.v]??0);
-const rhsV=Number(evalBB(nd.toks,sc)??0);
-const nv=nd.op==="+="?curV + rhsV:nd.op==="-="?curV - rhsV:nd.op==="*="?curV*rhsV:(rhsV!==0?curV / rhsV:curV);
-setVarBB(sc,nd.v,nv,true);
-lastV=nv;
-continue;
+const curV=Number(sc[nd.v]??0),rhsV=Number(evalToks(nd.toks,sc)??0);
+const nv=nd.op==="+="?curV+rhsV:nd.op==="-="?curV-rhsV:nd.op==="*="?curV*rhsV:nd.op==="%="?(rhsV?curV%rhsV:curV):(rhsV?curV/rhsV:curV);
+setVar(sc,nd.v,nv,true);lastV=nv;continue;
 }
 if(nd.k==="tuple"){
-const vals=evalBB(nd.toks,sc);
-if(Array.isArray(vals)){
-nd.names.forEach((nm,ki)=>{if(nm&&nm!=="_")setVarBB(sc,nm,vals[ki]!==undefined?vals[ki]:null,false);});
-}
-lastV=vals;
-continue;
+const vals=evalToks(nd.toks,sc);
+if(Array.isArray(vals))nd.names.forEach((nm,ki)=>{if(nm&&nm!=="_")setVar(sc,nm,vals[ki]!==undefined?vals[ki]:null,nd.isReassign);});
+lastV=vals;continue;
 }
 if(nd.k==="if"){
 for(const br of nd.branches){
-if(!br.condToks||!!evalBB(br.condToks,sc)){
+if(!br.condToks||!!evalToks(br.condToks,sc)){
 const r=execAST(br.body,sc);
 if(r===BREAK_SIG||r===CONT_SIG)return r;
-lastV=r;
-break;
+lastV=r;break;
 }
 }
 continue;
 }
 if(nd.k==="for"){
-const fromV=Math.round(Number(evalBB(nd.fromToks,sc)));
-const toV=Math.round(Number(evalBB(nd.toToks,sc)));
+const fromV=Math.round(Number(evalToks(nd.fromToks,sc))),toV=Math.round(Number(evalToks(nd.toToks,sc)));
 if(!Number.isFinite(fromV)||!Number.isFinite(toV))continue;
-if(fromV===0&&toV<0&&!nd.byToks)continue;
-const rawBy=nd.byToks?Math.round(Number(evalBB(nd.byToks,sc))):(fromV<=toV?1:-1);
+const rawBy=nd.byToks?Math.round(Number(evalToks(nd.byToks,sc))):(fromV<=toV?1:-1);
 const stepV=rawBy===0?1:rawBy;
-let guard=0;
-if(stepV>0){
-for(let k=fromV;k<=toV&&guard<160;k +=stepV,guard++){
-sc[nd.v]=k;
-const r=execAST(nd.body,sc);
-if(r===BREAK_SIG)break;
-if(r!==CONT_SIG)lastV=r;
-}
-}else{
-for(let k=fromV;k>=toV&&guard<160;k +=stepV,guard++){
-sc[nd.v]=k;
-const r=execAST(nd.body,sc);
-if(r===BREAK_SIG)break;
-if(r!==CONT_SIG)lastV=r;
-}
-}
+let g=0;
+if(stepV>0){for(let k=fromV;k<=toV&&g<200;k+=stepV,g++){sc[nd.v]=k;const r=execAST(nd.body,sc);if(r===BREAK_SIG)break;if(r!==CONT_SIG)lastV=r;}}
+else{for(let k=fromV;k>=toV&&g<200;k+=stepV,g++){sc[nd.v]=k;const r=execAST(nd.body,sc);if(r===BREAK_SIG)break;if(r!==CONT_SIG)lastV=r;}}
 continue;
 }
 if(nd.k==="forin"){
-const arr=evalBB(nd.iterToks,sc);
+const arr=evalToks(nd.iterToks,sc);
 if(Array.isArray(arr)){
-for(let k=0;k<arr.length&&k<160;k++){
+for(let k=0;k<arr.length&&k<200;k++){
 if(nd.tuple){sc[nd.tuple[0]]=k;if(nd.tuple[1])sc[nd.tuple[1]]=arr[k];}
 else if(nd.v)sc[nd.v]=arr[k];
-const r=execAST(nd.body,sc);
-if(r===BREAK_SIG)break;
-if(r!==CONT_SIG)lastV=r;
+const r=execAST(nd.body,sc);if(r===BREAK_SIG)break;if(r!==CONT_SIG)lastV=r;
 }
 }
 continue;
 }
 if(nd.k==="while"){
-let guard=0;
-while(guard<120&&!!evalBB(nd.condToks,sc)){
-guard++;
-const r=execAST(nd.body,sc);
-if(r===BREAK_SIG)break;
-if(r!==CONT_SIG)lastV=r;
-}
+let g=0;while(g<150&&!!evalToks(nd.condToks,sc)){g++;const r=execAST(nd.body,sc);if(r===BREAK_SIG)break;if(r!==CONT_SIG)lastV=r;}
 continue;
 }
-if(nd.k==="expr"){
-lastV=evalBB(nd.toks,sc);
-}
+if(nd.k==="expr")lastV=evalToks(nd.toks,sc);
 }catch(e){}
 }
 return lastV;
 };
 for(curBar=0;curBar<len;curBar++){
 if(opCount>MAX_OPS)break;
-bbScope.barstate={
-isfirst:curBar===0,
-islast:curBar===len - 1,
-isconfirmed:true,
-isrealtime:curBar===len - 1,
-ishistory:curBar<len - 1,
-isnew:true
-};
+bbScope.barstate={isfirst:curBar===0,islast:curBar===len-1,isconfirmed:true,isrealtime:curBar===len-1,ishistory:curBar<len-1,isnew:true};
 execAST(astRoot,bbScope);
 }
 if(barColorsCount>0)env.barcolor(bbBarColors);
+const shiftPlot=(arr,off)=>{
+const k=Math.round(Number(off)||0);if(!k)return arr;
+const o=new Array(len).fill(null);for(let i=0;i<len;i++){const j=i+k;if(j>=0&&j<len)o[j]=arr[i];}return o;
+};
 plotBuffers.forEach(buf=>{
-const validVals=buf.values.filter(v=>typeof v==="number"&&Number.isFinite(v));
-if(!validVals.length)return;
-const kw=buf.kw;
-const title=String(kw.title??buf.pos1??"");
+const off=Math.round(Number(buf.kw.offset||0)||0);
+const values=off?shiftPlot(buf.values,off):buf.values;
+const colors=off?shiftPlot(buf.colors,off):buf.colors;
+const valid=values.filter(v=>typeof v==="number"&&Number.isFinite(v));
+if(!valid.length)return;
+const kw=buf.kw,title=String(kw.title??buf.pos1??"");
 const width=Math.max(1,Math.min(4,Math.round(Number(kw.linewidth??buf.pos3??2)||2)));
-const transp=Number(kw.transp??0)||0;
 const styleVal=String(kw.style??buf.pos4??"solid").toLowerCase();
-const isHist=styleVal==="histogram"||styleVal==="columns";
-const isDots=styleVal==="circles"||styleVal==="cross";
-const isStep=styleVal==="stepline"||styleVal==="stepline_diamond";
+const isHist=styleVal==="histogram"||styleVal==="columns",isDots=styleVal==="circles"||styleVal==="cross",isStep=styleVal.includes("step");
 const lineStyle=styleVal==="dashed"?"dashed":styleVal==="dotted"?"dotted":"solid";
-const hasCols=buf.colors.some(Boolean);
-const col=pineNormColor(hasCols?buf.colors.find(Boolean):(kw.color??buf.pos2),"#38bdf8",transp);
+const hasCols=colors.some(Boolean);
+const col=pineNormColor(hasCols?colors.find(Boolean):(kw.color??buf.pos2),"#38bdf8",Number(kw.transp||0));
 let useSubPane=!overlayMode;
-if(overlayMode){
-const lastC=env.close[len - 1]||1;
-if(validVals.length>5&&lastC>15){
-const mx=Math.max(...validVals.map(Math.abs)),mn=Math.min(...validVals);
-if(isHist||(mx<=100&&mn>=-100&&mx<lastC*0.15))useSubPane=true;
-}
+if(overlayMode&&valid.length>5&&(env.close[len-1]||1)>15){
+const mx=Math.max(...valid.map(Math.abs)),mn=Math.min(...valid);
+if(isHist||(mx<=100&&mn>=-100&&mx<(env.close[len-1]||1)*0.15))useSubPane=true;
 }
 plotsAdded++;
-const opts={title,color:col,width,style:lineStyle,dots:isDots,step:isStep,colors:hasCols?buf.colors:null};
+const opts={title,color:col,width,style:lineStyle,dots:isDots,step:isStep,colors:hasCols?colors:null};
 if(useSubPane){
-if(isHist)env.histPane(buf.values,{title,upColor:"rgba(16,185,129,0.55)",downColor:"rgba(244,63,94,0.55)",colors:hasCols?buf.colors:null});
-else env.plotPane(buf.values,opts);
-}else{
-env.plot(buf.values,opts);
-}
+if(isHist)env.histPane(values,{title,upColor:"rgba(16,185,129,0.55)",downColor:"rgba(244,63,94,0.55)",colors:hasCols?colors:null});
+else env.plotPane(values,opts);
+}else env.plot(values,opts);
 });
-}else{
-execBlock(logicalLines,scope);
-}
-const seenLinePrices=[];
-const pushCleanLine=(price,title,color,style)=>{
-if(!Number.isFinite(price)||price<=0||linesAdded>=12)return;
-if(seenLinePrices.some(p=>Math.abs(p - price)/ price<0.004))return;
-seenLinePrices.push(price);
-linesAdded++;
+const seenH=[];
+const addCleanH=(price,title,color,style)=>{
+if(!Number.isFinite(price)||price<=0||linesAdded>=14)return;
+if(seenH.some(p=>Math.abs(p-price)/price<0.003))return;
+seenH.push(price);linesAdded++;
 env.hline(price,{title:title||"",color:pineNormColor(color,"#f59e0b"),style:style||"dashed",width:1});
 };
-pineLines.filter(l=>!l.deleted&&Number.isFinite(l.y)&&l.y>0).slice(-12).forEach(l=>pushCleanLine(l.y,"",l.color,l.style));
-pineBoxes.filter(b=>!b.deleted).slice(-6).forEach(b=>{
-if(Number.isFinite(b.top)&&b.top>0)pushCleanLine(b.top,"Zone",b.color||"#38bdf8","dotted");
-if(Number.isFinite(b.bottom)&&b.bottom>0)pushCleanLine(b.bottom,"",b.color||"#38bdf8","dotted");
+let diagCount=0;
+pineLines.filter(l=>!l.deleted&&Number.isFinite(l.y1)).slice(-18).forEach(l=>{
+const y2=Number.isFinite(l.y2)?l.y2:l.y1;
+const isFlat=Math.abs(l.y1-y2)/Math.max(1e-6,Math.abs(l.y1))<0.0005;
+if(isFlat&&(!Number.isFinite(l.x1)||!Number.isFinite(l.x2)||l.x1===l.x2||l.extend==="right"||l.extend==="both")){
+addCleanH(l.y1,"",l.color,l.style);
+}else if(diagCount<10&&Number.isFinite(l.x1)&&Number.isFinite(l.x2)&&l.x1!==l.x2){
+let x1=l.x1,y1=l.y1,x2=l.x2,yy2=y2;
+if(x1>x2){[x1,x2]=[x2,x1];[y1,yy2]=[yy2,y1];}
+const endX=(l.extend==="right"||l.extend==="both")?(len-1):Math.min(len-1,x2);
+const startX=Math.max(0,x1);
+if(endX>startX){
+const seg=new Array(len).fill(null),slope=(yy2-y1)/(x2-x1);
+for(let xi=startX;xi<=endX;xi++)seg[xi]=y1+slope*(xi-x1);
+env.plot(seg,{title:"",color:pineNormColor(l.color,"#38bdf8"),width:l.width||1,style:l.style||"solid"});
+plotsAdded++;diagCount++;
+}
+}
 });
-const liveLabels=pineLabels.filter(l=>!l.deleted&&Number.isFinite(l.x)&&l.x>=0&&l.x<len);
-liveLabels.slice(-16).forEach(l=>{
-const isSrLbl=l.style==="label_left"||l.style==="label_right"||/sr:|upper:|lower:|support|resistance/i.test(l.text);
-if(isSrLbl&&Number.isFinite(l.y)&&l.y>0){
-pushCleanLine(l.y,l.text.slice(0,18),l.color||"#38bdf8","dashed");
-return;
+pineBoxes.filter(b=>!b.deleted).slice(-6).forEach(b=>{
+if(Number.isFinite(b.top)&&b.top>0)addCleanH(b.top,"Zone",b.color||"#38bdf8","dotted");
+if(Number.isFinite(b.bottom)&&b.bottom>0)addCleanH(b.bottom,"",b.color||"#38bdf8","dotted");
+});
+pineLabels.filter(l=>!l.deleted&&Number.isFinite(l.x)&&l.x>=0&&l.x<len).slice(-20).forEach(l=>{
+if((l.style==="label_left"||l.style==="label_right"||/sr:|upper:|lower:|support|resistance/i.test(l.text))&&Number.isFinite(l.y)&&l.y>0){
+addCleanH(l.y,l.text.slice(0,18),l.color||"#38bdf8","dashed");return;
 }
 const isDown=l.style.includes("down")||(Number.isFinite(l.y)&&l.y>=env.high[l.x])||/sell|short|bear|bos|choch|بيع/i.test(l.text);
-const col=pineNormColor(l.color,isDown?"#f43f5e":"#10b981");
-env.mark(l.x,{position:isDown?"aboveBar":"belowBar",color:col,shape:isDown?"arrowDown":"arrowUp",text:l.text||(isDown?"▼":"▲")});
+env.mark(l.x,{position:isDown?"aboveBar":"belowBar",color:pineNormColor(l.color,isDown?"#f43f5e":"#10b981"),shape:isDown?"arrowDown":"arrowUp",text:l.text||(isDown?"▼":"▲")});
 signalsAdded++;
 });
-const totalDrawn=plotsAdded + signalsAdded + linesAdded + barColorsCount;
-if(totalDrawn===0&&drawCallsCount===0&&syntaxHint){
-throw new Error(syntaxHint);
+const totalDrawn=plotsAdded+signalsAdded+linesAdded+barColorsCount;
+if(totalDrawn===0&&importedLibs.length){
+throw new Error(`الكود يعتمد على مكتبة خارجية مغلقة في TradingView (${importedLibs.map(x=>x.libPath).join(", ")}) — انسخ كود لا يعتمد على import خارجي`);
+}
+if(totalDrawn===0&&drawCallsCount===0){
+throw new Error("لم يتم العثور على أوامر رسم (plot / plotshape / strategy.entry) — تأكد من نسخ الكود كاملاً");
 }
 const parts=[];
 if(plotsAdded)parts.push(`${plotsAdded} خطوط`);
 if(signalsAdded)parts.push(`${signalsAdded} إشارة`);
 if(linesAdded)parts.push(`${linesAdded} مستويات`);
 if(barColorsCount)parts.push(`تلوين ${barColorsCount} شمعة`);
-if(totalDrawn===0&&hasExternalPatternLib&&len>=15){
-const pvt=env.pivots(5,5);
-const lastC=env.close[len-1];
-const resLvls=pvt.highs.map(h=>h.price).filter(v=>v>lastC).sort((a,b)=>a-b);
-const supLvls=pvt.lows.map(l=>l.price).filter(v=>v<lastC).sort((a,b)=>b-a);
-const pickNear=(arr,limit)=>{
-const out=[];
-for(const v of arr){
-if(!out.some(u=>Math.abs(u-v)/Math.max(1e-6,v)<0.02))out.push(v);
-if(out.length>=limit)break;
-}
-return out;
-};
-pickNear(resLvls,2).forEach((lvl,i)=>{env.hline(lvl,{title:"مقاومة "+(i+1),color:"#f43f5e",style:"dashed",width:1});linesAdded++;});
-pickNear(supLvls,2).forEach((lvl,i)=>{env.hline(lvl,{title:"دعم "+(i+1),color:"#10b981",style:"dashed",width:1});linesAdded++;});
-const zigPts=new Array(len).fill(null);
-const combined=[...pvt.highs.map(h=>({...h,dir:1})),...pvt.lows.map(l=>({...l,dir:-1}))].sort((a,b)=>a.index-b.index);
-for(const pt of combined){
-zigPts[pt.index]=pt.price;
-env.mark(pt.index,{
-position:pt.dir>0?"aboveBar":"belowBar",
-color:pt.dir>0?"#f59e0b":"#10b981",
-shape:pt.dir>0?"circle":"circle",
-text:pt.dir>0?"H":"L"
-});
-signalsAdded++;
-}
-const nonNull=combined.map(pt=>({time:env.time[pt.index],value:pt.price}));
-if(nonNull.length>=2){
-const zSeries=new Array(len).fill(null);
-combined.forEach(pt=>{zSeries[pt.index]=pt.price;});
-env.plot(zSeries,{title:"ZigZag بديل",color:"#38bdf8",width:2,style:"solid"});
-plotsAdded++;
-}
-const libNames=importedLibs.map(x=>x.libPath).join(", ");
-env.log(`وضع التوافق التلقائي (${libNames}): ${plotsAdded} خط • ${linesAdded} مستويات • ${signalsAdded} قمم/قيعان`);
-return{pineTitle,plotsAdded,signalsAdded,linesAdded,barColorsCount};
-}else if(totalDrawn===0&&drawCallsCount===0){
-throw new Error("لم يتم رسم أي إشارة أو خط — تأكد أن الكود منسوخ سليم بدون تداخل سطور");
-}
 if(!parts.length)parts.push("نشط (لا توجد إشارات مطابقة حالياً)");
-env.log(`Pine${pineTitle?" (" + pineTitle + ")":""}: ${parts.join(" • ")}`);
+env.log(`Pine${pineTitle?" ("+pineTitle+")":""}: ${parts.join(" • ")}`);
 return{pineTitle,plotsAdded,signalsAdded,linesAdded,barColorsCount};
-}
-function isPythonCode(code){
-const s=String(code||"");
-if(/\/\/@version\s*=/.test(s)||/\b(study|indicator|strategy|plotshape)\s*\(/.test(s))return false;
-const noStr=s.replace(/(?:"{3}[\s\S]*?"{3}|'{3}[\s\S]*?'{3}|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')/g,'""');
-if(/^\s*(?:import\s+\w+|from\s+[\w.]+\s+import\s+|def\s+[a-zA-Z_]\w*\s*\([^)]*\)\s*:|elif\s+.+:|for\s+[\w,\s]+\s+in\s+.+:|while\s+.+:)/m.test(noStr))return true;
-if(/^\s*if\s+.+:\s*(?:#.*)?$/m.test(noStr)&&!/\b(const|let|var|function)\b/.test(noStr))return true;
-if(/^\s*#(?!!)/m.test(noStr)&&/\b(print|range|len|True|False|None)\b/.test(noStr)&&!/\b(const|let|function)\b/.test(noStr))return true;
-return false;
 }
 function transpilePythonToJs(rawCode){
-const norm=String(rawCode||"").replace(/[\u200B-\u200D\uFEFF]/g,"").replace(/\r\n?/g,"\n");
+let norm=String(rawCode||"")
+.replace(/[\u200B-\u200D\uFEFF]/g,"")
+.replace(/\r\n?/g,"\n")
+.replace(/\x22{3}[\s\S]*?\x22{3}|\x27{3}[\s\S]*?\x27{3}/g,'""')
+.replace(/\\\n/g," ");
 const stripPyComment=(line)=>{
 let q=null;
 for(let i=0;i<line.length;i++){
@@ -3550,39 +2852,6 @@ if(c==="#")return line.slice(0,i);
 }
 return line;
 };
-const splitExprSafe=(str)=>{
-const tokens=[];
-let i=0,n=str.length,buf="";
-while(i<n){
-const c=str[i];
-if(c==='"'||c==="'"){
-if(buf){tokens.push({s:false,v:buf});buf="";}
-let j=i + 1;
-while(j<n&&str[j]!==c){if(str[j]==="\\")j +=2;else j++;}
-tokens.push({s:true,v:str.slice(i,j + 1)});
-i=j + 1;continue;
-}
-buf +=c;i++;
-}
-if(buf)tokens.push({s:false,v:buf});
-return tokens;
-};
-const mapPyExpr=(expr)=>{
-return splitExprSafe(expr).map(tk=>{
-if(tk.s)return tk.v;
-let v=tk.v;
-v=v.replace(/\bis\s+not\s+None\b/g,"!= null").replace(/\bis\s+None\b/g,"== null");
-v=v.replace(/\bTrue\b/g,"true").replace(/\bFalse\b/g,"false").replace(/\bNone\b/g,"null");
-v=v.replace(/\band\b/g,"&&").replace(/\bor\b/g,"||").replace(/\bnot\b/g,"!");
-v=v.replace(/\blen\s*\(/g,"_pyLen(");
-v=v.replace(/\.append\s*\(/g,".push(");
-v=v.replace(/(\b[a-zA-Z0-9_\)\]]+)\s*\/\/\s*([a-zA-Z0-9_\(\[]+\b)/g,"Math.floor(($1)/($2))");
-return v;
-}).join("");
-};
-const rawLines=norm.split("\n");
-const lines=[];
-let buf="",bufInd=0,pDepth=0,bDepth=0,cDepth=0;
 const countD=(s)=>{
 let q=null,p=0,b=0,k=0;
 for(let i=0;i<s.length;i++){
@@ -3595,192 +2864,659 @@ else if(c==="{")k++;else if(c==="}")k--;
 }
 return[p,b,k];
 };
-for(const rl of rawLines){
-const clean=stripPyComment(rl);
-const trimmed=clean.trim();
+const lines=[];let buf="",bufInd=0,pD=0,bD=0,cD=0;
+for(const rl of norm.split("\n")){
+const clean=stripPyComment(rl),trimmed=clean.trim();
 if(!trimmed)continue;
 const ind=clean.match(/^[\t ]*/)[0].replace(/\t/g,"    ").length;
-if(buf&&(pDepth>0||bDepth>0||cDepth>0)){
-buf +=" " + trimmed;
-const[dp,db,dk]=countD(trimmed);
-pDepth +=dp;bDepth +=db;cDepth +=dk;
+if(buf&&(pD>0||bD>0||cD>0)){
+buf+=" "+trimmed;const[dp,db,dk]=countD(trimmed);pD+=dp;bD+=db;cD+=dk;
 }else{
 if(buf)lines.push({ind:bufInd,text:buf});
-buf=trimmed;bufInd=ind;
-const[dp,db,dk]=countD(trimmed);
-pDepth=dp;bDepth=db;cDepth=dk;
+buf=trimmed;bufInd=ind;const[dp,db,dk]=countD(trimmed);pD=dp;bD=db;cD=dk;
 }
 }
 if(buf)lines.push({ind:bufInd,text:buf});
-const out=[];
-const stack=[0];
-const declared=new Set(["open","high","low","close","volume","time","bars","df","n","np","pd","ta","math","sma","ema","rma","rsi","mfi","atr","macd","bb","highest","lowest","vwap","supertrend","pivots","crossover","crossunder","plot","hline","plotPane","histPane","hlinePane","barcolor","buy","sell","mark","log","print","range","enumerate","zip","abs","min","max","round","sum","int","float","str","bool","list","sorted","reversed","any","all"]);
-const closeBlocksTo=(ind)=>{
-while(stack.length>1&&ind<stack[stack.length - 1]){stack.pop();out.push("}");}
+const tokPy=(src)=>{
+const toks=[];let i=0,n=src.length;
+while(i<n){
+const c=src[i];
+if(/\s/.test(c)){i++;continue;}
+if((c==="f"||c==="F")&&(src[i+1]==='"'||src[i+1]==="'")){
+const q=src[i+1];let s="";i+=2;
+while(i<n&&src[i]!==q){if(src[i]==="\\"&&i+1<n){s+=src[i]+src[i+1];i+=2;}else s+=src[i++];}
+i++;toks.push({t:"fstr",v:s});continue;
+}
+if(c==='"'||c==="'"){
+const q=c;let s=c;i++;
+while(i<n&&src[i]!==q){if(src[i]==="\\"&&i+1<n){s+=src[i]+src[i+1];i+=2;}else s+=src[i++];}
+s+=q;i++;toks.push({t:"str",v:s});continue;
+}
+if(/[0-9]/.test(c)||(c==="."&&/[0-9]/.test(src[i+1]||""))){
+const m=src.slice(i).match(/^(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/);
+toks.push({t:"num",v:m[0]});i+=m[0].length;continue;
+}
+const two=src.slice(i,i+2);
+if(["**","//","==","!=","<=",">=","+=","-=","*=","/="].includes(two)){toks.push({t:"op",v:two});i+=2;continue;}
+if("+-*/%<>=&|~^:,.()[]{}".includes(c)){toks.push({t:"op",v:c});i++;continue;}
+if(/[a-zA-Z_]/.test(c)){
+const m=src.slice(i).match(/^[a-zA-Z_][a-zA-Z0-9_]*/);
+toks.push({t:"id",v:m[0]});i+=m[0].length;continue;
+}
+i++;
+}
+return toks;
 };
+const compileExpr=(exprStr)=>{
+const toks=tokPy(exprStr);let pos=0;
+const peek=(k=0)=>toks[pos+k]||null;
+const next=()=>toks[pos++]||null;
+const isTok=(v,t)=>peek()&&peek().v===v&&(!t||peek().t===t);
+const match=(v,t)=>{if(isTok(v,t)){pos++;return true;}return false;};
+const parseTernary=()=>{
+if(match("lambda","id")){
+const ps=[];
+while(peek()&&!isTok(":","op")){if(peek().t==="id")ps.push(next().v);else next();}
+match(":","op");
+return `((${ps.join(", ")}) => (${parseTernary()}))`;
+}
+let e=parseOr();
+if(match("if","id")){
+const cond=parseOr();
+match("else","id");
+const alt=parseTernary();
+return `(${cond} ? ${e} : ${alt})`;
+}
+return e;
+};
+const parseOr=()=>{let l=parseAnd();while(match("or","id"))l=`(${l} || ${parseAnd()})`;return l;};
+const parseAnd=()=>{let l=parseNot();while(match("and","id"))l=`(${l} && ${parseNot()})`;return l;};
+const parseNot=()=>{if(match("not","id"))return `!(${parseNot()})`;return parseCmp();};
+const parseCmp=()=>{
+let l=parseBitOr();
+while(peek()){
+if(match("is","id")){
+if(match("not","id"))l=`(${l} != ${parseBitOr()})`;
+else l=`(${l} == ${parseBitOr()})`;
+}else if(isTok("not","id")&&peek(1)?.v==="in"){
+pos+=2;l=`!_pyIn(${l}, ${parseBitOr()})`;
+}else if(match("in","id")){
+l=`_pyIn(${l}, ${parseBitOr()})`;
+}else if(match("==","op"))l=`_pyEq(${l}, ${parseBitOr()})`;
+else if(match("!=","op"))l=`_pyNe(${l}, ${parseBitOr()})`;
+else if(match("<=","op"))l=`_pyLe(${l}, ${parseBitOr()})`;
+else if(match(">=","op"))l=`_pyGe(${l}, ${parseBitOr()})`;
+else if(match("<","op"))l=`_pyLt(${l}, ${parseBitOr()})`;
+else if(match(">","op"))l=`_pyGt(${l}, ${parseBitOr()})`;
+else break;
+}
+return l;
+};
+const parseBitOr=()=>{let l=parseBitAnd();while(match("|","op"))l=`_pyBitOr(${l}, ${parseBitAnd()})`;return l;};
+const parseBitAnd=()=>{let l=parseAdd();while(match("&","op"))l=`_pyBitAnd(${l}, ${parseAdd()})`;return l;};
+const parseAdd=()=>{
+let l=parseMul();
+while(true){
+if(match("+","op"))l=`_pyAdd(${l}, ${parseMul()})`;
+else if(match("-","op"))l=`_pySub(${l}, ${parseMul()})`;
+else break;
+}
+return l;
+};
+const parseMul=()=>{
+let l=parseUnary();
+while(true){
+if(match("*","op"))l=`_pyMul(${l}, ${parseUnary()})`;
+else if(match("/","op"))l=`_pyDiv(${l}, ${parseUnary()})`;
+else if(match("//","op"))l=`_pyFloorDiv(${l}, ${parseUnary()})`;
+else if(match("%","op"))l=`_pyMod(${l}, ${parseUnary()})`;
+else break;
+}
+return l;
+};
+const parseUnary=()=>{
+if(match("-","op"))return `_pyNeg(${parseUnary()})`;
+if(match("+","op"))return parseUnary();
+if(match("~","op"))return `_pyBitNot(${parseUnary()})`;
+return parsePow();
+};
+const parsePow=()=>{
+let l=parsePostfix();
+if(match("**","op"))return `_pyPow(${l}, ${parseUnary()})`;
+return l;
+};
+const parsePostfix=()=>{
+let l=parsePrimary();
+while(peek()){
+if(match(".","op")){
+const p=next();if(!p)break;
+l=p.v==="append"?`${l}.push`:`${l}.${p.v}`;
+}else if(match("(","op")){
+const args=[],kws=[];
+if(!match(")","op")){
+while(peek()){
+if(peek().t==="id"&&peek(1)?.t==="op"&&peek(1).v==="="){
+const kn=next().v;next();kws.push(`${kn}: ${parseTernary()}`);
+}else{args.push(parseTernary());}
+if(match(",","op")){if(match(")","op"))break;continue;}
+match(")","op");break;
+}
+}
+if(kws.length)args.push(`{__pyKw: true, ${kws.join(", ")}}`);
+l=`${l}(${args.join(", ")})`;
+}else if(match("[","op")){
+let s1=null,s2=null,isSlice=false,multi=null;
+if(match(":","op")){isSlice=true;if(!isTok("]","op")&&!isTok(":","op"))s2=parseTernary();}
+else{
+s1=parseTernary();
+if(match(":","op")){isSlice=true;if(!isTok("]","op")&&!isTok(":","op"))s2=parseTernary();}
+else if(match(",","op")){
+multi=[s1];
+while(peek()&&!isTok("]","op")){
+multi.push(parseTernary());
+if(!match(",","op"))break;
+}
+}
+}
+if(isSlice&&match(":","op")&&!isTok("]","op"))parseTernary();
+match("]","op");
+if(multi)l=`_pyGet(${l}, [${multi.join(", ")}])`;
+else l=isSlice?`_pySlice(${l}, ${s1??"null"}, ${s2??"null"})`:`_pyGet(${l}, ${s1})`;
+}else break;
+}
+return l;
+};
+const parsePrimary=()=>{
+const tok=peek();if(!tok)return "null";
+if(tok.t==="num"||tok.t==="str"){next();return tok.v;}
+if(tok.t==="fstr"){
+next();
+const body=tok.v.replace(/\{([^{}:]+)(?::[^{}]+)?\}/g,(_,ex)=>"${"+compileExpr(ex.trim())+"}");
+return "`"+body.replace(/`/g,"\\`")+"`";
+}
+if(match("(","op")){
+if(match(")","op"))return "[]";
+const first=parseTernary();
+if(match(",","op")){
+const items=[first];
+if(!match(")","op")){while(peek()){items.push(parseTernary());if(match(",","op")){if(match(")","op"))break;continue;}match(")","op");break;}}
+return `[${items.join(", ")}]`;
+}
+match(")","op");return `(${first})`;
+}
+if(match("[","op")){
+if(match("]","op"))return "[]";
+const first=parseTernary();
+if(match("for","id")){
+const vName=next()?.v||"_x";
+match("in","id");
+const iterE=parseOr();
+let condE=null;
+if(match("if","id"))condE=parseOr();
+match("]","op");
+return condE?`_pyComp(${iterE}, (${vName}) => (${first}), (${vName}) => (${condE}))`:`_pyComp(${iterE}, (${vName}) => (${first}))`;
+}
+const items=[first];
+while(match(",","op")){if(isTok("]","op"))break;items.push(parseTernary());}
+match("]","op");return `[${items.join(", ")}]`;
+}
+if(match("{","op")){
+const pairs=[];
+if(!match("}","op")){
+while(peek()){
+const k=parseTernary();match(":","op");const v=parseTernary();
+pairs.push(`[${k}]: ${v}`);
+if(match(",","op")){if(match("}","op"))break;continue;}
+match("}","op");break;
+}
+}
+return `{${pairs.join(", ")}}`;
+}
+if(tok.t==="id"){
+next();
+if(tok.v==="True")return "true";
+if(tok.v==="False")return "false";
+if(tok.v==="None")return "null";
+if(tok.v==="len"&&peek()?.v==="(")return "_pyLen";
+return tok.v;
+}
+next();return "null";
+};
+return parseTernary();
+};
+const splitTopAssign=(t)=>{
+let q=null,p=0,b=0,k=0;
+for(let i=0;i<t.length;i++){
+const c=t[i];
+if(q){if(c==="\\"){i++;continue;}if(c===q)q=null;continue;}
+if(c==='"'||c==="'"){q=c;continue;}
+if(c==="(")p++;else if(c===")")p--;else if(c==="[")b++;else if(c==="]")b--;else if(c==="{")k++;else if(c==="}")k--;
+else if(p===0&&b===0&&k===0&&c==="="&&t[i+1]!=="="&&!"!<>=+-*/%".includes(t[i-1]||"")){
+return[t.slice(0,i).trim(),t.slice(i+1).trim()];
+}
+}
+return null;
+};
+const splitLastBracket=(lhs)=>{
+if(!lhs.endsWith("]"))return null;
+let q=null,depth=0;
+for(let i=lhs.length-1;i>=0;i--){
+const c=lhs[i];
+if(q){if(c===q&&lhs[i-1]!=="\\")q=null;continue;}
+if(c==='"'||c==="'"){q=c;continue;}
+if(c==="]")depth++;
+else if(c==="["){depth--;if(depth===0)return[lhs.slice(0,i).trim(),lhs.slice(i+1,-1).trim()];}
+}
+return null;
+};
+const compileIndexKey=(inner)=>{
+const parts=[];let start=0,q=null,p=0,b=0,k=0;
+for(let i=0;i<inner.length;i++){
+const c=inner[i];
+if(q){if(c==="\\"){i++;continue;}if(c===q)q=null;continue;}
+if(c==='"'||c==="'"){q=c;continue;}
+if(c==="(")p++;else if(c===")")p--;else if(c==="[")b++;else if(c==="]")b--;else if(c==="{")k++;else if(c==="}")k--;
+else if(c===","&&p===0&&b===0&&k===0){parts.push(inner.slice(start,i).trim());start=i+1;}
+}
+parts.push(inner.slice(start).trim());
+return parts.length>1?`[${parts.map(compileExpr).join(", ")}]`:compileExpr(parts[0]);
+};
+const out=[],stack=[0],definedFns=[];
+const declared=new Set(["open","high","low","close","volume","time","bars","df","n","np","pd","ta","talib","plt","yf","math","__name__","sma","ema","rma","rsi","mfi","atr","macd","bb","highest","lowest","vwap","supertrend","pivots","crossover","crossunder","plot","hline","plotPane","histPane","hlinePane","barcolor","buy","sell","mark","log","print","range","enumerate","zip","abs","min","max","round","sum","int","float","str","bool","list","sorted","reversed","any","all"]);
+const closeTo=(ind)=>{while(stack.length>1&&ind<stack[stack.length-1]){stack.pop();out.push("}");}};
 for(const ln of lines){
-closeBlocksTo(ln.ind);
+closeTo(ln.ind);
 const t=ln.text;
 if(/^(?:import\s+|from\s+[\w.]+\s+import\s+|pass\b)/.test(t))continue;
-if(t==="break"||t==="continue"){out.push(t + ";");continue;}
+if(t==="break"||t==="continue"){out.push(t+";");continue;}
 const retM=t.match(/^return(?:\s+(.+))?$/);
-if(retM){out.push(retM[1]?`return ${mapPyExpr(retM[1])};`:"return;");continue;}
-const defM=t.match(/^def\s+([a-zA-Z_]\w*)\s*\(([^)]*)\)\s*:\s*(.*)$/);
+if(retM){out.push(retM[1]?`return ${compileExpr(retM[1])};`:"return;");continue;}
+const defM=t.match(/^def\s+([a-zA-Z_]\w*)\s*\(([^)]*)\)\s*(?:->[^:]+)?\s*:\s*(.*)$/);
 if(defM){
-const fnArgs=defM[2].split(",").map(a=>a.trim()).filter(Boolean).map(a=>mapPyExpr(a)).join(", ");
-declared.add(defM[1]);
-if(defM[3]){out.push(`function ${defM[1]}(${fnArgs}) { ${mapPyExpr(defM[3])}; }`);}
-else{out.push(`function ${defM[1]}(${fnArgs}) {`);stack.push(ln.ind + 1);}
+const fnName=defM[1];declared.add(fnName);
+if(ln.ind===0)definedFns.push(fnName);
+const rawPs=defM[2].split(",").map(s=>s.trim()).filter(Boolean);
+const pBind=[];
+rawPs.forEach((rp,idx)=>{
+const eqI=rp.indexOf("=");
+const pName=(eqI!==-1?rp.slice(0,eqI):rp).split(":")[0].trim().replace(/^\*+/,"");
+const defE=eqI!==-1?compileExpr(rp.slice(eqI+1).trim()):"undefined";
+declared.add(pName);
+pBind.push(`var ${pName} = (__a[${idx}] !== undefined ? __a[${idx}] : (__kw.${pName} !== undefined ? __kw.${pName} : ${defE}));`);
+});
+const hdr=`function ${fnName}(...__a) { const __kw = (__a.length && __a[__a.length-1] && __a[__a.length-1].__pyKw) ? __a.pop() : {}; ${pBind.join(" ")}`;
+if(defM[3])out.push(`${hdr} ${compileExpr(defM[3])}; }`);
+else{out.push(hdr);stack.push(ln.ind+1);}
 continue;
 }
 const ifM=t.match(/^if\s+(.+?)\s*:\s*(.*)$/);
-if(ifM){
-const cond=mapPyExpr(ifM[1]);
-if(ifM[2])out.push(`if (${cond}) { ${mapPyExpr(ifM[2])}; }`);
-else{out.push(`if (${cond}) {`);stack.push(ln.ind + 1);}
-continue;
-}
+if(ifM){const c=compileExpr(ifM[1]);if(ifM[2])out.push(`if (${c}) { ${compileExpr(ifM[2])}; }`);else{out.push(`if (${c}) {`);stack.push(ln.ind+1);}continue;}
 const elifM=t.match(/^elif\s+(.+?)\s*:\s*(.*)$/);
-if(elifM){
-const cond=mapPyExpr(elifM[1]);
-if(elifM[2])out.push(`else if (${cond}) { ${mapPyExpr(elifM[2])}; }`);
-else{out.push(`else if (${cond}) {`);stack.push(ln.ind + 1);}
-continue;
-}
+if(elifM){const c=compileExpr(elifM[1]);if(elifM[2])out.push(`else if (${c}) { ${compileExpr(elifM[2])}; }`);else{out.push(`else if (${c}) {`);stack.push(ln.ind+1);}continue;}
 const elseM=t.match(/^else\s*:\s*(.*)$/);
-if(elseM){
-if(elseM[1])out.push(`else { ${mapPyExpr(elseM[1])}; }`);
-else{out.push("else {");stack.push(ln.ind + 1);}
-continue;
-}
-const forM=t.match(/^for\s+([a-zA-Z_]\w*(?:\s*,\s*[a-zA-Z_]\w*)*)\s+in\s+(.+?)\s*:\s*(.*)$/);
+if(elseM){if(elseM[1])out.push(`else { ${compileExpr(elseM[1])}; }`);else{out.push("else {");stack.push(ln.ind+1);}continue;}
+const forM=t.match(/^for\s+\(?([a-zA-Z_]\w*(?:\s*,\s*[a-zA-Z_]\w*)*)\)?\s+in\s+(.+?)\s*:\s*(.*)$/);
 if(forM){
-const lhs=forM[1].includes(",")?`[${forM[1]}]`:forM[1];
-const iter=mapPyExpr(forM[2]);
-if(forM[3])out.push(`for (const ${lhs} of ${iter}) { ${mapPyExpr(forM[3])}; }`);
-else{out.push(`for (const ${lhs} of ${iter}) {`);stack.push(ln.ind + 1);}
+const lhs=forM[1].includes(",")?`[${forM[1]}]`:forM[1],it=compileExpr(forM[2]);
+if(forM[3])out.push(`for (let ${lhs} of ${it}) { ${compileExpr(forM[3])}; }`);
+else{out.push(`for (let ${lhs} of ${it}) {`);stack.push(ln.ind+1);}
 continue;
 }
 const whileM=t.match(/^while\s+(.+?)\s*:\s*(.*)$/);
-if(whileM){
-const cond=mapPyExpr(whileM[1]);
-if(whileM[2])out.push(`while (${cond}) { ${mapPyExpr(whileM[2])}; }`);
-else{out.push(`while (${cond}) {`);stack.push(ln.ind + 1);}
+if(whileM){const c=compileExpr(whileM[1]);if(whileM[2])out.push(`while (${c}) { ${compileExpr(whileM[2])}; }`);else{out.push(`while (${c}) {`);stack.push(ln.ind+1);}continue;}
+if(/^try\s*:/.test(t)){out.push("try {");stack.push(ln.ind+1);continue;}
+if(/^except\b.*:/.test(t)){out.push("catch (_pyErr) {");stack.push(ln.ind+1);continue;}
+const compAsgn=t.match(/^([a-zA-Z_]\w*)\s*(\+=|-=|\*=|\/=)\s*(.+)$/);
+if(compAsgn){
+const opFn={"+=":"_pyAdd","-=":"_pySub","*=":"_pyMul","/=":"_pyDiv"}[compAsgn[2]];
+out.push(`${compAsgn[1]} = ${opFn}(${compAsgn[1]}, ${compileExpr(compAsgn[3])});`);
 continue;
 }
-if(/^try\s*:/.test(t)){out.push("try {");stack.push(ln.ind + 1);continue;}
-if(/^except\b.*:/.test(t)){out.push("catch (_pyErr) {");stack.push(ln.ind + 1);continue;}
-const tupAsgn=t.match(/^([a-zA-Z_]\w*(?:\s*,\s*[a-zA-Z_]\w*)+)\s*=\s*(.+)$/);
-if(tupAsgn){
-const names=tupAsgn[1].split(",").map(x=>x.trim());
-const needsDecl=names.some(nm=>!declared.has(nm));
-names.forEach(nm=>declared.add(nm));
-out.push(`${needsDecl?"var ":""}[${names.join(", ")}] = ${mapPyExpr(tupAsgn[2])};`);
+const asgn=splitTopAssign(t);
+if(asgn){
+const[lhs,rhs]=asgn,rhsJs=compileExpr(rhs);
+if(/^[a-zA-Z_]\w*(?:\s*,\s*[a-zA-Z_]\w*)+$/.test(lhs)){
+const nms=lhs.split(",").map(s=>s.trim());
+const need=nms.some(x=>!declared.has(x));nms.forEach(x=>declared.add(x));
+out.push(`${need?"var ":""}[${nms.join(", ")}] = ${rhsJs};`);continue;
+}
+if(/^[a-zA-Z_]\w*$/.test(lhs)){
+if(!declared.has(lhs)){declared.add(lhs);out.push(`var ${lhs} = ${rhsJs};`);}
+else out.push(`${lhs} = ${rhsJs};`);
 continue;
 }
-const asgnM=t.match(/^([a-zA-Z_]\w*)\s*=(?!=)\s*(.+)$/);
-if(asgnM){
-const vn=asgnM[1],rhs=mapPyExpr(asgnM[2]);
-if(!declared.has(vn)){declared.add(vn);out.push(`var ${vn} = ${rhs};`);}
-else out.push(`${vn} = ${rhs};`);
-continue;
+const brk=splitLastBracket(lhs);
+if(brk){out.push(`_pySet(${compileExpr(brk[0])}, ${compileIndexKey(brk[1])}, ${rhsJs});`);continue;}
+if(/^[a-zA-Z_][\w.]*$/.test(lhs)){out.push(`${compileExpr(lhs)} = ${rhsJs};`);continue;}
 }
-out.push(mapPyExpr(t)+ ";");
+out.push(compileExpr(t)+";");
 }
-closeBlocksTo(0);
+closeTo(0);
+if(definedFns.length)out.push(`__pyExportedFns.push(${definedFns.map(f=>`{name:"${f}",fn:${f}}`).join(",")});`);
 return out.join("\n");
 }
 function runPythonScript(rawCode,api){
-const env=api.env;
+const env=api.env,len=env.len;
 const jsCode=transpilePythonToJs(rawCode);
-const _pyLen=(x)=>(x==null?0:typeof x.length==="number"?x.length:Object.keys(x).length);
+const unwrapKw=(args)=>{
+const kw=(args.length&&args[args.length-1]?.__pyKw)?args.pop():{};
+return{pos:args,kw};
+};
+const isArr=(x)=>Array.isArray(x);
+const isNa=(x)=>x===null||x===undefined||(typeof x==="number"&&!Number.isFinite(x));
+const vecBin=(a,b,fn)=>{
+if(!isArr(a)&&!isArr(b))return fn(a,b);
+const n=isArr(a)?a.length:b.length,out=new Array(n);
+for(let i=0;i<n;i++)out[i]=fn(isArr(a)?a[i]:a,isArr(b)?b[i]:b);
+return wrapSeries(out);
+};
+const vecUn=(a,fn)=>isArr(a)?wrapSeries(a.map(fn)):fn(a);
+const _pyAdd=(a,b)=>vecBin(a,b,(x,y)=>(typeof x==="string"||typeof y==="string")?(String(x??"")+String(y??"")):((isNa(x)||isNa(y))?null:Number(x)+Number(y)));
+const _pySub=(a,b)=>vecBin(a,b,(x,y)=>(isNa(x)||isNa(y))?null:Number(x)-Number(y));
+const _pyMul=(a,b)=>vecBin(a,b,(x,y)=>(isNa(x)||isNa(y))?null:Number(x)*Number(y));
+const _pyDiv=(a,b)=>vecBin(a,b,(x,y)=>(isNa(x)||isNa(y)||Number(y)===0)?null:Number(x)/Number(y));
+const _pyFloorDiv=(a,b)=>vecBin(a,b,(x,y)=>(isNa(x)||isNa(y)||Number(y)===0)?null:Math.floor(Number(x)/Number(y)));
+const _pyMod=(a,b)=>vecBin(a,b,(x,y)=>(isNa(x)||isNa(y)||Number(y)===0)?null:Number(x)%Number(y));
+const _pyPow=(a,b)=>vecBin(a,b,(x,y)=>(isNa(x)||isNa(y))?null:Math.pow(Number(x),Number(y)));
+const _pyNeg=(a)=>vecUn(a,x=>isNa(x)?null:-Number(x));
+const _pyBitNot=(a)=>vecUn(a,x=>!x);
+const _pyGt=(a,b)=>vecBin(a,b,(x,y)=>!isNa(x)&&!isNa(y)&&x>y);
+const _pyGe=(a,b)=>vecBin(a,b,(x,y)=>!isNa(x)&&!isNa(y)&&x>=y);
+const _pyLt=(a,b)=>vecBin(a,b,(x,y)=>!isNa(x)&&!isNa(y)&&x<y);
+const _pyLe=(a,b)=>vecBin(a,b,(x,y)=>!isNa(x)&&!isNa(y)&&x<=y);
+const _pyEq=(a,b)=>vecBin(a,b,(x,y)=>x===y);
+const _pyNe=(a,b)=>vecBin(a,b,(x,y)=>x!==y);
+const _pyBitAnd=(a,b)=>vecBin(a,b,(x,y)=>!!(x&&y));
+const _pyBitOr=(a,b)=>vecBin(a,b,(x,y)=>!!(x||y));
+const _pyIn=(x,c)=>Array.isArray(c)?c.includes(x):(typeof c==="string"?c.includes(String(x)):(c&&typeof c==="object"?x in c:false));
+const _pyGet=(obj,k)=>{
+if(obj==null)return null;
+if(obj.__dfIndexer&&Array.isArray(k)){
+const[rowK,colK]=k;
+const col=obj.__df[colK];
+if(!col)return null;
+if(typeof rowK==="number"){const i=rowK<0?col.length+rowK:rowK;return col[i]??null;}
+if(Array.isArray(rowK))return wrapSeries(col.filter((_,i)=>!!rowK[i]));
+return col;
+}
+if(Array.isArray(obj)&&typeof k==="number"){const i=k<0?obj.length+k:k;return obj[i]??null;}
+if(Array.isArray(k)&&obj.__isDf){const sub={};for(const cn of k)if(obj[cn])sub[cn]=obj[cn];return makeDf(sub);}
+return obj[k];
+};
+const _pySet=(obj,k,v)=>{
+if(obj==null)return v;
+if(obj.__dfIndexer&&Array.isArray(k)){
+const[rowK,colK]=k;
+if(!obj.__df[colK])obj.__df[colK]=new Array(len).fill(null);
+const col=obj.__df[colK];
+if(typeof rowK==="number"){const i=rowK<0?len+rowK:rowK;if(i>=0&&i<len)col[i]=v;}
+else if(Array.isArray(rowK)){for(let i=0;i<len;i++)if(rowK[i])col[i]=Array.isArray(v)?v[i]:v;}
+return v;
+}
+if(Array.isArray(obj)&&typeof k==="number"){const i=k<0?obj.length+k:k;obj[i]=v;return v;}
+obj[k]=v;return v;
+};
+const _pySlice=(obj,s,e)=>{
+if(!obj||typeof obj.slice!=="function")return[];
+const res=obj.slice(s==null?0:s,e==null?undefined:e);
+return Array.isArray(obj)?wrapSeries(res):res;
+};
+const _pyComp=(iter,mapFn,condFn)=>{
+const out=[];for(const x of(iter||[]))if(!condFn||condFn(x))out.push(mapFn(x));
+return wrapSeries(out);
+};
+const _pyLen=(x)=>{
+if(x==null)return 0;
+if(x.__isDf)return len;
+if(typeof x.length==="number")return x.length;
+return Object.keys(x).length;
+};
 const range=(a,b,step=1)=>{
-let start=b===undefined?0:Number(a),stop=b===undefined?Number(a):Number(b),st=Number(step)||1;
-const arr=[];
-if(st>0)for(let i=start;i<stop&&arr.length<50000;i +=st)arr.push(i);
-else if(st<0)for(let i=start;i>stop&&arr.length<50000;i +=st)arr.push(i);
+const start=b===undefined?0:Number(a),stop=b===undefined?Number(a):Number(b),st=Number(step)||1,arr=[];
+if(st>0)for(let i=start;i<stop&&arr.length<50000;i+=st)arr.push(i);
+else if(st<0)for(let i=start;i>stop&&arr.length<50000;i+=st)arr.push(i);
 return arr;
 };
-const enumerate=(arr,start=0)=>Array.from(arr||[],(v,i)=>[i + start,v]);
-const zip=(...arrs)=>{
-const m=Math.min(...arrs.map(a=>(a?a.length:0)));
-const r=[];
-for(let i=0;i<m;i++)r.push(arrs.map(a=>a[i]));
-return r;
-};
+const enumerate=(arr,start=0)=>Array.from(arr||[],(v,i)=>[i+start,v]);
+const zip=(...arrs)=>{const m=Math.min(...arrs.map(a=>a?a.length:0)),r=[];for(let i=0;i<m;i++)r.push(arrs.map(a=>a[i]));return r;};
 const wrapSeries=(arr)=>{
-const s=Array.isArray(arr)?arr.slice():[];
-s.values=s;
-s.tolist=()=>s.slice();
-s.shift=(k=1)=>{const n=Math.round(k);const o=new Array(s.length).fill(null);for(let i=0;i<s.length;i++){const j=i - n;if(j>=0&&j<s.length)o[i]=s[j];}return wrapSeries(o);};
-s.diff=(k=1)=>{const sh=s.shift(k);return wrapSeries(s.map((v,i)=>(v!=null&&sh[i]!=null)?v - sh[i]:null));};
-s.fillna=(v=0)=>wrapSeries(s.map(x=>(x==null||Number.isNaN(x))?v:x));
-s.rolling=(p)=>({
+const s=Array.isArray(arr)?arr.slice():new Array(len).fill(arr??null);
+s.values=s;s.to_numpy=()=>s.slice();s.tolist=()=>s.slice();
+s.iloc=new Proxy(s,{get:(t,p)=>typeof p==="string"&&/^-?\d+$/.test(p)?_pyGet(t,Number(p)):t[p],set:(t,p,v)=>{if(typeof p==="string"&&/^-?\d+$/.test(p))_pySet(t,Number(p),v);else t[p]=v;return true;}});
+s.loc=s.iloc;s.at=s.iloc;s.iat=s.iloc;
+s.shift=(...a)=>{const{pos,kw}=unwrapKw(a);const k=Math.round(Number(pos[0]??kw.periods??1)||1);const o=new Array(s.length).fill(null);for(let i=0;i<s.length;i++){const j=i-k;if(j>=0&&j<s.length)o[i]=s[j];}return wrapSeries(o);};
+s.diff=(...a)=>{const{pos,kw}=unwrapKw(a);const sh=s.shift(pos[0]??kw.periods??1);return _pySub(s,sh);};
+s.pct_change=(k=1)=>{const sh=s.shift(k);return _pyDiv(_pySub(s,sh),sh);};
+s.fillna=(...a)=>{const{pos,kw}=unwrapKw(a);const v=pos[0]??kw.value??0;return wrapSeries(s.map(x=>isNa(x)?v:x));};
+s.ffill=()=>{let last=null;return wrapSeries(s.map(x=>{if(!isNa(x))last=x;return last;}));};
+s.bfill=()=>{const o=s.slice();let last=null;for(let i=o.length-1;i>=0;i--){if(!isNa(o[i]))last=o[i];else o[i]=last;}return wrapSeries(o);};
+s.abs=()=>wrapSeries(s.map(x=>isNa(x)?null:Math.abs(x)));
+s.clip=(...a)=>{const{pos,kw}=unwrapKw(a);const lo=pos[0]??kw.lower??-Infinity,hi=pos[1]??kw.upper??Infinity;return wrapSeries(s.map(x=>isNa(x)?null:Math.min(hi,Math.max(lo,x))));};
+s.cumsum=()=>{let acc=0;return wrapSeries(s.map(x=>{acc+=isNa(x)?0:Number(x);return acc;}));};
+s.astype=(fn)=>wrapSeries(s.map(x=>typeof fn==="function"?fn(x):x));
+s.mean=()=>{const f=s.filter(Number.isFinite);return f.length?f.reduce((a,b)=>a+b,0)/f.length:NaN;};
+s.sum=()=>s.reduce((a,b)=>a+(Number.isFinite(b)?b:0),0);
+s.max=()=>{const f=s.filter(Number.isFinite);return f.length?Math.max(...f):NaN;};
+s.min=()=>{const f=s.filter(Number.isFinite);return f.length?Math.min(...f):NaN;};
+s.rolling=(...a)=>{
+const{pos,kw}=unwrapKw(a),p=Math.max(1,Math.round(Number(pos[0]??kw.window??20)||20));
+return{
 mean:()=>wrapSeries(env.sma(s,p)),
 max:()=>wrapSeries(env.highest(s,p)),
 min:()=>wrapSeries(env.lowest(s,p)),
-std:()=>{
-const mn=env.sma(s,p);
-return wrapSeries(s.map((_,i)=>{
-if(mn[i]==null)return null;
-let sq=0;for(let j=i - p + 1;j<=i;j++)sq +=Math.pow((s[j]??mn[i])- mn[i],2);
-return Math.sqrt(sq / p);
-}));
-}
-});
-s.ewm=(opts)=>{const sp=typeof opts==="number"?opts:(opts?.span||20);return{mean:()=>wrapSeries(env.ema(s,sp))};};
+sum:()=>wrapSeries(s.map((_,i)=>{if(i<p-1)return null;let sm=0;for(let j=i-p+1;j<=i;j++)sm+=Number(s[j])||0;return sm;})),
+std:()=>{const mn=env.sma(s,p);return wrapSeries(s.map((_,i)=>{if(mn[i]==null)return null;let sq=0;for(let j=i-p+1;j<=i;j++)sq+=((s[j]??mn[i])-mn[i])**2;return Math.sqrt(sq/p);}));}
+};
+};
+s.ewm=(...a)=>{
+const{pos,kw}=unwrapKw(a);
+const sp=kw.span??(kw.alpha?Math.round(2/kw.alpha-1):(kw.com?2*kw.com+1:(typeof pos[0]==="number"?pos[0]:20)));
+return{mean:()=>wrapSeries(env.ema(s,Math.max(1,Math.round(Number(sp)||20))))};
+};
 return s;
 };
-const df={open:wrapSeries(env.open),high:wrapSeries(env.high),low:wrapSeries(env.low),close:wrapSeries(env.close),volume:wrapSeries(env.volume),time:env.time};
+const baseCols={open:wrapSeries(env.open),high:wrapSeries(env.high),low:wrapSeries(env.low),close:wrapSeries(env.close),volume:wrapSeries(env.volume),time:env.time};
+const addedCols=[];
+const makeDf=(initObj)=>{
+const store={...baseCols,...(initObj||{})};
+const aliasMap={Open:"open",High:"high",Low:"low",Close:"close",Volume:"volume",Time:"time",Date:"time",o:"open",h:"high",l:"low",c:"close",v:"volume"};
+const proxy=new Proxy(store,{
+get(t,prop){
+if(prop==="__isDf")return true;
+if(prop==="shape")return[len,Object.keys(t).length];
+if(prop==="columns")return Object.keys(t);
+if(prop==="index")return range(len);
+if(prop==="copy")return()=>makeDf(t);
+if(prop==="dropna"||prop==="fillna"||prop==="reset_index")return()=>proxy;
+if(prop==="ta")return ta;
+if(prop==="iloc"||prop==="loc"||prop==="at"||prop==="iat"){
+return new Proxy({__dfIndexer:true,__df:proxy},{
+get(idxObj,idx){
+if(idx==="__dfIndexer"||idx==="__df")return idxObj[idx];
+const i=Number(idx)<0?len+Number(idx):Number(idx);
+if(!Number.isFinite(i))return null;
+const row={};
+for(const k of Object.keys(t)){row[k]=t[k][i];const cap=k[0].toUpperCase()+k.slice(1);if(!(cap in row))row[cap]=t[k][i];}
+return row;
+}
+});
+}
+if(prop in t)return t[prop];
+if(typeof prop==="string"&&aliasMap[prop])return t[aliasMap[prop]];
+return undefined;
+},
+set(t,prop,val){
+const wrapped=Array.isArray(val)?wrapSeries(val):wrapSeries(new Array(len).fill(val));
+t[prop]=wrapped;
+if(typeof prop==="string"&&!(prop in baseCols)&&!(prop in aliasMap)&&!addedCols.includes(prop))addedCols.push(prop);
+return true;
+}
+});
+return proxy;
+};
+const df=makeDf();
+const autoColors=["#38bdf8","#f59e0b","#a78bfa","#10b981","#f43f5e","#06b6d4","#eab308"];
+let pltColorIdx=0;
+const pltPlot=(...a)=>{
+const{pos,kw}=unwrapKw(a);
+let y=pos.length>=2&&Array.isArray(pos[1])?pos[1]:pos[0];
+if(!Array.isArray(y))return;
+const col=kw.color||kw.c||autoColors[(pltColorIdx++)%autoColors.length];
+const title=String(kw.label||kw.title||"");
+const valid=y.filter(Number.isFinite);if(!valid.length)return;
+const lastC=env.close[len-1]||1,mx=Math.max(...valid.map(Math.abs)),mn=Math.min(...valid);
+if(lastC>15&&mx<=100&&mn>=-100&&mx<lastC*0.15)env.plotPane(y,{title,color:col,width:kw.linewidth||2});
+else env.plot(y,{title,color:col,width:kw.linewidth||2});
+};
+const pltAxhline=(...a)=>{const{pos,kw}=unwrapKw(a);const y=Number(pos[0]??kw.y);if(Number.isFinite(y))env.hline(y,{title:kw.label||"",color:kw.color||"#f59e0b",style:"dashed"});};
+const pltScatter=(...a)=>{
+const{pos,kw}=unwrapKw(a);
+const xs=Array.isArray(pos[0])?pos[0]:[];
+const col=String(kw.color||kw.c||"#10b981"),lbl=String(kw.label||"");
+const isSell=/red|r$|sell|short|down|v/i.test(col+" "+lbl+" "+(kw.marker||""));
+xs.forEach((xVal)=>{
+const idx=Math.round(Number(xVal));
+if(idx>=0&&idx<len)env.mark(idx,{position:isSell?"aboveBar":"belowBar",color:isSell?"#f43f5e":"#10b981",shape:isSell?"arrowDown":"arrowUp",text:lbl||(isSell?"SELL":"BUY")});
+});
+};
+const pltBar=(...a)=>{const{pos,kw}=unwrapKw(a);const y=Array.isArray(pos[1])?pos[1]:pos[0];if(Array.isArray(y))env.histPane(y,{title:kw.label||""});};
+const axObj={plot:pltPlot,axhline:pltAxhline,scatter:pltScatter,bar:pltBar,fill_between:()=>{},legend:()=>{},grid:()=>{},set_title:()=>{}};
+const plt={plot:pltPlot,axhline:pltAxhline,scatter:pltScatter,bar:pltBar,fill_between:()=>{},figure:()=>{},subplots:()=>[{},axObj],show:()=>{},legend:()=>{},grid:()=>{},title:()=>{},xlabel:()=>{},ylabel:()=>{},tight_layout:()=>{}};
 const np={
-nan:NaN,
+nan:NaN,inf:Infinity,
 array:(a)=>wrapSeries(Array.isArray(a)?a:[a]),
-zeros:(n)=>wrapSeries(new Array(Math.max(0,Math.round(n))).fill(0)),
-ones:(n)=>wrapSeries(new Array(Math.max(0,Math.round(n))).fill(1)),
-full:(n,v)=>wrapSeries(new Array(Math.max(0,Math.round(n))).fill(v)),
-arange:range,
-isnan:(x)=>x==null||Number.isNaN(x),
-isfinite:(x)=>Number.isFinite(x),
-mean:(a)=>{const f=(a||[]).filter(Number.isFinite);return f.length?f.reduce((s,x)=>s + x,0)/ f.length:NaN;},
-std:(a)=>{const f=(a||[]).filter(Number.isFinite);if(!f.length)return NaN;const m=f.reduce((s,x)=>s + x,0)/ f.length;return Math.sqrt(f.reduce((s,x)=>s +(x - m)**2,0)/ f.length);},
-sum:(a)=>(a||[]).reduce((s,x)=>s +(Number.isFinite(x)?x:0),0),
+zeros:(n)=>wrapSeries(new Array(Math.max(0,Math.round(Number(n)||0))).fill(0)),
+ones:(n)=>wrapSeries(new Array(Math.max(0,Math.round(Number(n)||0))).fill(1)),
+full:(n,v)=>wrapSeries(new Array(Math.max(0,Math.round(Number(n)||0))).fill(v)),
+empty:(n)=>wrapSeries(new Array(Math.max(0,Math.round(Number(n)||0))).fill(null)),
+arange:range,isnan:(x)=>vecUn(x,v=>isNa(v)),isfinite:(x)=>vecUn(x,v=>Number.isFinite(v)),
+mean:(a)=>{const f=(a||[]).filter(Number.isFinite);return f.length?f.reduce((s,x)=>s+x,0)/f.length:NaN;},
+std:(a)=>{const f=(a||[]).filter(Number.isFinite);if(!f.length)return NaN;const m=f.reduce((s,x)=>s+x,0)/f.length;return Math.sqrt(f.reduce((s,x)=>s+(x-m)**2,0)/f.length);},
+sum:(a)=>(a||[]).reduce((s,x)=>s+(Number.isFinite(x)?x:0),0),
 min:(a)=>{const f=(a||[]).filter(Number.isFinite);return f.length?Math.min(...f):NaN;},
 max:(a)=>{const f=(a||[]).filter(Number.isFinite);return f.length?Math.max(...f):NaN;},
-abs:(x)=>Array.isArray(x)?x.map(v=>v==null?null:Math.abs(v)):Math.abs(x),
-sqrt:(x)=>Array.isArray(x)?x.map(v=>v==null?null:Math.sqrt(Math.max(0,v))):Math.sqrt(Math.max(0,x)),
-where:(c,a,b)=>Array.isArray(c)?c.map((v,i)=>v?(Array.isArray(a)?a[i]:a):(Array.isArray(b)?b[i]:b)):(c?a:b),
-maximum:(a,b)=>Array.isArray(a)?a.map((v,i)=>Math.max(v,Array.isArray(b)?b[i]:b)):Math.max(a,b),
-minimum:(a,b)=>Array.isArray(a)?a.map((v,i)=>Math.min(v,Array.isArray(b)?b[i]:b)):Math.min(a,b),
-clip:(a,lo,hi)=>Array.isArray(a)?a.map(v=>v==null?null:Math.min(hi,Math.max(lo,v))):Math.min(hi,Math.max(lo,a))
+abs:(x)=>vecUn(x,v=>isNa(v)?null:Math.abs(v)),
+sqrt:(x)=>vecUn(x,v=>isNa(v)?null:Math.sqrt(Math.max(0,v))),
+log:(x)=>vecUn(x,v=>(isNa(v)||v<=0)?null:Math.log(v)),
+exp:(x)=>vecUn(x,v=>isNa(v)?null:Math.exp(v)),
+sign:(x)=>vecUn(x,v=>isNa(v)?null:Math.sign(v)),
+where:(c,a,b)=>isArr(c)?wrapSeries(c.map((v,i)=>v?(isArr(a)?a[i]:a):(isArr(b)?b[i]:b))):(c?a:b),
+maximum:(a,b)=>vecBin(a,b,(x,y)=>isNa(x)?y:isNa(y)?x:Math.max(x,y)),
+minimum:(a,b)=>vecBin(a,b,(x,y)=>isNa(x)?y:isNa(y)?x:Math.min(x,y)),
+clip:(a,lo,hi)=>vecUn(a,v=>isNa(v)?null:Math.min(hi,Math.max(lo,v)))
 };
-const pd={Series:wrapSeries,DataFrame:(obj)=>obj||df};
-const ta={sma:env.sma,ema:env.ema,rma:env.rma,rsi:env.rsi,mfi:env.mfi,atr:env.atr,macd:env.macd,bb:env.bb,highest:env.highest,lowest:env.lowest,vwap:env.vwap,supertrend:env.supertrend,pivots:env.pivots,crossover:env.crossover,crossunder:env.crossunder};
-const pyMath={sqrt:Math.sqrt,floor:Math.floor,ceil:Math.ceil,fabs:Math.abs,abs:Math.abs,pow:Math.pow,log:Math.log,log10:Math.log10,exp:Math.exp,sin:Math.sin,cos:Math.cos,pi:Math.PI,isnan:Number.isNaN,isfinite:Number.isFinite};
+const pd={Series:wrapSeries,DataFrame:(o)=>makeDf(o),concat:(arrs)=>arrs[0]||df,read_csv:()=>df,read_excel:()=>df,isna:np.isnan,isnull:np.isnan,notna:(x)=>vecUn(x,v=>!isNa(v))};
+const yf={download:()=>df,Ticker:()=>({history:()=>df})};
+const ta={
+sma:(...a)=>{const{pos,kw}=unwrapKw(a);return wrapSeries(env.sma(Array.isArray(pos[0])?pos[0]:(kw.close||df.close),Number(pos[1]??kw.length??kw.window??20)||20));},
+ema:(...a)=>{const{pos,kw}=unwrapKw(a);return wrapSeries(env.ema(Array.isArray(pos[0])?pos[0]:(kw.close||df.close),Number(pos[1]??kw.length??kw.window??20)||20));},
+rma:(...a)=>{const{pos,kw}=unwrapKw(a);return wrapSeries(env.rma(Array.isArray(pos[0])?pos[0]:(kw.close||df.close),Number(pos[1]??kw.length??kw.window??14)||14));},
+rsi:(...a)=>{const{pos,kw}=unwrapKw(a);return wrapSeries(env.rsi(Array.isArray(pos[0])?pos[0]:(kw.close||df.close),Number(pos[1]??kw.length??kw.window??14)||14));},
+mfi:(...a)=>{const{pos,kw}=unwrapKw(a);return wrapSeries(env.mfi(Number(kw.length??kw.window??pos[pos.length-1]??14)||14));},
+atr:(...a)=>{const{pos,kw}=unwrapKw(a);return wrapSeries(env.atr(Number(kw.length??kw.window??pos[pos.length-1]??14)||14));},
+macd:(...a)=>{const{pos,kw}=unwrapKw(a);return env.macd(Array.isArray(pos[0])?pos[0]:df.close,Number(pos[1]??kw.fast??12)||12,Number(pos[2]??kw.slow??26)||26,Number(pos[3]??kw.signal??9)||9);},
+bb:(...a)=>{const{pos,kw}=unwrapKw(a);return env.bb(Array.isArray(pos[0])?pos[0]:df.close,Number(pos[1]??kw.length??kw.window??20)||20,Number(pos[2]??kw.std??2)||2);},
+bbands:(...a)=>ta.bb(...a),
+highest:(...a)=>{const{pos,kw}=unwrapKw(a);return wrapSeries(env.highest(Array.isArray(pos[0])?pos[0]:df.high,Number(pos[1]??kw.length??20)||20));},
+lowest:(...a)=>{const{pos,kw}=unwrapKw(a);return wrapSeries(env.lowest(Array.isArray(pos[0])?pos[0]:df.low,Number(pos[1]??kw.length??20)||20));},
+vwap:(...a)=>{const{pos,kw}=unwrapKw(a);return wrapSeries(env.vwap(Number(pos[0]??kw.length??20)||20));},
+supertrend:(...a)=>{const{pos,kw}=unwrapKw(a);const nums=pos.filter(x=>typeof x==="number");return env.supertrend(Number(kw.length??nums[0]??10)||10,Number(kw.multiplier??nums[1]??3)||3);},
+pivots:env.pivots,crossover:env.crossover,crossunder:env.crossunder,
+trend:{
+sma_indicator:(s,w=20)=>wrapSeries(env.sma(s,w)),ema_indicator:(s,w=20)=>wrapSeries(env.ema(s,w)),
+SMAIndicator:(...a)=>{const{pos,kw}=unwrapKw(a);const r=wrapSeries(env.sma(pos[0]||kw.close||df.close,pos[1]??kw.window??20));return{sma_indicator:()=>r};},
+EMAIndicator:(...a)=>{const{pos,kw}=unwrapKw(a);const r=wrapSeries(env.ema(pos[0]||kw.close||df.close,pos[1]??kw.window??20));return{ema_indicator:()=>r};},
+MACD:(...a)=>{const{pos,kw}=unwrapKw(a);const m=env.macd(pos[0]||kw.close||df.close,kw.window_fast??12,kw.window_slow??26,kw.window_sign??9);return{macd:()=>wrapSeries(m.macd),macd_signal:()=>wrapSeries(m.signal),macd_diff:()=>wrapSeries(m.hist)};}
+},
+momentum:{
+rsi:(s,w=14)=>wrapSeries(env.rsi(s,w)),
+RSIIndicator:(...a)=>{const{pos,kw}=unwrapKw(a);const r=wrapSeries(env.rsi(pos[0]||kw.close||df.close,pos[1]??kw.window??14));return{rsi:()=>r};}
+},
+volatility:{
+average_true_range:(h,l,c,w=14)=>wrapSeries(env.atr(w)),
+AverageTrueRange:(...a)=>{const{pos,kw}=unwrapKw(a);const r=wrapSeries(env.atr(kw.window??pos[3]??14));return{average_true_range:()=>r};},
+BollingerBands:(...a)=>{const{pos,kw}=unwrapKw(a);const b=env.bb(pos[0]||kw.close||df.close,kw.window??20,kw.window_dev??2);return{bollinger_hband:()=>wrapSeries(b.upper),bollinger_mavg:()=>wrapSeries(b.middle),bollinger_lband:()=>wrapSeries(b.lower)};}
+}
+};
+const talib={
+SMA:(s,p=20)=>wrapSeries(env.sma(s,p)),EMA:(s,p=20)=>wrapSeries(env.ema(s,p)),RSI:(s,p=14)=>wrapSeries(env.rsi(s,p)),
+ATR:(h,l,c,p=14)=>wrapSeries(env.atr(p)),
+MACD:(s,f=12,sl=26,sg=9)=>{const m=env.macd(s,f,sl,sg);return[wrapSeries(m.macd),wrapSeries(m.signal),wrapSeries(m.hist)];},
+BBANDS:(s,p=20,u=2)=>{const b=env.bb(s,p,u);return[wrapSeries(b.upper),wrapSeries(b.middle),wrapSeries(b.lower)];}
+};
+const wrapDraw=(fn)=>(...a)=>{const{pos,kw}=unwrapKw(a);return fn(pos[0],Object.keys(kw).length?kw:(pos[1]||{}));};
+const __pyExportedFns=[];
 const pyEnv={
 ...env,
 open:df.open,high:df.high,low:df.low,close:df.close,volume:df.volume,
-df,n:env.len,np,pd,ta,math:pyMath,
-_pyLen,range,enumerate,zip,
+df,n:len,np,pd,ta,talib,plt,yf,__name__:"__main__",
+math:{sqrt:Math.sqrt,floor:Math.floor,ceil:Math.ceil,fabs:Math.abs,abs:Math.abs,pow:Math.pow,log:Math.log,log10:Math.log10,exp:Math.exp,sin:Math.sin,cos:Math.cos,pi:Math.PI,isnan:Number.isNaN,isfinite:Number.isFinite},
+plot:wrapDraw(env.plot),hline:wrapDraw(env.hline),plotPane:wrapDraw(env.plotPane),histPane:wrapDraw(env.histPane),hlinePane:wrapDraw(env.hlinePane),
+mark:wrapDraw(env.mark),
+buy:(...a)=>{const{pos,kw}=unwrapKw(a);env.buy(pos[0],pos[1]??kw.text??"شراء");},
+sell:(...a)=>{const{pos,kw}=unwrapKw(a);env.sell(pos[0],pos[1]??kw.text??"بيع");},
+_pyAdd,_pySub,_pyMul,_pyDiv,_pyFloorDiv,_pyMod,_pyPow,_pyNeg,_pyBitNot,_pyGt,_pyGe,_pyLt,_pyLe,_pyEq,_pyNe,_pyBitAnd,_pyBitOr,_pyIn,_pyGet,_pySet,_pySlice,_pyComp,_pyLen,
+__pyExportedFns,range,enumerate,zip,
 print:(...a)=>env.log(a.map(x=>typeof x==="object"?JSON.stringify(x):String(x)).join(" ")),
-abs:Math.abs,
-min:(...a)=>a.length===1&&Array.isArray(a[0])?Math.min(...a[0].filter(Number.isFinite)):Math.min(...a),
-max:(...a)=>a.length===1&&Array.isArray(a[0])?Math.max(...a[0].filter(Number.isFinite)):Math.max(...a),
-round:(v,d=0)=>{const f=Math.pow(10,d);return Math.round(v*f)/ f;},
-sum:(a)=>(a||[]).reduce((s,x)=>s +(Number(x)||0),0),
-int:(v)=>Math.trunc(Number(v)||0),
-float:(v)=>Number(v),
-str:(v)=>String(v??""),
-bool:(v)=>!!v,
-list:(a)=>Array.from(a||[]),
-sorted:(a,rev=false)=>[...(a||[])].sort((x,y)=>rev?(y - x):(x - y)),
-reversed:(a)=>[...(a||[])].reverse(),
-any:(a)=>(a||[]).some(Boolean),
-all:(a)=>(a||[]).every(Boolean)
+abs:(x)=>vecUn(x,v=>isNa(v)?null:Math.abs(v)),
+min:(...a)=>{const flat=(a.length===1&&Array.isArray(a[0]))?a[0]:a;const f=flat.filter(Number.isFinite);return f.length?Math.min(...f):null;},
+max:(...a)=>{const flat=(a.length===1&&Array.isArray(a[0]))?a[0]:a;const f=flat.filter(Number.isFinite);return f.length?Math.max(...f):null;},
+round:(v,d=0)=>{const f=10**d;return vecUn(v,x=>isNa(x)?null:Math.round(x*f)/f);},
+sum:(a)=>(a||[]).reduce((s,x)=>s+(Number.isFinite(x)?x:0),0),
+int:(v)=>Math.trunc(Number(v)||0),float:(v)=>Number(v),str:(v)=>String(v??""),bool:(v)=>!!v,
+list:(a)=>Array.from(a||[]),sorted:(a,rev=false)=>[...(a||[])].sort((x,y)=>rev?y-x:x-y),reversed:(a)=>[...(a||[])].reverse(),
+any:(a)=>(a||[]).some(Boolean),all:(a)=>(a||[]).every(Boolean)
 };
-const keys=Object.keys(pyEnv);
-const vals=Object.values(pyEnv);
-const fn=new Function(...keys,`"use strict";\n${jsCode}`);
-fn(...vals);
+const fn=new Function(...Object.keys(pyEnv),`"use strict";\n${jsCode}`);
+fn(...Object.values(pyEnv));
+const hasOutput=()=>api.out.plots.length||api.out.hlines.length||api.out.markers.length||api.out.panePlots.length||api.out.paneHists.length;
+if(!hasOutput()&&!addedCols.length&&__pyExportedFns.length){
+try{
+const mainFn=__pyExportedFns[__pyExportedFns.length-1].fn;
+const ret=mainFn(df);
+if(ret&&ret.__isDf&&ret!==df){
+for(const col of ret.columns){if(!["open","high","low","close","volume","time"].includes(col))df[col]=ret[col];}
+}
+}catch(e){}
+}
+if(!hasOutput()&&addedCols.length){
+const lastC=env.close[len-1]||1;
+let pCnt=0,sCnt=0;
+for(const col of addedCols){
+const arr=df[col];if(!Array.isArray(arr)||arr.length!==len)continue;
+const isBoolArr=arr.some(v=>v===true)&&arr.every(v=>v===true||v===false||v==null||v===0||v===1);
+if(/buy|long|bull|entry_long/i.test(col)&&isBoolArr){
+arr.forEach((v,i)=>{if(v===true||v===1){env.buy(i,"BUY");sCnt++;}});
+continue;
+}
+if(/sell|short|bear|entry_short/i.test(col)&&isBoolArr){
+arr.forEach((v,i)=>{if(v===true||v===1){env.sell(i,"SELL");sCnt++;}});
+continue;
+}
+if(/signal|action|trade|pos|position/i.test(col)){
+let prev=0;
+arr.forEach((v,i)=>{
+const cur=(v===1||/^buy|long$/i.test(String(v)))?1:(v===-1||/^sell|short$/i.test(String(v)))?-1:0;
+if(cur===1&&prev!==1){env.buy(i,"BUY");sCnt++;}
+else if(cur===-1&&prev!==-1){env.sell(i,"SELL");sCnt++;}
+if(cur!==0)prev=cur;
+});
+continue;
+}
+const nums=arr.filter(v=>typeof v==="number"&&Number.isFinite(v));
+if(nums.length>3&&!isBoolArr){
+const mx=Math.max(...nums.map(Math.abs)),mn=Math.min(...nums);
+const color=autoColors[(pltColorIdx++)%autoColors.length];
+if(lastC>15&&mx<=100&&mn>=-100&&mx<lastC*0.15)env.plotPane(arr,{title:col,color,width:2});
+else env.plot(arr,{title:col,color,width:2});
+pCnt++;
+}
+}
+if(pCnt||sCnt)env.log(`Python (رسم تلقائي): ${pCnt} خطوط • ${sCnt} إشارة`);
+}
+if(!hasOutput()){
+throw new Error("الكود اشتغل بدون أخطاء لكن لم ينتج أي خطوط أو إشارات — استخدم plot(values) أو df['ema']=... أو df['buy']=...");
+}
 }
 function runActiveProScripts(previewOverride=null){
 if(!proChart||!proCandleSeries||!currentProBars.length)return;
@@ -3802,10 +3538,10 @@ for(const sc of scriptsToRun){
 if(!String(sc.code||"").trim())continue;
 const api=createScriptAPI(currentProBars);
 try{
-if(sc.lang!=="js"&&isPineScriptCode(sc.code)){
-runPineScript(sc.code,api,currentProBars);
-}else if(sc.lang==="py"||(sc.lang!=="js"&&isPythonCode(sc.code))){
+if(sc.lang==="py"||(sc.lang!=="js"&&isPythonCode(sc.code))){
 runPythonScript(sc.code,api);
+}else if(sc.lang!=="js"&&isPineScriptCode(sc.code)){
+runPineScript(sc.code,api,currentProBars);
 }else{
 const keys=Object.keys(api.env);
 const vals=Object.values(api.env);
