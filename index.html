@@ -6036,6 +6036,10 @@ const b=getCairoSessionBounds(points[points.length - 1].ts);
 if(points[0].ts>=b.openTs - 1800&&points[points.length - 1].ts<=b.closeTs + 1800){
 useSessionAxis=true;
 sessBounds=b;
+if(points[0].ts>b.openTs + 120){
+const openVal=(q?.open>0)?Number(q.open):basePrice;
+points=[{ts:b.openTs,c:openVal,v:0},...points];
+}
 }
 }
 const padT=16,padB=useSessionAxis?42:34,padL=8,padR=14;
@@ -6147,7 +6151,7 @@ let cleanLoadToken=0;
 function readPersistedChart(key){
 const mem=_sharedChartCache.get(key);
 if(mem)return mem;
-const store=safeJson("sahm_chart_cache_v2",{});
+const store=safeJson("sahm_chart_cache_v3",{});
 const rec=store&&store[key];
 if(rec&&Array.isArray(rec.p)&&rec.p.length>=2){
 const pts=rec.p.map(x=>({ts:x[0],c:x[1],v:x[2]||0}));
@@ -6167,13 +6171,13 @@ _sharedChartCache.set(key,item);
 cleanSeriesCache.set(key,item);
 if(typeof pfStockHistCache!=="undefined")pfStockHistCache.set(key,item);
 try{
-const store=safeJson("sahm_chart_cache_v2",{});
+const store=safeJson("sahm_chart_cache_v3",{});
 store[key]={at:item.at,p:cleanPts.slice(-360).map(x=>[x.ts,Number(Number(x.c).toFixed(3)),x.v||0])};
 const keys=Object.keys(store);
 if(keys.length>16){
 keys.sort((a,b)=>(store[a]?.at||0)-(store[b]?.at||0)).slice(0,keys.length - 16).forEach(k=>delete store[k]);
 }
-localStorage.setItem("sahm_chart_cache_v2",JSON.stringify(store));
+localStorage.setItem("sahm_chart_cache_v3",JSON.stringify(store));
 }catch{}
 }
 function extractYahooPts(r){
@@ -6206,11 +6210,25 @@ return out.length>=2?out:[];
 async function fetchFastOneMinSession(ticker){
 const t=String(ticker||"").toUpperCase().trim();
 let pts=[];
+const mergePts=(baseArr,fineArr)=>{
+if(!baseArr.length)return fineArr;
+if(!fineArr.length)return baseArr;
+const bDay=formatCairoDate(baseArr[baseArr.length - 1].ts);
+const fDay=formatCairoDate(fineArr[fineArr.length - 1].ts);
+if(bDay!==fDay)return fDay>bDay?fineArr:baseArr;
+const firstFineTs=fineArr[0].ts;
+const early=baseArr.filter(p=>p.ts<firstFineTs);
+return[...early,...fineArr];
+};
 const tryPair=async(iv,rg)=>{
 const r=await fetchYahooChartRaw(t,iv,rg,true);
 const g=filterAndResampleOneMin(extractYahooPts(r));
-if(g.length>pts.length)pts=g;
+if(!g.length)return;
+if(!pts.length){pts=g;return;}
+const merged=mergePts(pts,g);
+if(merged.length>=pts.length)pts=merged;
 };
+await tryPair("5m","5d");
 if(state.marketIsOpen){
 await tryPair("1m","1d");
 if(pts.length<15)await tryPair("1m","5d");
@@ -6219,7 +6237,6 @@ await tryPair("1m","5d");
 if(pts.length<15)await tryPair("1m","1d");
 }
 if(pts.length<12)await tryPair("2m","5d");
-if(pts.length<10)await tryPair("5m","5d");
 if(pts.length<6)await tryPair("15m","5d");
 if(pts.length<4)await tryPair("60m","5d");
 return pts;
