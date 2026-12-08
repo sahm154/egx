@@ -5997,6 +5997,12 @@ const openTs=probeUtc - offsetHours*3600;
 const closeTs=openTs + 16200;
 return{openTs,closeTs,cairoDate};
 }
+function trimCairoSessionPoints(points){
+if(!Array.isArray(points)||points.length<2||detectSeriesTimeMode(points)!=="time")return points;
+const bounds=getCairoSessionBounds(points[points.length - 1].ts);
+const sessionPoints=points.filter(p=>p.ts>=bounds.openTs&&p.ts<=bounds.closeTs);
+return sessionPoints.length>=2?sessionPoints:points;
+}
 function drawCleanAreaChart(points,scrubIdx=null){
 const svg=$("cleanAreaSvg"),box=$("cleanCanvasBox");
 const hiPill=$("cleanHiPill"),loPill=$("cleanLoPill");
@@ -6012,6 +6018,8 @@ return;
 }
 const q=state.liveQuote&&state.liveQuote.ticker===state.ticker?state.liveQuote:null;
 const pKey=state.perfSelectedKey||"1D";
+const isEgxAsset=state.ticker!=="GOLD"&&state.ticker!=="USDEGP";
+if(pKey==="1D"&&isEgxAsset)points=trimCairoSessionPoints(points);
 const basePrice=(pKey==="1D"&&q?.prevClose>0)?Number(q.prevClose):points[0].c;
 const lastVal=points[points.length - 1].c;
 const sig=`${state.ticker}|${pKey}|${state.marketIsOpen?1:0}|${points.length}|${points[0].ts}|${points[points.length - 1].ts}|${points[0].c.toFixed(3)}|${lastVal.toFixed(3)}|${basePrice.toFixed(3)}|${scrubIdx??-1}`;
@@ -6029,12 +6037,11 @@ const maxWithBase=Math.max(rawMax,basePrice),minWithBase=Math.min(rawMin,basePri
 const span=Math.max(maxWithBase - minWithBase,rawMax*0.004||0.01);
 const W=600,H=220;
 const timeMode=detectSeriesTimeMode(points);
-const isEgxAsset=state.ticker!=="GOLD"&&state.ticker!=="USDEGP";
 let useSessionAxis=false;
 let sessBounds=null;
 if(pKey==="1D"&&isEgxAsset&&timeMode==="time"){
 const b=getCairoSessionBounds(points[points.length - 1].ts);
-if(points[0].ts>=b.openTs - 1800&&points[points.length - 1].ts<=b.closeTs + 1800){
+if(points[0].ts>=b.openTs&&points[points.length - 1].ts<=b.closeTs){
 useSessionAxis=true;
 sessBounds=b;
 }
@@ -6968,7 +6975,7 @@ const key=`${dt.date}_${tab}_${item.ticker}`;
 if(!state.radarPinned||typeof state.radarPinned!=="object")state.radarPinned={};
 const existing=state.radarPinned[key];
 const p=Number(item.price);
-if(existing&&existing.entryRef>0&&Math.abs(p-existing.entryRef)/existing.entryRef<0.25){
+if(existing&&existing.entryRef>0&&Math.abs(p-existing.entryRef)/existing.entryRef<0.02){
 return existing;
 }
 const supRaw=(item.pivS1&&item.pivS1<p*0.996&&item.pivS1>p*0.90)?Number(item.pivS1)
@@ -7304,7 +7311,7 @@ const statusMap={
 hit_t3:{lbl:"🏆 هدف 3",cls:"hit_t2"},
 hit_t2:{lbl:"🔥 هدف 2",cls:"hit_t2"},
 hit_t1:{lbl:"✅ هدف 1",cls:"hit_t1"},
-hit_sl:{lbl:"🛑 وقف",cls:"hit_sl"},
+hit_sl:{lbl:"🛑 وقف سابق",cls:"hit_sl"},
 active:{lbl:"⏳ نشطة",cls:"active"}
 };
 const buildCard=(r)=>{
@@ -7340,7 +7347,7 @@ ${buildStockLogoHtml(r.ticker,"sm",r.logoid)}
 </div>
 <div class="scr-lite-strip">
 <span class="sl-item"><b>دخول</b><i dir="ltr">${fmt(ref)}</i></span>
-<span class="sl-item ${slHit?"hit-red":""}"><b>وقف</b><i class="c-red" dir="ltr">${fmt(slV)}</i></span>
+<span class="sl-item ${slHit?"hit-red":""}" title="${slHit?"مستوى الوقف الأصلي للتوصية وقد تم كسره":"مستوى وقف التوصية"}"><b>${slHit?"وقف سابق":"وقف"}</b><i class="c-red" dir="ltr">${fmt(slV)}</i></span>
 <span class="sl-item ${t1Hit?"hit-green":""}"><b>${t1Hit?"✓":""}ه1</b><i class="c-green" dir="ltr">${fmt(t1V)}</i></span>
 <span class="sl-item ${t2Hit?"hit-green":""}"><b>${t2Hit?"✓":""}ه2</b><i class="c-blue" dir="ltr">${fmt(t2V)}</i></span>
 <span class="sl-item ${t3Hit?"hit-gold":""}"><b>${t3Hit?"✓":""}ه3</b><i class="c-amber" dir="ltr">${fmt(t3V)}</i></span>
@@ -8034,6 +8041,7 @@ pfChartState.coords=[];
 return;
 }
 const pKey=state.pfChartPeriod||"1D";
+if(pKey==="1D")points=trimCairoSessionPoints(points);
 const lastVal=points[points.length - 1].v;
 const refVal=(baseVal&&baseVal>0)?baseVal:points[0].v;
 const sig=`${pKey}|${state.marketIsOpen?1:0}|${points.length}|${points[0].ts}|${points[points.length - 1].ts}|${points[0].v.toFixed(2)}|${lastVal.toFixed(2)}|${refVal.toFixed(2)}|${scrubIdx??-1}`;
@@ -8055,7 +8063,7 @@ let useSessionAxis=false;
 let sessBounds=null;
 if(pKey==="1D"&&timeMode==="time"){
 const b=getCairoSessionBounds(points[points.length - 1].ts);
-if(points[0].ts>=b.openTs - 1800&&points[points.length - 1].ts<=b.closeTs + 1800){
+if(points[0].ts>=b.openTs&&points[points.length - 1].ts<=b.closeTs){
 useSessionAxis=true;
 sessBounds=b;
 }
