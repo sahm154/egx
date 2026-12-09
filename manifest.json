@@ -21,13 +21,13 @@
   ],
   "icons": [
     {
-      "src": "./icon-512.png",
+      "src": "https://sahm-icon.boodyessam1542004.workers.dev/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icon-512.png",
+      "src": "https://sahm-icon.boodyessam1542004.workers.dev/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
