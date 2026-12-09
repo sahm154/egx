@@ -811,6 +811,7 @@ ensureAiChatReadyForCurrentStock();
 openPortfolioPage();
 }else if(target==="home"){
 if(!state.moversData&&state.appBooted)fetchMarketMovers(false);
+requestAnimationFrame(()=>{try{renderEgxHeatmap(true);}catch{}});
 }
 updateBackBtnUI();
 if(scrollTop){try{window.scrollTo({top:0,left:0,behavior:"instant"});}catch{window.scrollTo(0,0);}document.documentElement.scrollTop=0;}
@@ -1108,6 +1109,7 @@ let isSyncingProRange=false;
 let currentProBars=[];
 let currentProMeta={fallbackDaily:false,label:""};
 let tvRenderedKey="";
+let tvWidgetObj=null,tvBaseKey="",tvReadyPromise=Promise.resolve(false);
 let proRenderedKey="";
 let proRenderSeq=0;
 function syncChartModeUI(){
@@ -4505,6 +4507,13 @@ const wantTvKey=`${state.ticker}|${state.tf}|${state.theme}|${state.lang}|${stat
 if(!forceTv&&tvRenderedKey===wantTvKey&&el.childElementCount>0){
 return;
 }
+const wantTvBase=`${state.theme}|${state.lang}|${state.indicators.join(",")}`;
+if(!forceTv&&tvWidgetObj&&tvBaseKey===wantTvBase&&el.childElementCount>0&&!getStockInfo(state.ticker)?.tvUnavailable){
+tvRenderedKey=wantTvKey;
+const symF=getTvSymbol(state.ticker),ivF=state.tf;
+tvReadyPromise.then(()=>{try{const ch=tvWidgetObj.activeChart();ch.setSymbol(symF,()=>{});if(ch.setResolution)ch.setResolution(ivF,()=>{});}catch(e){tvWidgetObj=null;tvRenderedKey="";renderChart(true);}});
+return;
+}
 el.innerHTML="";
 tvRenderedKey="";
 if(getStockInfo(state.ticker)?.tvUnavailable){
@@ -4522,7 +4531,8 @@ else if(!ok&&state.chartMode==="tv")el.innerHTML=`<div style="padding:24px;text-
 return;
 }
 tvRenderedKey=wantTvKey;
-new TradingView.widget({
+tvBaseKey=wantTvBase;
+tvWidgetObj=new TradingView.widget({
 container_id:"tvChartContainer",autosize:true,symbol:getTvSymbol(state.ticker),
 interval:state.tf,timezone:"Africa/Cairo",theme:state.theme,style:"1",
 locale:state.lang==="ar"?"ar_AE":"en",
@@ -4531,6 +4541,7 @@ enable_publishing:false,allow_symbol_change:true,withdateranges:true,
 hide_side_toolbar:false,save_image:true,details:false,hotlist:false,calendar:false,
 studies:[...state.indicators]
 });
+tvReadyPromise=new Promise(res=>{try{tvWidgetObj.onChartReady(()=>res(true));}catch{res(false);}});
 }
 let _taRenderedKey="";
 let _taObserver=null;
@@ -5277,6 +5288,7 @@ renderEgxHeatmap(false);
 function renderEgxHeatmap(forceRebuild=false){
 const stage=$("egxHeatmapStage");
 if(!stage)return;
+if(!document.body.classList.contains("hm-fullscreen")&&(stage.clientWidth||0)<50)return;
 const data=state.moversData;
 if(!data)return;
 let pool=Array.isArray(data.heatmap)&&data.heatmap.length
@@ -6942,6 +6954,7 @@ finally{liveRefreshInFlight=false;}
 }
 function startLiveAutoRefresh(){
 if(livePollTimer)return;
+setTimeout(()=>{try{ensureTvLib();}catch{}},5000);
 livePollTimer=setInterval(()=>{
 if(document.hidden||document.body.classList.contains("auth-locked")||!state.appBooted)return;
 marketCheckTick++;
