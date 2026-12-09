@@ -6194,6 +6194,11 @@ setLogoSlot($("cleanStockLogoSlot"),state.ticker,"lg");
 if($("cleanTickerTxt")&&$("cleanTickerTxt").textContent!==state.ticker)$("cleanTickerTxt").textContent=state.ticker;
 if($("cleanNameTxt")&&$("cleanNameTxt").textContent!==info.name)$("cleanNameTxt").textContent=info.name;
 if($("cleanBigUnit")&&$("cleanBigUnit").textContent!==unitTxt)$("cleanBigUnit").textContent=unitTxt;
+if(overrideIdx==null&&cleanScrubSel.active&&cleanScrubSel.ts&&cleanChartState.pts&&cleanChartState.pts.length>1){
+let bi=0,bd=Infinity;const _spts=cleanChartState.pts;
+for(let i=0;i<_spts.length;i++){const d=Math.abs((_spts[i].ts||0)-cleanScrubSel.ts);if(d<bd){bd=d;bi=i;}}
+overrideIdx=bi;
+}
 const m=getCleanPeriodMetrics(overrideIdx);
 if($("cleanBigPrice")){
 const txt=m.displayPrice!=null
@@ -6254,6 +6259,11 @@ function drawCleanAreaChart(points,scrubIdx=null){
 const svg=$("cleanAreaSvg"),box=$("cleanCanvasBox");
 const hiPill=$("cleanHiPill"),loPill=$("cleanLoPill");
 if(!svg||!box)return;
+if(scrubIdx==null&&cleanScrubSel.active&&cleanScrubSel.ts&&points&&points.length>1){
+let bi=0,bd=Infinity;
+for(let i=0;i<points.length;i++){const d=Math.abs((points[i].ts||0)-cleanScrubSel.ts);if(d<bd){bd=d;bi=i;}}
+scrubIdx=bi;
+}
 if(!points||points.length<2){
 if(cleanLastSvgSig!=="EMPTY"){
 cleanLastSvgSig="EMPTY";
@@ -6664,6 +6674,7 @@ updateCleanHeaderNumbers(null);
 updatePerfSimBox();
 }
 }
+let cleanScrubSel={active:false,ts:0};
 function bindCleanChartScrub(){
 const box=$("cleanCanvasBox");
 if(!box||box.__scrubBound)return;
@@ -6691,6 +6702,7 @@ for(let i=0;i<coords.length;i++){
 const d=Math.abs(coords[i].x - targetX);
 if(d<bestDist){bestDist=d;idx=i;}
 }
+cleanScrubSel.active=true;cleanScrubSel.ts=cleanChartState.pts[idx]?.ts||0;
 drawCleanAreaChart(cleanChartState.pts,idx);
 updateCleanHeaderNumbers(idx);
 };
@@ -6703,6 +6715,7 @@ activePointerId=null;
 if(pointerId!=null&&box.hasPointerCapture?.(pointerId)){
 try{box.releasePointerCapture(pointerId);}catch{}
 }
+cleanScrubSel.active=false;cleanScrubSel.ts=0;
 drawCleanAreaChart(cleanChartState.pts,null);
 updateCleanHeaderNumbers(null);
 };
