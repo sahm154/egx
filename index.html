@@ -879,13 +879,6 @@ return;
 }
 const provider=new firebase.auth.GoogleAuthProvider();
 provider.setCustomParameters({prompt:"select_account"});
-const gmIsMobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
-if(gmIsMobile){
-try{try{sessionStorage.setItem("sahm_redirect_pending","1");}catch{}await fbAuth.signInWithRedirect(provider);}
-catch(e2){showGateError("تعذر تسجيل الدخول: "+(e2.message||e2));}
-if(btn)btn.disabled=false;
-return;
-}
 try{
 await fbAuth.signInWithPopup(provider);
 closeAccountModal();
@@ -8926,14 +8919,15 @@ e.preventDefault();
 deferredPwaPrompt=e;
 if($("pwaNativeInstallBtn"))$("pwaNativeInstallBtn").style.display="block";
 });
-setTimeout(()=>{
 if("serviceWorker" in navigator){
-navigator.serviceWorker.getRegistrations().then(regs=>regs.forEach(r=>{try{r.unregister();}catch{}})).catch(()=>{});
+try{navigator.serviceWorker.register("./sw.js").catch(()=>{});}catch{}
+navigator.serviceWorker.addEventListener("message",e=>{
+if(!e.data||e.data.type!=="sahm-shell-updated")return;
+let pending=false;try{pending=!!sessionStorage.getItem("sahm_redirect_pending");}catch{}
+if(pending){try{localStorage.setItem("sahm_update_pending_v1","1");}catch{}return;}
+location.reload();
+});
 }
-if(typeof caches!=="undefined"&&caches.keys){
-caches.keys().then(keys=>keys.forEach(k=>{try{caches.delete(k);}catch{}})).catch(()=>{});
-}
-},2500);
 function openPwaModal(){
 if($("pwaNativeInstallBtn"))$("pwaNativeInstallBtn").style.display=deferredPwaPrompt?"block":"none";
 $("pwaModalBackdrop")?.classList.add("open");if(typeof syncModalScrollLock==="function")syncModalScrollLock();
@@ -9591,6 +9585,7 @@ try{state.favs=[];state.hasLocalFavs=false;state.favsUpdatedAt=0;state.portfolio
 }
 fbAuth.onAuthStateChanged(u=>{
 authResolved=true;
+try{if(localStorage.getItem("sahm_update_pending_v1")){localStorage.removeItem("sahm_update_pending_v1");setTimeout(()=>location.reload(),300);}}catch{}
 clearTimeout(authFallbackTimer);
 try{sessionStorage.removeItem("sahm_redirect_pending");}catch{}
 const isValidGoogleUser=!!(u&&u.uid&&(u.email||(Array.isArray(u.providerData)&&u.providerData.length>0)));

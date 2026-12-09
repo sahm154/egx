@@ -1,5 +1,5 @@
 // Sahm PWA Service Worker — فتح لحظي من الكاش + تحديث تلقائي فوري عند نزول نسخة جديدة
-const CACHE_NAME = "sahm-pwa-shell-v6";
+const CACHE_NAME = "sahm-pwa-shell-v7";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -48,7 +48,7 @@ self.addEventListener("fetch", (event) => {
               await cache.put(cacheKey, res.clone()).catch(() => {});
               if (oldTag && newTag && oldTag !== newTag) {
                 const wins = await self.clients.matchAll({ type: "window" });
-                wins.forEach((c) => { try { c.navigate(c.url); } catch (e) {} });
+                wins.forEach((c) => { try { c.postMessage({ type: "sahm-shell-updated" }); } catch (e) {} });
               }
             } else {
               cache.put(cacheKey, res.clone()).catch(() => {});
