@@ -1,5 +1,5 @@
-// Sahm PWA Service Worker — Network-First (لتحديث التطبيق تلقائياً مع كل رفع على GitHub Pages)
-const CACHE_NAME = "sahm-pwa-shell-v1";
+// Sahm PWA Service Worker — Stale-While-Revalidate (فتح فوري من الكاش + تحديث في الخلفية)
+const CACHE_NAME = "sahm-pwa-shell-v2";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -32,31 +32,22 @@ self.addEventListener("fetch", (event) => {
   // لا تتدخل أبداً في روابط خارجية (Firebase Auth / TradingView / Cloudflare Worker / Yahoo)
   if (url.origin !== self.location.origin) return;
 
-  // Network-First: يسحب أحدث نسخة من السيرفر دائماً، ويرجع للكاش فقط عند انقطاع الإنترنت
-  if (req.mode === "navigate" || url.pathname.endsWith("/") || url.pathname.endsWith("/index.html")) {
-    event.respondWith(
-      fetch(req, { cache: "no-store" })
+  const isShell = req.mode === "navigate" || url.pathname.endsWith("/") || url.pathname.endsWith("/index.html");
+  const cacheKey = isShell ? "./index.html" : req;
+
+  // Stale-While-Revalidate: اعرض النسخة المحفوظة فوراً (فتح لحظي) وحدّث الكاش من الشبكة في الخلفية
+  event.respondWith(
+    caches.open(CACHE_NAME).then(async (cache) => {
+      const cached = await cache.match(cacheKey);
+      const network = fetch(req, { cache: "no-cache" })
         .then((res) => {
-          if (res && res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put("./index.html", copy)).catch(() => {});
-          }
+          if (res && res.ok) cache.put(cacheKey, res.clone()).catch(() => {});
           return res;
         })
-        .catch(() => caches.match("./index.html").then((cached) => cached || caches.match("./")))
-    );
-    return;
-  }
-
-  event.respondWith(
-    fetch(req)
-      .then((res) => {
-        if (res && res.ok) {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
-        }
-        return res;
-      })
-      .catch(() => caches.match(req))
+        .catch(() => null);
+      if (cached) return cached;
+      const fresh = await network;
+      return fresh || Response.error();
+    })
   );
 });
