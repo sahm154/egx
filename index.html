@@ -9251,7 +9251,7 @@ if(e.persisted&&!document.body.classList.contains("focus-mode")){
 try{window.scrollTo({top:0,left:0,behavior:"instant"});}catch{window.scrollTo(0,0);}
 }
 });
-$("gateGoogleSignInBtn").onclick=signInWithGoogle;
+if($("gateGoogleSignInBtn"))$("gateGoogleSignInBtn").onclick=signInWithGoogle;
 const onMoverClick=e=>{
 const row=e.target.closest("[data-mover-ticker]");
 if(!row)return;
