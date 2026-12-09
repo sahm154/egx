@@ -88,6 +88,24 @@ input,select,textarea{background:var(--bg-input);border:1px solid var(--border);
 .gm-row-links{display:flex;justify-content:space-between;align-items:center;gap:8px}
 #gmPhoneView.hidden,#gmFormView.hidden{display:none}
 </style>
+<style id="sahm-v28-style">
+.movers-rotator{overflow:hidden}
+.mv-panel{transform:translateX(-38px) scale(.99);transition:opacity .38s ease,transform .55s cubic-bezier(.2,.7,.3,1),visibility 0s linear .55s}
+.mv-panel.on{transform:none;transition:opacity .38s ease,transform .55s cubic-bezier(.2,.7,.3,1),visibility 0s}
+.mv-tab{transition:color .25s,background .25s,border-color .25s,box-shadow .25s,transform .15s}
+.mv-tab:active{transform:scale(.96)}
+@keyframes mvRowIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.mv-panel.mv-anim .movers-active-grid>.mover-row{animation:mvRowIn .5s cubic-bezier(.2,.7,.3,1) both}
+.mv-panel.mv-anim .movers-active-grid>.mover-row:nth-child(2){animation-delay:.05s}
+.mv-panel.mv-anim .movers-active-grid>.mover-row:nth-child(3){animation-delay:.1s}
+.mv-panel.mv-anim .movers-active-grid>.mover-row:nth-child(4){animation-delay:.15s}
+.mv-panel.mv-anim .movers-active-grid>.mover-row:nth-child(5){animation-delay:.2s}
+.mv-panel.mv-anim .movers-active-grid>.mover-row:nth-child(6){animation-delay:.25s}
+.mv-panel.mv-anim .movers-active-grid>.mover-row:nth-child(7){animation-delay:.3s}
+.mv-panel.mv-anim .movers-active-grid>.mover-row:nth-child(8){animation-delay:.35s}
+.mv-panel.mv-anim .movers-active-grid>.mover-row:nth-child(9){animation-delay:.4s}
+.mv-panel.mv-anim .movers-active-grid>.mover-row:nth-child(10){animation-delay:.45s}
+</style>
 </head><body class="auth-locked"><script>
 try {
 var _raw = localStorage.getItem("sahm_verified_session_v2");
@@ -9641,7 +9659,9 @@ let mvIdx=0,mvTimer=null,mvResumeTimer=null;
 function mvShow(i){
 mvIdx=i;
 document.querySelectorAll(".mv-tab").forEach(b=>b.classList.toggle("on",+b.dataset.mv===i));
-document.querySelectorAll(".mv-panel").forEach((p,j)=>p.classList.toggle("on",j===i));
+document.querySelectorAll(".mv-panel").forEach((p,j)=>{p.classList.toggle("on",j===i);p.classList.remove("mv-anim");});
+const _mvP=document.querySelectorAll(".mv-panel")[i];
+if(_mvP){void _mvP.offsetWidth;_mvP.classList.add("mv-anim");setTimeout(()=>_mvP.classList.remove("mv-anim"),1150);}
 const bar=$("mvProgBar");
 if(bar){bar.classList.remove("run");void bar.offsetWidth;bar.classList.add("run");}
 }
