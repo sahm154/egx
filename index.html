@@ -94,7 +94,7 @@ const INDICES_META={
 EGX30:{ticker:"EGX30",name:"مؤشر EGX 30 الرئيسي",en:"EGX 30 Index",sector:"مؤشر سوق",groups:["EGX30"],shariah:false,isIndex:true},
 EGX70EWI:{ticker:"EGX70EWI",name:"مؤشر EGX 70 متساوي الأوزان",en:"EGX 70 EWI Index",sector:"مؤشر سوق",groups:["EGX70"],shariah:false,isIndex:true},
 EGX100EWI:{ticker:"EGX100EWI",name:"مؤشر EGX 100 الأوسع نطاقاً",en:"EGX 100 EWI Index",sector:"مؤشر سوق",groups:["EGX100"],shariah:false,isIndex:true},
-SHARIAH:{ticker:"SHARIAH",name:"مؤشر الشريعة EGX 33",en:"EGX 33 Shariah",sector:"مؤشر إسلامي",groups:["SHARIAH"],shariah:true,isIndex:true,yahooSymbol:"^SHARIAH.CA"},
+SHARIAH:{ticker:"SHARIAH",name:"مؤشر الشريعة EGX 33",en:"EGX 33 Shariah",sector:"مؤشر إسلامي",groups:["SHARIAH"],shariah:true,isIndex:true,yahooSymbol:"^SHARIAH.CA",tvUnavailable:true},
 GOLD:{ticker:"GOLD",name:"الذهب العالمي (XAU/USD)",en:"Gold Spot XAUUSD",sector:"معادن نفيسة",groups:[],shariah:false,isIndex:true,tvSymbol:"OANDA:XAUUSD",yahooSymbol:"GC=F",icon:"Au"},
 USDEGP:{ticker:"USDEGP",name:"الدولار مقابل الجنيه المصري",en:"USD / EGP",sector:"عملات أجنبية",groups:[],shariah:false,isIndex:true,tvSymbol:"FX_IDC:USDEGP",yahooSymbol:"EGP=X",icon:"$"}
 };
@@ -983,6 +983,7 @@ let currentProBars=[];
 let currentProMeta={fallbackDaily:false,label:""};
 let tvRenderedKey="";
 let proRenderedKey="";
+let proRenderSeq=0;
 function syncChartModeUI(){
 const mode=state.chartMode;
 const isTv=mode==="tv";
@@ -1080,11 +1081,13 @@ return `${g("year")}-${g("month")}-${g("day")}`;
 }
 const WORKER_ORIGIN=FIXED_MCP_URL.replace(/\/mcp\/?$/,"");
 const _inflightYahoo=new Map();
+const _workerBadUntil=new Map();
 async function fetchYahooChartRaw(ticker,interval,range,strict=false){
 const reqKey=`${ticker}|${interval}|${range}|${strict?1:0}`;
 if(_inflightYahoo.has(reqKey))return _inflightYahoo.get(reqKey);
 const prom=(async()=>{
 let workerResponded=false;
+if(!(_workerBadUntil.get(ticker)>Date.now())){
 try{
 const ctrl=new AbortController();
 const t=setTimeout(()=>ctrl.abort(),18000);
@@ -1096,14 +1099,25 @@ if(res.ok){
 workerResponded=true;
 const json=await res.json();
 const result=json?.chart?.result?.[0];
-if(result?.timestamp?.length&&result?.indicators?.quote?.[0]?.close)return result;
-return null;
+if(result?.timestamp?.length&&result?.indicators?.quote?.[0]?.close){
+const msym=String(result?.meta?.symbol||"");
+const mbase=msym.replace(/^[^:]*:/,"").replace(/\.CA$/i,"").replace(/^\^/,"");
+if(!msym||msym===getTvSymbol(ticker)||msym===getYahooSymbol(ticker)||mbase===ticker)return result;
+_workerBadUntil.set(ticker,Date.now()+60000);
+workerResponded=false;
+}else return null;
+}else{
+_workerBadUntil.set(ticker,Date.now()+60000);
 }
-}catch{}
+}catch{
+_workerBadUntil.set(ticker,Date.now()+60000);
+}
+}
 if(workerResponded)return null;
 const ySym=getYahooSymbol(ticker);
 const target=`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(ySym)}?range=${encodeURIComponent(range)}&interval=${encodeURIComponent(interval)}`;
 const proxyUrls=[
+`https://api.allorigins.win/get?url=${encodeURIComponent(target)}`,
 `https://corsproxy.io/?url=${encodeURIComponent(target)}`,
 `https://api.allorigins.win/raw?url=${encodeURIComponent(target)}`
 ];
@@ -1114,8 +1128,9 @@ const t=setTimeout(()=>ctrl.abort(),15000);
 const res=await fetch(pUrl,{signal:ctrl.signal});
 clearTimeout(t);
 if(res.ok){
-const json=await res.json();
-const result=json?.chart?.result?.[0];
+const json=await res.json().catch(()=>null);
+const inner=json&&typeof json.contents==="string"?safeJson(json.contents,null):json;
+const result=inner?.chart?.result?.[0];
 if(result?.timestamp?.length&&result?.indicators?.quote?.[0]?.close)return result;
 }
 }catch{}
@@ -1197,13 +1212,17 @@ return Array.from(map.values()).sort((a,b)=>a.time.localeCompare(b.time));
 };
 if(bars.length<25&&cfg.intraday){
 const steps=tf==="5"
-?[{iv:"15m",rg:"60d",lbl:"15m"},{iv:"60m",rg:"1y",lbl:"1H"}]
+?[{iv:"5m",rg:"1d",lbl:""},{iv:"5m",rg:"5d",lbl:""},{iv:"15m",rg:"60d",lbl:"15m"},{iv:"60m",rg:"6mo",lbl:"1H"}]
 :tf==="15"
-?[{iv:"60m",rg:"1y",lbl:"1H"}]
+?[{iv:"15m",rg:"5d",lbl:""},{iv:"15m",rg:"1mo",lbl:""},{iv:"60m",rg:"6mo",lbl:"1H"}]
+:tf==="60"
+?[{iv:"60m",rg:"1mo",lbl:""},{iv:"60m",rg:"6mo",lbl:""},{iv:"60m",rg:"3mo",lbl:""}]
+:tf==="240"
+?[{iv:"60m",rg:"1mo",lbl:"4H",agg:true},{iv:"60m",rg:"6mo",lbl:"4H",agg:true},{iv:"60m",rg:"3mo",lbl:"4H",agg:true}]
 :[];
 for(const st of steps){
 const rStep=await fetchYahooChartRaw(ticker,st.iv,st.rg);
-const bStep=rStep?parseYahooBars(rStep,true,false):[];
+const bStep=rStep?parseYahooBars(rStep,true,!!st.agg):[];
 if(bStep.length>bars.length){
 bars=bStep;
 actualTfLabel=st.lbl;
@@ -1227,19 +1246,25 @@ const wAgg=aggregateClientBars(dBars,"week");
 if(wAgg.length>bars.length)bars=wAgg;
 }
 if(bars.length<20){
-const hRes=await fetchYahooChartRaw(ticker,"60m","2y");
+for(const rg of ["1mo","6mo","2y"]){
+const hRes=await fetchYahooChartRaw(ticker,"60m",rg);
 const hBars=hRes?parseYahooBars(hRes,true,false):[];
 if(hBars.length>=50){
 const wAgg2=aggregateClientBars(aggregateClientBars(hBars,"day"),"week");
 if(wAgg2.length>bars.length)bars=wAgg2;
+if(bars.length>=40)break;
+}
 }
 }
 }else if(bars.length<20&&tf==="D"){
-const hRes=await fetchYahooChartRaw(ticker,"60m","1y");
+for(const rg of ["1mo","6mo","1y"]){
+const hRes=await fetchYahooChartRaw(ticker,"60m",rg);
 const hBars=hRes?parseYahooBars(hRes,true,false):[];
 if(hBars.length>=10){
 const dAgg=aggregateClientBars(hBars,"day");
 if(dAgg.length>bars.length)bars=dAgg;
+if(bars.length>=60)break;
+}
 }
 }
 const out={bars,fallbackDaily,actualTfLabel,isIntraday:cfg.intraday&&!fallbackDaily,at:Date.now()};
@@ -4243,15 +4268,25 @@ requestAnimationFrame(()=>resizeProCharts());
 if(state.liveQuote&&state.liveQuote.ticker===ticker)tickProChartLiveCandle(state.liveQuote,null);
 return;
 }
+const myProSeq=++proRenderSeq;
+const haveOnScreen=!!(proChart&&proCandleSeries&&currentProBars.length&&proRenderedKey.split("|")[0]===ticker&&proRenderedKey.split("|")[1]===tf);
+if(haveOnScreen)overlay.classList.remove("show");
+else{
 overlay.classList.add("show");
 ovText.textContent=`جاري تحميل شموع EGX:${ticker}...`;
+}
 const[lwcOk,result]=await Promise.all([ensureLwcLib(),fetchOhlcBars(ticker,tf,forceRefresh)]);
+if(myProSeq!==proRenderSeq)return;
 if(state.chartMode!=="pro"||state.ticker!==ticker)return;
 if(!lwcOk||typeof LightweightCharts==="undefined"){
 ovText.textContent="تعذر تحميل مكتبة الشارت المبرمج — تأكد من اتصال الإنترنت.";
 return;
 }
 if(!result.bars.length){
+if(haveOnScreen){
+overlay.classList.remove("show");
+return;
+}
 destroyProChart();
 ovText.textContent=`تعذر سحب شموع EGX:${ticker} الآن — اضغط إعادة المحاولة.`;
 return;
@@ -4345,6 +4380,12 @@ return;
 }
 el.innerHTML="";
 tvRenderedKey="";
+if(getStockInfo(state.ticker)?.tvUnavailable){
+el.innerHTML=`<div style="padding:24px;text-align:center;color:var(--text-muted);line-height:1.9;">هذا الرمز غير متاح على TradingView.<br><button class="btn-sm emerald" id="tvFallbackPerfBtn" style="margin-top:10px;">فتح الشارت الصافي بدلاً منه</button></div>`;
+const _tvFb=$("tvFallbackPerfBtn");
+if(_tvFb)_tvFb.onclick=()=>{state.chartMode="perf";try{localStorage.setItem(LS.CHART_MODE,"perf");markLocalChange(false);syncUserToCloud(false);}catch{}syncChartModeUI();renderChart();};
+return;
+}
 if(typeof TradingView==="undefined"){
 el.innerHTML=`<div style="padding:20px;text-align:center;color:var(--text-muted);"><svg class='ic' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M13 2 3 14h9l-1 8 10-12h-9l1-8z'/></svg> جاري تجهيز شارت TradingView...</div>`;
 ensureTvLib().then(ok=>{
@@ -6269,16 +6310,24 @@ return out;
 function filterAndResampleOneMin(arr){
 if(!Array.isArray(arr)||arr.length<2)return[];
 if(detectSeriesTimeMode(arr)==="date")return[];
-const lastDay=formatCairoDate(arr[arr.length - 1].ts);
-const map=new Map();
+const byDay=new Map();
 for(const p of arr){
-if(formatCairoDate(p.ts)!==lastDay)continue;
+const d=formatCairoDate(p.ts);
+let map=byDay.get(d);
+if(!map){map=new Map();byDay.set(d,map);}
 const b=Math.floor(p.ts / 60)*60;
 const ex=map.get(b);
 if(!ex)map.set(b,{ts:b,c:p.c,v:p.v||0});
 else{ex.c=p.c;ex.v +=(p.v||0);}
 }
-const out=Array.from(map.values()).sort((a,b)=>a.ts - b.ts);
+const days=Array.from(byDay.keys()).sort();
+let pick=days[days.length - 1];
+if(byDay.get(pick).size<15&&!state.marketIsOpen){
+for(let i=days.length - 2;i>=0;i--){
+if(byDay.get(days[i]).size>=15){pick=days[i];break;}
+}
+}
+const out=Array.from(byDay.get(pick).values()).sort((a,b)=>a.ts - b.ts);
 return out.length>=2?out:[];
 }
 async function fetchFastOneMinSession(ticker){
@@ -6289,13 +6338,8 @@ const r=await fetchYahooChartRaw(t,iv,rg,true);
 const g=filterAndResampleOneMin(extractYahooPts(r));
 if(g.length>pts.length)pts=g;
 };
-if(state.marketIsOpen){
 await tryPair("1m","1d");
 if(pts.length<15)await tryPair("1m","5d");
-}else{
-await tryPair("1m","5d");
-if(pts.length<15)await tryPair("1m","1d");
-}
 if(pts.length<12)await tryPair("2m","5d");
 if(pts.length<10)await tryPair("5m","5d");
 if(pts.length<6)await tryPair("15m","5d");
@@ -6322,10 +6366,12 @@ drawCleanAreaChart(state.cleanSeriesPoints,null);
 updateCleanHeaderNumbers(null);
 updatePerfSimBox();
 hadInstant=true;
+if($("cleanLoading"))$("cleanLoading").classList.remove("show");
 const _cLastDay=formatCairoDate(cached.pts[cached.pts.length - 1].ts);
 const _todayDay=formatCairoDate(Math.floor(Date.now()/ 1000));
 const _staleDay=pKey==="1D"&&state.marketIsOpen&&_cLastDay!==_todayDay;
-if(!force&&!_staleDay&&Date.now()- cached.at<cleanTtl)return;
+const _coarse1D=pKey==="1D"&&cached.pts.length>=3&&((cached.pts[cached.pts.length - 1].ts - cached.pts[0].ts)/ Math.max(1,cached.pts.length - 1))>90;
+if(!force&&!_staleDay&&!_coarse1D&&Date.now()- cached.at<cleanTtl)return;
 }
 const myToken=++cleanLoadToken;
 if($("cleanLoading")&&!force&&!hadInstant)$("cleanLoading").classList.add("show");
@@ -6367,7 +6413,12 @@ if(pts.length<4&&["1M","3M","6M","1Y","5Y","MAX"].includes(pKey)){
 const spanMap={"1M":["60m","1mo"],"3M":["60m","3mo"],"6M":["60m","6mo"],"1Y":["60m","1y"],"5Y":["60m","2y"],"MAX":["60m","2y"]};
 const sp=spanMap[pKey];
 const rh=await fetchYahooChartRaw(t,sp[0],sp[1],false);
-const hPts=extractYahooPts(rh);
+let hPts=extractYahooPts(rh);
+if(hPts.length<4&&sp[1]!=="6mo"){
+const rh2=await fetchYahooChartRaw(t,"60m","6mo",false);
+const h2Pts=extractYahooPts(rh2);
+if(h2Pts.length>hPts.length)hPts=h2Pts;
+}
 if(hPts.length>=4){
 const byDay=new Map();
 for(const p of hPts){
@@ -9021,7 +9072,7 @@ syncStocksAndLogosFromMovers(cachedMovers);
 if(cachedMovers.indices)renderIndicesLive(cachedMovers.indices);
 renderMarketPulse(cachedMovers);
 renderMoversList();
-renderEgxHeatmap();
+setTimeout(()=>{try{renderEgxHeatmap();}catch{}},0);
 if(state.portfolio.length)renderPortfolioPage(true);
 }
 ensureAiChatReadyForCurrentStock(true);
@@ -9357,7 +9408,8 @@ if(!authResolved&&!cachedVerified&&(!state.user||!state.user.uid)){
 setAuthGateState("login");
 }
 },3000);
-ensureFirebaseReady().then(ok=>{
+const _fbAuthReady=cachedVerified?new Promise(res=>{setTimeout(()=>{ensureFirebaseReady().then(res);},2500);}):ensureFirebaseReady();
+_fbAuthReady.then(ok=>{
 if(ok&&fbAuth){
 fbAuth.getRedirectResult().catch(err=>{
 try{sessionStorage.removeItem("sahm_redirect_pending");}catch{}
