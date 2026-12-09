@@ -1,5 +1,5 @@
-// Sahm PWA Service Worker — الصفحة من الشبكة أولاً (نسخة حديثة دائماً) + كاش كاحتياط عند انقطاع النت
-const CACHE_NAME = "sahm-pwa-shell-v5";
+// Sahm PWA Service Worker — فتح لحظي من الكاش + تحديث تلقائي فوري عند نزول نسخة جديدة
+const CACHE_NAME = "sahm-pwa-shell-v6";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -35,36 +35,29 @@ self.addEventListener("fetch", (event) => {
   const isShell = req.mode === "navigate" || url.pathname.endsWith("/") || url.pathname.endsWith("/index.html");
   const cacheKey = isShell ? "./index.html" : req;
 
-  if (isShell) {
-    // Network-First للصفحة نفسها: أحدث نسخة دائماً، والكاش احتياطي لو الشبكة وقعت
-    event.respondWith(
-      fetch(req, { cache: "no-cache" })
-        .then((res) => {
-          if (res && res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(cacheKey, copy)).catch(() => {});
-          }
-          return res;
-        })
-        .catch(async () => {
-          const cache = await caches.open(CACHE_NAME);
-          const cached = await cache.match(cacheKey);
-          return cached || Response.error();
-        })
-    );
-    return;
-  }
-
-  // باقي الملفات الثابتة: Stale-While-Revalidate
   event.respondWith(
     caches.open(CACHE_NAME).then(async (cache) => {
       const cached = await cache.match(cacheKey);
       const network = fetch(req, { cache: "no-cache" })
-        .then((res) => {
-          if (res && res.ok) cache.put(cacheKey, res.clone()).catch(() => {});
+        .then(async (res) => {
+          if (res && res.ok) {
+            if (isShell && cached) {
+              // لو وصلت نسخة أحدث من الصفحة: حدّث الكاش واعمل إعادة تحميل تلقائية مرة واحدة
+              const oldTag = cached.headers.get("etag") || cached.headers.get("content-length");
+              const newTag = res.headers.get("etag") || res.headers.get("content-length");
+              await cache.put(cacheKey, res.clone()).catch(() => {});
+              if (oldTag && newTag && oldTag !== newTag) {
+                const wins = await self.clients.matchAll({ type: "window" });
+                wins.forEach((c) => { try { c.navigate(c.url); } catch (e) {} });
+              }
+            } else {
+              cache.put(cacheKey, res.clone()).catch(() => {});
+            }
+          }
           return res;
         })
         .catch(() => null);
+      // النسخة المحفوظة تظهر فوراً (فتح لحظي)، والشبكة تحدّث في الخلفية
       if (cached) return cached;
       const fresh = await network;
       return fresh || Response.error();
