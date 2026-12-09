@@ -920,6 +920,10 @@ const t=String(ticker||"").toUpperCase();
 if(state.liveQuote&&state.liveQuote.ticker===t&&state.liveQuote.price!=null){
 return{price:Number(state.liveQuote.price),change:state.liveQuote.changePct!=null?Number(state.liveQuote.changePct):null};
 }
+const ix=state.indicesData&&state.indicesData[t];
+if(ix&&Number(ix.points)>0){
+return{price:Number(ix.points),change:ix.changePct!=null?Number(ix.changePct):null};
+}
 const d=state.moversData;
 if(!d)return null;
 if(Array.isArray(d.heatmap)){
@@ -1103,7 +1107,7 @@ const proxyUrls=[
 `https://corsproxy.io/?url=${encodeURIComponent(target)}`,
 `https://api.allorigins.win/raw?url=${encodeURIComponent(target)}`
 ];
-for(const pUrl of proxyUrls){
+for(let pass=0;pass<2;pass++)for(const pUrl of proxyUrls){
 try{
 const ctrl=new AbortController();
 const t=setTimeout(()=>ctrl.abort(),15000);
@@ -4446,6 +4450,9 @@ applyLiveQuoteToHeader(_cq||{ticker:t,price:_qq.price,changePct:_qq.change??0,_f
 }else{
 if($("activeLivePriceVal"))$("activeLivePriceVal").textContent="—";
 if($("activeLiveChgBadge")){$("activeLiveChgBadge").className="mover-chg flat";$("activeLiveChgBadge").textContent="—";}
+if($("proHudPrice"))$("proHudPrice").textContent="—";
+if($("proHudChg")){$("proHudChg").className="mover-chg flat";$("proHudChg").textContent="—";}
+if($("proHudTime"))$("proHudTime").textContent="";
 renderSahmQuantCards(null);
 }
 updateHeaderFavStar();renderStockList();fetchLiveQuote(t,false);
@@ -5794,7 +5801,12 @@ if(tfNote){
 if(currentProMeta.actualTfLabel){tfNote.textContent=currentProMeta.actualTfLabel;tfNote.classList.add("show");}
 else tfNote.classList.remove("show");
 }
-if(!q||!Number.isFinite(Number(q.price)))return;
+if(!q||!Number.isFinite(Number(q.price))){
+if($("proHudPrice"))$("proHudPrice").textContent="—";
+if($("proHudChg")){const b=$("proHudChg");b.className="mover-chg flat";b.textContent="—";}
+if($("proHudTime"))$("proHudTime").textContent="";
+return;
+}
 const priceVal=Number(q.price),chg=Number(q.changePct||0);
 const info=getStockInfo(q.ticker);
 const isIndexPts=info.isIndex&&q.ticker!=="GOLD"&&q.ticker!=="USDEGP";
@@ -5819,6 +5831,7 @@ setTimeout(()=>hud.classList.remove("flash-up","flash-dn"),700);
 }
 }
 function tickProChartLiveCandle(q,prevPrice=null){
+if(q&&q.ticker&&state.ticker&&q.ticker!==state.ticker)return;
 updateProLiveHud(q,prevPrice);
 if(!proCandleSeries||!currentProBars.length||!q||!Number.isFinite(Number(q.price)))return;
 if(state.chartMode!=="pro"||q.ticker!==state.ticker)return;
@@ -5864,6 +5877,7 @@ try{proCandleSeries.update({time:last.time,open:last.open,high:last.high,low:las
 }
 function applyLiveQuoteToHeader(q){
 if(!q||!Number.isFinite(Number(q.price)))return;
+if(q.ticker&&state.ticker&&q.ticker!==state.ticker)return;
 const prevObj=state.liveQuote&&state.liveQuote.ticker===q.ticker?state.liveQuote:null;
 const prevPrice=prevObj?Number(prevObj.price):null;
 if(prevObj&&!q.quant&&prevObj.quant)q={...prevObj,...q,quant:prevObj.quant};
@@ -6211,7 +6225,7 @@ let cleanLoadToken=0;
 function readPersistedChart(key){
 const mem=_sharedChartCache.get(key);
 if(mem)return mem;
-const store=safeJson("sahm_chart_cache_v2",{});
+const store=safeJson("sahm_chart_cache_v3",{});
 const rec=store&&store[key];
 if(rec&&Array.isArray(rec.p)&&rec.p.length>=2){
 const pts=rec.p.map(x=>({ts:x[0],c:x[1],v:x[2]||0}));
@@ -6231,13 +6245,13 @@ _sharedChartCache.set(key,item);
 cleanSeriesCache.set(key,item);
 if(typeof pfStockHistCache!=="undefined")pfStockHistCache.set(key,item);
 try{
-const store=safeJson("sahm_chart_cache_v2",{});
+const store=safeJson("sahm_chart_cache_v3",{});
 store[key]={at:item.at,p:cleanPts.slice(-360).map(x=>[x.ts,Number(Number(x.c).toFixed(3)),x.v||0])};
 const keys=Object.keys(store);
 if(keys.length>16){
 keys.sort((a,b)=>(store[a]?.at||0)-(store[b]?.at||0)).slice(0,keys.length - 16).forEach(k=>delete store[k]);
 }
-localStorage.setItem("sahm_chart_cache_v2",JSON.stringify(store));
+localStorage.setItem("sahm_chart_cache_v3",JSON.stringify(store));
 }catch{}
 }
 function extractYahooPts(r){
@@ -6424,15 +6438,21 @@ last.c=liveP;
 }
 }
 }
-if(pKey==="1D"&&pts.length<15&&hadInstant&&cached?.pts?.length>=15){
-pts=cached.pts.map(x=>({...x}));
-}
-if(pts.length>=2)writePersistedChart(cacheKey,pts);
+if(pts.length>=2){
+if(state.ticker!==t||state.perfSelectedKey!==pKey)return;
+writePersistedChart(cacheKey,pts);
 state.cleanSeriesPoints=pts;
 state.cleanSeriesPeriod=pKey;
 drawCleanAreaChart(pts,null);
 updateCleanHeaderNumbers(null);
 updatePerfSimBox();
+}else if(!hadInstant){
+state.cleanSeriesPoints=pts;
+state.cleanSeriesPeriod=pKey;
+drawCleanAreaChart(pts,null);
+updateCleanHeaderNumbers(null);
+updatePerfSimBox();
+}
 }
 function bindCleanChartScrub(){
 const box=$("cleanCanvasBox");
@@ -6544,6 +6564,31 @@ $("perfUpdatedNote").textContent=state.marketIsOpen
 :`آخر تحديث ${tStr} • اسحب بإصبعك فوق المنحنى لمعرفة السعر في أي لحظة`;
 }
 }
+function indicesQuoteFromEntry(t,e){
+const points=Number(e&&e.points);
+if(!Number.isFinite(points)||points<=0)return null;
+const changeAbs=e.changeAbs!=null&&Number.isFinite(Number(e.changeAbs))?Number(e.changeAbs):null;
+const changePct=e.changePct!=null&&Number.isFinite(Number(e.changePct))?Number(e.changePct):0;
+return{ticker:t,price:points,changePct,changeAbs,prevClose:changeAbs!=null?Number((points-changeAbs).toFixed(2)):null,open:null,high:e.high!=null&&Number.isFinite(Number(e.high))?Number(e.high):null,low:e.low!=null&&Number.isFinite(Number(e.low))?Number(e.low):null,volume:null,high52w:null,low52w:null,source:"indices"};
+}
+async function fetchIndicesQuote(t){
+const hit=state.indicesData&&state.indicesData[t];
+if(hit&&Number(hit.points)>0&&(Date.now()-(state.indicesFetchedAt||0)<30000)){
+return indicesQuoteFromEntry(t,hit);
+}
+try{
+const ctrl=new AbortController();
+const tm=setTimeout(()=>ctrl.abort(),10000);
+const res=await fetch(`${WORKER_ORIGIN}/indices?t=${Date.now()}`,{signal:ctrl.signal});
+clearTimeout(tm);
+if(res.ok){
+const data=await res.json();
+const e=data&&data.indices&&data.indices[t];
+if(e)return indicesQuoteFromEntry(t,e);
+}
+}catch{}
+return null;
+}
 async function fetchLiveQuote(ticker,silent=false){
 const t=String(ticker||state.ticker).toUpperCase().trim();
 const is24h=(t==="GOLD"||t==="USDEGP");
@@ -6616,6 +6661,18 @@ return data;
 }
 }
 }catch{}
+if(INDICES_META[t]&&INDICES_META[t].isIndex&&t!=="GOLD"&&t!=="USDEGP"){
+try{
+const iq=await fetchIndicesQuote(t);
+if(iq&&iq.price!=null){
+_quoteCache.set(t,{data:iq,at:Date.now()});
+persistQuoteCacheSoon();
+if(state.ticker!==t)return iq;
+applyLiveQuoteToHeader(iq);
+return iq;
+}
+}catch{}
+}
 try{
 const yr=await fetchYahooChartRaw(t,"1m","1d");
 const meta=yr?.meta;
@@ -8989,8 +9046,9 @@ updatePfHeaderNumbers(null);
 }
 }
 setTimeout(()=>{
-if(state.activeTab==="home"&&state.ticker&&!readPersistedChart(`${state.ticker}_1D`)){
-fetchFastOneMinSession(state.ticker).then(pts=>{if(pts.length>=2)writePersistedChart(`${state.ticker}_1D`,pts);}).catch(()=>{});
+const _pfTicker=state.ticker;
+if(state.activeTab==="home"&&_pfTicker&&!readPersistedChart(`${_pfTicker}_1D`)){
+fetchFastOneMinSession(_pfTicker).then(pts=>{if(pts.length>=2)writePersistedChart(`${_pfTicker}_1D`,pts);}).catch(()=>{});
 }
 },1800);
 startLiveAutoRefresh();
