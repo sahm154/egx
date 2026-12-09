@@ -1,5 +1,5 @@
-// Sahm PWA Service Worker — Stale-While-Revalidate (فتح فوري من الكاش + تحديث في الخلفية)
-const CACHE_NAME = "sahm-pwa-shell-v4";
+// Sahm PWA Service Worker — الصفحة من الشبكة أولاً (نسخة حديثة دائماً) + كاش كاحتياط عند انقطاع النت
+const CACHE_NAME = "sahm-pwa-shell-v5";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -35,7 +35,27 @@ self.addEventListener("fetch", (event) => {
   const isShell = req.mode === "navigate" || url.pathname.endsWith("/") || url.pathname.endsWith("/index.html");
   const cacheKey = isShell ? "./index.html" : req;
 
-  // Stale-While-Revalidate: اعرض النسخة المحفوظة فوراً (فتح لحظي) وحدّث الكاش من الشبكة في الخلفية
+  if (isShell) {
+    // Network-First للصفحة نفسها: أحدث نسخة دائماً، والكاش احتياطي لو الشبكة وقعت
+    event.respondWith(
+      fetch(req, { cache: "no-cache" })
+        .then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(cacheKey, copy)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(async () => {
+          const cache = await caches.open(CACHE_NAME);
+          const cached = await cache.match(cacheKey);
+          return cached || Response.error();
+        })
+    );
+    return;
+  }
+
+  // باقي الملفات الثابتة: Stale-While-Revalidate
   event.respondWith(
     caches.open(CACHE_NAME).then(async (cache) => {
       const cached = await cache.match(cacheKey);
