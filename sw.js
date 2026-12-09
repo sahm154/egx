@@ -1,5 +1,5 @@
 // Sahm PWA Service Worker — فتح لحظي من الكاش + تحديث تلقائي فوري عند نزول نسخة جديدة
-const CACHE_NAME = "sahm-pwa-shell-v7";
+const CACHE_NAME = "sahm-pwa-shell-v8";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -19,7 +19,7 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME && k !== "sahm-logos-v1").map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -29,6 +29,19 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
 
   const url = new URL(req.url);
+  // شعارات الأسهم: كاش دائم على الجهاز (ثابتة لكل سهم) — تظهر لحظياً بعد أول تحميل
+  if (url.hostname === "s3-symbol-logo.tradingview.com") {
+    event.respondWith(
+      caches.open("sahm-logos-v1").then(async (cache) => {
+        const hit = await cache.match(req);
+        const net = fetch(req).then((res) => { if (res) cache.put(req, res.clone()).catch(() => {}); return res; }).catch(() => null);
+        if (hit) return hit;
+        const fresh = await net;
+        return fresh || Response.error();
+      })
+    );
+    return;
+  }
   // لا تتدخل أبداً في روابط خارجية (Firebase Auth / TradingView / Cloudflare Worker / Yahoo)
   if (url.origin !== self.location.origin) return;
 
