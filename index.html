@@ -869,6 +869,13 @@ return;
 }
 const provider=new firebase.auth.GoogleAuthProvider();
 provider.setCustomParameters({prompt:"select_account"});
+const gmIsMobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+if(gmIsMobile){
+try{try{sessionStorage.setItem("sahm_redirect_pending","1");}catch{}await fbAuth.signInWithRedirect(provider);}
+catch(e2){showGateError("تعذر تسجيل الدخول: "+(e2.message||e2));}
+if(btn)btn.disabled=false;
+return;
+}
 try{
 await fbAuth.signInWithPopup(provider);
 closeAccountModal();
@@ -9696,12 +9703,15 @@ if(!gmValidEgPhone(phoneRaw)){gmMsg("رقم الهاتف مش صحيح — لا�
 const btn=$("gmSendCodeBtn");btn.disabled=true;gmMsg("");
 try{
 if(!await gmEnsureFb()){gmMsg("تعذر تحميل خدمة الهاتف — حاول تاني.");return;}
-if(!gmRecap){gmRecap=new firebase.auth.RecaptchaVerifier("gmRecaptcha",{size:"invisible"});}
+try{if(gmRecap)gmRecap.clear();}catch(_){}
+gmRecap=null;
+const rcEl=$("gmRecaptcha");if(rcEl)rcEl.innerHTML="";
+gmRecap=new firebase.auth.RecaptchaVerifier("gmRecaptcha",{size:"invisible"});
 gmConfirmation=await fbAuth.signInWithPhoneNumber("+20"+gmEgPhone(phoneRaw),gmRecap);
 setSavedPhone("0"+gmEgPhone(phoneRaw));
 $("gmOtpRow").classList.remove("hidden");
 gmMsg("بعتنا كود التحقق في رسالة SMS — اكتبه هنا.",true);
-}catch(e){gmMsg(gmFbErr(e));try{gmRecap=null;}catch{}}
+}catch(e){gmMsg(gmFbErr(e));try{if(gmRecap)gmRecap.clear();}catch(_){}gmRecap=null;}
 finally{btn.disabled=false;}
 };
 if($("gmVerifyCodeBtn"))$("gmVerifyCodeBtn").onclick=async()=>{
