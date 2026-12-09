@@ -161,19 +161,6 @@ input,select,textarea{background:var(--bg-input);border:1px solid var(--border);
 .gate-google-btn svg{width:24px;height:24px;flex:none}
 </style>
 </head><body class="auth-locked"><script>
-window.__sahmErrs=[];
-window.addEventListener('error',function(e){if(!window.__sahmMainAlive&&window.__sahmErrs.length<3){window.__sahmErrs.push(String(e.message||'خطأ غير معروف'));}},true);
-window.__sahmWatchdog=setTimeout(function(){
-if(window.__sahmMainAlive)return;
-var el=document.getElementById('gateAuthError');
-var poll=setInterval(function(){
-if(window.__sahmMainAlive){clearInterval(poll);if(el){el.classList.remove('show');el.style.display='none';el.textContent='';}return;}
-},1000);
-setTimeout(function(){clearInterval(poll);},60000);
-try{document.body.classList.add('auth-locked');}catch(_){}
-if(el){el.textContent='التحميل بياخد وقت أطول من المعتاد على الاتصال ده… استنى ثواني وهيفتح، ولو فضلت الرسالة دي حدّث الصفحة.';el.classList.add('show');el.style.display='block';}
-},25000);
-</script><script>
 try {
 var _raw = localStorage.getItem("sahm_verified_session_v2");
 if (_raw) {
@@ -5398,7 +5385,7 @@ if($("hmCountMeta"))$("hmCountMeta").textContent=`عرض ${picked.length} سهم
 const DEFAULT_EG_SAGHA_RATIO=1.0185;
 let _egGoldAnchor=(()=>{
 const a=safeJson(LS.SAGHA_ANCHOR,null);
-if(a&&a.isSagha&&a.gram24>1000&&(Date.now()-(a.at||0)<172800000))return a;
+if(a&&a.isSagha&&a.gram24>1000&&(Date.now()-(a.at||0)<900000))return a;
 return null;
 })();
 let _egGoldAnchorInFlight=null;
@@ -6964,6 +6951,7 @@ document.addEventListener("visibilitychange",()=>{
 if(!document.hidden&&state.appBooted&&!document.body.classList.contains("auth-locked")){
 updateMarketStatus();
 runLiveRefreshCycle(false);
+_egGoldAnchorTriedAt=0;if(typeof fetchMacroRates==="function")fetchMacroRates(true);
 }
 });
 }
