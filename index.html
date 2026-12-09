@@ -5449,6 +5449,7 @@ gold:{...(state.macroRates?.gold||{}),gram24Egp:loc.gram24Egp,gram21Egp:loc.gram
 }
 }
 function fetchEgyptLocalGoldAnchor(rawSpot24,force=false){
+if(_egGoldAnchor&&_egGoldAnchor.src==="worker_sagha"&&(Date.now()-(_egGoldAnchor.at||0))<120000)return Promise.resolve(_egGoldAnchor);
 const ancAge=_egGoldAnchor?Date.now()-(_egGoldAnchor.at||0):Infinity;
 if(!force&&_egGoldAnchor&&_egGoldAnchor.isSagha&&ancAge<15000)return Promise.resolve(_egGoldAnchor);
 const retryWait=(_egGoldAnchor&&_egGoldAnchor.isSagha)?12000:5000;
@@ -5801,7 +5802,7 @@ const uP=Number(wr?.usdEgp?.price||0);
 const gOz=Number(wr?.gold?.usdOz||0);
 const g24W=Number(wr?.gold?.gram24Egp||0);
 const s24=(gOz>1000&&uP>15)?((gOz / 31.1034768)*uP):0;
-if(g24W>1000&&s24>1000&&g24W>s24*1.006&&(!_egGoldAnchor||!_egGoldAnchor.isSagha)){
+if(g24W>1000&&s24>1000&&g24W>s24*1.006){
 _egGoldAnchor={
 gram24:g24W,
 gram21:Math.round(g24W*(21 / 24)),
