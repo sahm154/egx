@@ -1082,6 +1082,7 @@ return `${g("year")}-${g("month")}-${g("day")}`;
 const WORKER_ORIGIN=FIXED_MCP_URL.replace(/\/mcp\/?$/,"");
 const _inflightYahoo=new Map();
 const _workerBadUntil=new Map();
+const _coarseRetryAt=new Map();
 async function fetchYahooChartRaw(ticker,interval,range,strict=false){
 const reqKey=`${ticker}|${interval}|${range}|${strict?1:0}`;
 if(_inflightYahoo.has(reqKey))return _inflightYahoo.get(reqKey);
@@ -1116,15 +1117,15 @@ _workerBadUntil.set(ticker,Date.now()+60000);
 if(workerResponded)return null;
 const ySym=getYahooSymbol(ticker);
 const target=`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(ySym)}?range=${encodeURIComponent(range)}&interval=${encodeURIComponent(interval)}`;
-const proxyUrls=[
-`https://api.allorigins.win/get?url=${encodeURIComponent(target)}`,
-`https://corsproxy.io/?url=${encodeURIComponent(target)}`,
-`https://api.allorigins.win/raw?url=${encodeURIComponent(target)}`
-];
+const _aoGet=`https://api.allorigins.win/get?url=${encodeURIComponent(target)}`;
+const _ct=`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(target)}`;
+const _aoRaw=`https://api.allorigins.win/raw?url=${encodeURIComponent(target)}`;
+const proxyUrls=interval==="1m"?[_ct,_aoGet,_aoRaw]:[_aoGet,_aoRaw,_ct];
+const routeMs=interval==="1m"?12000:25000;
 for(let pass=0;pass<2;pass++)for(const pUrl of proxyUrls){
 try{
 const ctrl=new AbortController();
-const t=setTimeout(()=>ctrl.abort(),15000);
+const t=setTimeout(()=>ctrl.abort(),routeMs);
 const res=await fetch(pUrl,{signal:ctrl.signal});
 clearTimeout(t);
 if(res.ok){
@@ -1257,13 +1258,13 @@ if(bars.length>=40)break;
 }
 }
 }else if(bars.length<20&&tf==="D"){
-for(const rg of ["1mo","6mo","1y"]){
+for(const rg of ["2mo","3mo","6mo"]){
 const hRes=await fetchYahooChartRaw(ticker,"60m",rg);
 const hBars=hRes?parseYahooBars(hRes,true,false):[];
 if(hBars.length>=10){
 const dAgg=aggregateClientBars(hBars,"day");
 if(dAgg.length>bars.length)bars=dAgg;
-if(bars.length>=60)break;
+if(bars.length>=50)break;
 }
 }
 }
@@ -6271,23 +6272,26 @@ const rec=store&&store[key];
 if(rec&&Array.isArray(rec.p)&&rec.p.length>=2){
 const pts=rec.p.map(x=>({ts:x[0],c:x[1],v:x[2]||0}));
 const item={pts,at:rec.at||0};
+if(rec.ttl)item.ttl=rec.ttl;
 _sharedChartCache.set(key,item);
 return item;
 }
 return null;
 }
-function writePersistedChart(key,pts){
+function writePersistedChart(key,pts,ttlMs){
 if(!Array.isArray(pts)||pts.length<2)return;
 const is1D=key.endsWith("_1D");
 if(is1D&&pts.length<15)return;
 const cleanPts=pts.map(x=>({ts:x.ts,c:x.c,v:x.v||0}));
 const item={pts:cleanPts,at:Date.now()};
+if(ttlMs)item.ttl=ttlMs;
 _sharedChartCache.set(key,item);
 cleanSeriesCache.set(key,item);
 if(typeof pfStockHistCache!=="undefined")pfStockHistCache.set(key,item);
 try{
 const store=safeJson("sahm_chart_cache_v3",{});
 store[key]={at:item.at,p:cleanPts.slice(-360).map(x=>[x.ts,Number(Number(x.c).toFixed(3)),x.v||0])};
+if(ttlMs)store[key].ttl=ttlMs;
 const keys=Object.keys(store);
 if(keys.length>16){
 keys.sort((a,b)=>(store[a]?.at||0)-(store[b]?.at||0)).slice(0,keys.length - 16).forEach(k=>delete store[k]);
@@ -6332,20 +6336,24 @@ return out.length>=2?out:[];
 }
 async function fetchFastOneMinSession(ticker){
 const t=String(ticker||"").toUpperCase().trim();
-let pts=[];
-const tryPair=async(iv,rg)=>{
-const r=await fetchYahooChartRaw(t,iv,rg,true);
-const g=filterAndResampleOneMin(extractYahooPts(r));
-if(g.length>pts.length)pts=g;
+const getPts=async(iv,rg)=>filterAndResampleOneMin(extractYahooPts(await fetchYahooChartRaw(t,iv,rg,true)));
+let pts=await getPts("1m","1d");
+if(pts.length<15){
+const alt=await getPts("1m","5d");
+if(alt.length>pts.length)pts=alt;
+}
+if(pts.length>=15)return pts;/* genuine 1m session: a coarser-but-longer series must never displace it */
+let best=pts;
+const tryCoarse=async(iv,rg)=>{
+const g=await getPts(iv,rg);
+if(g.length>best.length)best=g;
 };
-await tryPair("1m","1d");
-if(pts.length<15)await tryPair("1m","5d");
-if(pts.length<12)await tryPair("2m","5d");
-if(pts.length<10)await tryPair("5m","5d");
-if(pts.length<6)await tryPair("15m","5d");
-if(pts.length<4)await tryPair("60m","5d");
-if(pts.length<15)return[];/* sparse session (<15 pts): let caller fallbacks (quote anchors / daily bars) render instead of a compressed blip */
-return pts;
+await tryCoarse("2m","5d");
+if(best.length<12)await tryCoarse("5m","5d");
+if(best.length<10)await tryCoarse("15m","5d");
+if(best.length<6)await tryCoarse("60m","5d");
+if(best.length<15)return[];/* sparse session (<15 pts): let caller fallbacks (quote anchors / daily bars) render instead of a compressed blip */
+return best;
 }
 async function loadCleanChartPeriod(ticker,periodKey,force=false){
 const t=String(ticker||state.ticker).toUpperCase().trim();
@@ -6356,7 +6364,8 @@ document.querySelectorAll("#cleanTfRow .clean-tf-btn").forEach(btn=>{
 btn.classList.toggle("active",btn.dataset.cleanTf===pKey);
 });
 const cached=readPersistedChart(cacheKey);
-const cleanTtl=state.marketIsOpen?45000:600000;
+const cleanTtlBase=state.marketIsOpen?45000:600000;
+const cleanTtl=cached&&cached.ttl?Math.min(cleanTtlBase,cached.ttl):cleanTtlBase;
 let hadInstant=false;
 const cacheIsDense=(pKey!=="1D"||cached?.pts?.length>=15);
 if(cached&&cached.pts.length>=2&&cacheIsDense){
@@ -6491,12 +6500,26 @@ last.c=liveP;
 }
 if(pts.length>=2){
 if(state.ticker!==t||state.perfSelectedKey!==pKey)return;
-writePersistedChart(cacheKey,pts);
+let coarse1D=false;
+if(pKey==="1D"&&pts.length>=3){
+const _gaps=[];
+for(let _gi=1;_gi<pts.length;_gi++)_gaps.push(pts[_gi].ts-pts[_gi-1].ts);
+_gaps.sort((a,b)=>a-b);
+coarse1D=_gaps[Math.floor(_gaps.length/2)]>90;
+}
+writePersistedChart(cacheKey,pts,coarse1D?60000:undefined);
 state.cleanSeriesPoints=pts;
 state.cleanSeriesPeriod=pKey;
 drawCleanAreaChart(pts,null);
 updateCleanHeaderNumbers(null);
 updatePerfSimBox();
+if(coarse1D){
+const _nowR=Date.now();
+if(_nowR-(_coarseRetryAt.get(cacheKey)||0)>90000){
+_coarseRetryAt.set(cacheKey,_nowR);
+setTimeout(()=>{if(state.ticker===t&&state.perfSelectedKey==="1D")loadCleanChartPeriod(t,"1D",true);},3500);
+}
+}
 }else if(!hadInstant){
 state.cleanSeriesPoints=pts;
 state.cleanSeriesPeriod=pKey;
