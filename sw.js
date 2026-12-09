@@ -1,5 +1,5 @@
 // Sahm PWA Service Worker — Stale-While-Revalidate (فتح فوري من الكاش + تحديث في الخلفية)
-const CACHE_NAME = "sahm-pwa-shell-v3";
+const CACHE_NAME = "sahm-pwa-shell-v4";
 const APP_SHELL = [
   "./",
   "./index.html",

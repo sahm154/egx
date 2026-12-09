@@ -151,6 +151,15 @@ input,select,textarea{background:var(--bg-input);border:1px solid var(--border);
 #gmGoogleBtn{border:1px solid var(--border-strong)}
 </style>
 </head><body class="auth-locked"><script>
+window.__sahmErrs=[];
+window.addEventListener('error',function(e){if(!window.__sahmMainAlive&&window.__sahmErrs.length<3){window.__sahmErrs.push(String(e.message||'خطأ غير معروف'));}},true);
+window.__sahmWatchdog=setTimeout(function(){
+if(window.__sahmMainAlive)return;
+try{document.body.classList.add('auth-locked');}catch(_){}
+var el=document.getElementById('gateAuthError');
+if(el){el.textContent='تعذر تشغيل الموقع على هذا المتصفح: '+(window.__sahmErrs[0]||'توقف التحميل قبل الاكتمال')+' — صوّر الرسالة دي وابعتها للدعم.';el.classList.add('show');el.style.display='block';}
+},9000);
+</script><script>
 try {
 var _raw = localStorage.getItem("sahm_verified_session_v2");
 if (_raw) {
@@ -1800,7 +1809,7 @@ for(const rl of rawLines){
 const clean=stripLineComment(rl),trimmed=clean.trim();
 if(!trimmed)continue;
 const ind=clean.match(/^[\t ]*/)[0].replace(/\t/g,"    ").length;
-const prevCont=/(?:(?:\band|\bor)\b|[?:+\-*/,]|:=|==|!=|<=|>=|(?<![!<>=])=(?![=>]))\s*$/.test(curBuf);
+const prevCont=/(?:(?:\band|\bor)\b|[?:+\-*/,]|:=|==|!=|<=|>=|(?:^|[^!<>=])=(?![=>]))\s*$/.test(curBuf);
 const curCont=/^(?:(?:and|or)\b|[?:+\-*/,\)\]])/.test(trimmed);
 const wrapped=curBuf&&ind>curIndent&&!isBlockHeader(curBuf)&&!/^(?:var|varip|int|float|bool|string|color|line|label|box|table|method|export)\s+/.test(trimmed)&&!/^[a-zA-Z_]\w*\s*(?::?=)(?!=)/.test(trimmed)&&!/^\[/.test(trimmed);
 if(curBuf&&(pD>0||bD>0||curCont||prevCont||wrapped)){
@@ -10047,5 +10056,7 @@ document.querySelectorAll(".quick-chip").forEach(c=>c.onclick=()=>handleSendChat
 $("clearChatBtn").onclick=()=>ensureAiChatReadyForCurrentStock(true);
 updateAuthUI();
 });
+
+window.__sahmMainAlive=1;
 </script></body>
 </html>
