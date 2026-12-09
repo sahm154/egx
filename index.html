@@ -483,6 +483,7 @@ if($("activeLiveDot"))$("activeLiveDot").classList.toggle("live",isOpen);
 let cloudSaveTimer=null;
 async function writeCloudNow(){
 if(!state.user||state.user.isCached||!fbDb)return;
+try{const ow3=localStorage.getItem("sahm_data_owner_v1");if(ow3&&ow3!==state.user.uid){[LS.FAVS,LS.FAVS_UPDATED_AT,LS.PORTFOLIO,LS.PF_UPDATED_AT,LS.INDICATORS,LS.IND_UPDATED_AT,LS.CUSTOM,LS.PRO_SCRIPTS,LS.PRO_ACTIVE,LS.RADAR_LOG,LS.RADAR_PINNED,LS.UPDATED_AT].forEach(k=>{try{localStorage.removeItem(k);}catch{}});localStorage.removeItem("sahm_pf_chart_v2");localStorage.removeItem("sahm_user_phone_v1");localStorage.setItem("sahm_data_owner_v1",state.user.uid);return;}}catch{}
 try{
 const payload={
 displayName:state.user.displayName||"",
@@ -9574,6 +9575,14 @@ fbAuth.getRedirectResult().catch(err=>{
 try{sessionStorage.removeItem("sahm_redirect_pending");}catch{}
 if(err&&err.code)showGateError("تعذر إكمال تسجيل الدخول: " + err.message);
 });
+function wipePrivateLocalData(){
+try{
+[LS.FAVS,LS.FAVS_UPDATED_AT,LS.PORTFOLIO,LS.PF_UPDATED_AT,LS.INDICATORS,LS.IND_UPDATED_AT,LS.CUSTOM,LS.PRO_SCRIPTS,LS.PRO_ACTIVE,LS.RADAR_LOG,LS.RADAR_PINNED,LS.UPDATED_AT].forEach(k=>{try{localStorage.removeItem(k);}catch{}});
+localStorage.removeItem("sahm_pf_chart_v2");
+localStorage.removeItem("sahm_user_phone_v1");
+}catch{}
+try{state.favs=[];state.hasLocalFavs=false;state.favsUpdatedAt=0;state.portfolio=[];state.pfUpdatedAt=0;state.indicators=[];state.customStocks=[];state.radarLog=[];state.radarPinned=[];state.localUpdatedAt=0;state.indUpdatedAt=0;}catch{}
+}
 fbAuth.onAuthStateChanged(u=>{
 authResolved=true;
 clearTimeout(authFallbackTimer);
@@ -9582,6 +9591,17 @@ const isValidGoogleUser=!!(u&&u.uid&&(u.email||(Array.isArray(u.providerData)&&u
 state.user=isValidGoogleUser?u:null;
 updateAuthUI();
 if(state.user){
+try{
+const OWNER_KEY="sahm_data_owner_v1";
+const prevOwner=localStorage.getItem(OWNER_KEY);
+if(prevOwner&&prevOwner!==state.user.uid){
+wipePrivateLocalData();
+localStorage.setItem(OWNER_KEY,state.user.uid);
+location.reload();
+return;
+}
+if(!prevOwner)localStorage.setItem(OWNER_KEY,state.user.uid);
+}catch{}
 try{
 localStorage.setItem(LS.AUTH_HINT,state.user.uid);
 localStorage.setItem(LS.VERIFIED_SESSION,JSON.stringify({
@@ -9599,6 +9619,10 @@ if(!state.chatHistory.length&&$("chatBox")?.children.length<=1)ensureAiChatReady
 setTimeout(()=>{loadUserFromCloud(state.user);},0);
 }else{
 state.appBooted=false;
+try{
+const ow2=localStorage.getItem("sahm_data_owner_v1");
+if(ow2){wipePrivateLocalData();localStorage.removeItem("sahm_data_owner_v1");location.reload();return;}
+}catch{}
 try{
 localStorage.removeItem(LS.AUTH_HINT);
 localStorage.removeItem(LS.VERIFIED_SESSION);
@@ -9679,11 +9703,17 @@ finally{btn.disabled=false;}
 if($("gmForgotBtn"))$("gmForgotBtn").onclick=async()=>{
 const email=($("gmLoginEmail").value||"").trim();
 if(!email){gmMsg("اكتب بريدك الإلكتروني فوق الأول وبعدين اضغط نسيت كلمة المرور.");return;}
+const nowMs=Date.now();let untilMs=0;try{untilMs=Number(sessionStorage.getItem("sahm_reset_until")||0);}catch{}
+if(untilMs>nowMs){gmMsg("طلبت لينك تغيير من شوية — استنى "+Math.ceil((untilMs-nowMs)/1000)+" ثانية قبل ما تطلب تاني، وراجع بريدك.");return;}
+if($("gmForgotBtn").dataset.busy)return;
+$("gmForgotBtn").dataset.busy="1";
 try{
 if(!await gmEnsureFb()){gmMsg("تعذر تحميل الخدمة — حاول تاني.");return;}
 await fbAuth.sendPasswordResetEmail(email);
-gmMsg("بعتنا لك لينك تغيير كلمة المرور على بريدك — راجع صندوق الوارد.",true);
+try{sessionStorage.setItem("sahm_reset_until",String(Date.now()+60000));}catch{}
+gmMsg("بعتنا لك لينك تغيير كلمة المرور على بريدك — راجع صندوق الوارد. تقدر تطلب تاني بعد دقيقة.",true);
 }catch(e){gmMsg(gmFbErr(e));}
+finally{delete $("gmForgotBtn").dataset.busy;}
 };
 if($("gmRegisterBtn"))$("gmRegisterBtn").onclick=async()=>{
 const name=($("gmRegName").value||"").trim(),phoneRaw=$("gmRegPhone").value||"",email=($("gmRegEmail").value||"").trim(),pass=$("gmRegPass").value||"";
