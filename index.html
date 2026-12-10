@@ -848,14 +848,15 @@ return false;
 async function signInWithGoogle(){
 showGateError("");
 const btn=$("gateGoogleSignInBtn");
-if(btn)btn.disabled=true;
+const btnHtml=btn?btn.innerHTML:"";
+if(btn){btn.disabled=true;btn.innerHTML="جاري فتح تسجيل الدخول…";}
 if(!fbAuth){
 const ld=$("gateLoadingBox");
 if(ld)ld.classList.add("show");
 const ok=await ensureFirebaseReady();
 if(ld)ld.classList.remove("show");
 if(!ok||!fbAuth){
-if(btn)btn.disabled=false;
+if(btn){btn.disabled=false;btn.innerHTML=btnHtml;}
 showGateError("تعذر تحميل خدمة Google الآن، تأكد من اتصال الإنترنت ثم أعد المحاولة.");
 return;
 }
@@ -869,11 +870,13 @@ closeAccountModal();
 if(err.code==="auth/popup-blocked"||err.code==="auth/operation-not-supported-in-this-environment"){
 try{try{sessionStorage.setItem("sahm_redirect_pending","1");}catch{}await fbAuth.signInWithRedirect(provider);}
 catch(e2){showGateError("تعذر تسجيل الدخول: " +(e2.message||e2));}
-}else if(err.code!=="auth/popup-closed-by-user"&&err.code!=="auth/cancelled-popup-request"){
+}else if(err.code==="auth/popup-closed-by-user"||err.code==="auth/cancelled-popup-request"){
+showGateError("اتقفلت نافذة تسجيل الدخول قبل ما تكمل، دوس الزر تاني واختار حسابك من غير ما تقفل النافذة.");
+}else{
 showGateError(err.code==="auth/network-request-failed"?"تعذر الاتصال بالإنترنت، تأكد من اتصالك ثم حاول مرة أخرى.":"تعذر تسجيل الدخول بحساب Google، حاول مرة أخرى.");
 }
 }finally{
-if(btn)btn.disabled=false;
+if(btn){btn.disabled=false;btn.innerHTML=btnHtml;}
 }
 }
 function openAccountModal(){
