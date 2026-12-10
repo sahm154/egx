@@ -162,7 +162,7 @@ try {
 var _raw = localStorage.getItem("sahm_verified_session_v2");
 if (_raw) {
 var _s = JSON.parse(_raw);
-if (_s && typeof _s.uid === "string" && _s.uid.length >= 10 && typeof _s.at === "number" && (Date.now() - _s.at) < 2592000000 && ((typeof _s.email === "string" && _s.email.indexOf("@") > 0) || (typeof _s.phone === "string" && _s.phone.length > 6))) {
+if (_s && typeof _s.uid === "string" && _s.uid.length >= 10 && ((typeof _s.email === "string" && _s.email.indexOf("@") > 0) || (typeof _s.phone === "string" && _s.phone.length > 6))) {
 document.body.classList.remove("auth-locked");
 } else {
 localStorage.removeItem("sahm_verified_session_v2");
@@ -9680,7 +9680,7 @@ try{
 const raw=localStorage.getItem(LS.VERIFIED_SESSION);
 if(!raw)return null;
 const s=JSON.parse(raw);
-if(s&&typeof s.uid==="string"&&s.uid.length>=10&&typeof s.email==="string"&&s.email.includes("@")&&typeof s.at==="number"&&(Date.now()-s.at)<2592000000)return s;
+if(s&&typeof s.uid==="string"&&s.uid.length>=10&&typeof s.email==="string"&&s.email.includes("@"))return s;
 localStorage.removeItem(LS.VERIFIED_SESSION);
 }catch{}
 return null;
