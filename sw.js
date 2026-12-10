@@ -1,17 +1,16 @@
 // Sahm PWA Service Worker — فتح لحظي من الكاش + تحديث تلقائي فوري عند نزول نسخة جديدة
-const CACHE_NAME = "sahm-pwa-shell-v13";
+const CACHE_NAME = "sahm-pwa-shell-v14";
+const LOGO_CACHE = "sahm-logos-v2";
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./manifest.json",
-  "./icon-512.png"
+  "./manifest.json"
 ];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(APP_SHELL))
-      .catch(() => {})
+      .then((cache) => Promise.all(APP_SHELL.map((u) => cache.add(u).catch(() => {}))))
       .then(() => self.skipWaiting())
   );
 });
@@ -19,7 +18,9 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME && k !== "sahm-logos-v1").map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys
+        .filter((k) => (k.startsWith("sahm-pwa-shell-") && k !== CACHE_NAME) || (k.startsWith("sahm-logos-") && k !== LOGO_CACHE))
+        .map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -29,12 +30,21 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
 
   const url = new URL(req.url);
-  // شعارات الأسهم: كاش دائم على الجهاز (ثابتة لكل سهم) — تظهر لحظياً بعد أول تحميل
+  // شعارات الأسهم: كاش على الجهاز — تظهر لحظياً بعد أول تحميل (نجاح فقط + حد أقصى للعدد)
   if (url.hostname === "s3-symbol-logo.tradingview.com") {
     event.respondWith(
-      caches.open("sahm-logos-v1").then(async (cache) => {
+      caches.open(LOGO_CACHE).then(async (cache) => {
         const hit = await cache.match(req);
-        const net = fetch(req).then((res) => { if (res) cache.put(req, res.clone()).catch(() => {}); return res; }).catch(() => null);
+        const net = fetch(req).then(async (res) => {
+          if (res && (res.ok || res.type === "opaque")) {
+            try {
+              await cache.put(req, res.clone());
+              const keys = await cache.keys();
+              if (keys.length > 400) await Promise.all(keys.slice(0, keys.length - 400).map((k) => cache.delete(k)));
+            } catch (e) {}
+          }
+          return res;
+        }).catch(() => null);
         if (hit) return hit;
         const fresh = await net;
         return fresh || Response.error();
@@ -45,8 +55,13 @@ self.addEventListener("fetch", (event) => {
   // لا تتدخل أبداً في روابط خارجية (Firebase Auth / TradingView / Cloudflare Worker / Yahoo)
   if (url.origin !== self.location.origin) return;
 
-  const isShell = req.mode === "navigate" || url.pathname.endsWith("/") || url.pathname.endsWith("/index.html");
-  const cacheKey = isShell ? "./index.html" : req;
+  // فقط ملفات التطبيق نفسها تُخزَّن؛ أي مسار آخر على نفس النطاق يمر للشبكة مباشرة
+  const scopePath = new URL(self.registration.scope).pathname;
+  const rel = url.pathname.startsWith(scopePath) ? url.pathname.slice(scopePath.length) : null;
+  const isShell = req.mode === "navigate" || rel === "" || rel === "index.html";
+  const isManifest = rel === "manifest.json";
+  if (!isShell && !isManifest) return;
+  const cacheKey = isShell ? "./index.html" : "./manifest.json";
 
   event.respondWith(
     caches.open(CACHE_NAME).then(async (cache) => {
