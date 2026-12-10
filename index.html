@@ -90,7 +90,7 @@ input,select,textarea{background:var(--bg-input);border:1px solid var(--border);
 .gm-soc:active{transform:scale(.97)}
 .gm-soc svg{width:17px;height:17px;flex:none}
 .gm-row-links{display:flex;justify-content:space-between;align-items:center;gap:8px}
-#gmPhoneView.hidden,#gmFormView.hidden{display:none}
+#gmFormView.hidden{display:none}
 </style>
 <style id="sahm-v28-style">
 .movers-rotator{overflow:hidden}
@@ -130,8 +130,6 @@ input,select,textarea{background:var(--bg-input);border:1px solid var(--border);
 .gm-eye svg{width:19px;height:19px}
 .gm-primary{height:50px;border-radius:14px;font-size:15.5px;box-shadow:0 8px 22px rgba(16,185,129,.22)}
 .gm-soc{height:48px;border-radius:14px}
-#gmGoogleBtn{background:#ffffff;color:#1c2422;border-color:transparent}
-#gmAppleBtn{background:var(--text);color:var(--bg);border-color:transparent}
 .gate-google-btn{box-shadow:0 10px 24px rgba(0,0,0,.22)}
 .gate-error{border-radius:12px}
 </style>
@@ -152,7 +150,6 @@ input,select,textarea{background:var(--bg-input);border:1px solid var(--border);
 .gm-soc-wide{width:100%;margin-top:7px}
 </style>
 <style id="sahm-v34-style">
-#gmGoogleBtn{border:1px solid var(--border-strong)}
 </style>
 <style id="sahm-v37-style">
 .gm-social{grid-template-columns:1fr}
@@ -4952,56 +4949,6 @@ setLogoSlot($("activeStockLogoSlot"),state.ticker,"lg");
 }
 if(addedStock||updatedLogo)renderStockList();
 }
-function renderCompactMoverItems(containerId,rawList){
-const el=$(containerId);
-if(!el)return;
-const items=(Array.isArray(rawList)?rawList:[]).filter(x=>isValidEgxTicker(x?.ticker)).slice(0,10);
-if(!items.length){
-el.innerHTML=`<div class="movers-empty">لا توجد بيانات حالياً</div>`;
-return;
-}
-const existing=new Map();
-el.querySelectorAll(".mover-compact-row[data-mover-ticker]").forEach(n=>existing.set(n.dataset.moverTicker,n));
-const frag=document.createDocumentFragment();
-items.forEach(item=>{
-const info=STOCK_MAP[item.ticker];
-const displayName=info?info.name:item.name;
-const chg=Number(item.change||0);
-const cls=chg>0?"up":chg<0?"down":"flat";
-const sign=chg>0?"+":"";
-const row=existing.get(item.ticker);
-if(row){
-const pEl=row.querySelector(".mover-price-num");
-const cEl=row.querySelector(".mover-chg");
-const spEl=row.querySelector(".mini-spark-slot");
-if(pEl)pEl.textContent=formatEgpPrice(item.price);
-if(cEl){cEl.className=`mover-chg ${cls}`;cEl.textContent=`${Math.abs(chg).toFixed(2)}%${chg>0?" ▲":chg<0?" ▼":""}`;}
-if(spEl&&spEl.dataset.dir!==cls){
-spEl.dataset.dir=cls;
-spEl.innerHTML=buildMiniSparklineHtml(chg,item.ticker,"xs");
-}
-frag.appendChild(row);
-}else{
-const tmp=document.createElement("div");
-tmp.innerHTML=`
-<div class="mover-compact-row" data-mover-ticker="${item.ticker}">
-<div class="mover-c-top">
-${buildStockLogoHtml(item.ticker,"sm",item.logoid)}
-<div class="mover-c-info">
-<span class="mover-c-code">${item.ticker}</span>
-<div class="mover-c-name" dir="auto">${displayName}</div>
-</div>
-</div>
-<div class="mover-c-bottom">
-<span class="mover-price" dir="ltr"><span class="egp-tag">EGP</span><span class="mover-price-num">${formatEgpPrice(item.price)}</span></span>
-<span class="mover-chg ${cls}" dir="ltr">${Math.abs(chg).toFixed(2)}%${chg>0?" ▲":chg<0?" ▼":""}</span>
-</div>
-</div>`;
-frag.appendChild(tmp.firstElementChild);
-}
-});
-el.replaceChildren(frag);
-}
 function renderActiveMoverItems(rawList,containerId){
 const el=$(containerId||"activeMoversList");
 if(!el)return;
@@ -7024,7 +6971,7 @@ const div=document.createElement("div");
 div.className=`msg ${role}`;
 const avatar=role==="ai"?"AI":(state.user?.displayName?state.user.displayName.split(" ")[0]:"أنت");
 const safe=String(text||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/\*\*(.*?)\*\*/g,"<strong>$1</strong>");
-div.innerHTML=`<div class="msg-avatar">${avatar}</div><div class="msg-bubble">${safe}</div>`;
+div.innerHTML=`<div class="msg-avatar">${avatar.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}</div><div class="msg-bubble">${safe}</div>`;
 box.appendChild(div);box.scrollTop=box.scrollHeight;
 return div;
 }
@@ -9393,41 +9340,6 @@ selectStock(row.dataset.scrTicker,true,true,true);
 };
 if($("navBackBtn"))$("navBackBtn").onclick=()=>goBackOneStep(false);
 window.addEventListener("popstate",()=>{goBackOneStep(true);});
-(function initSwipeBackGesture(){
-let sx=0,sy=0,activeEdge=null;
-const pill=$("swipeBackPill");
-document.addEventListener("touchstart",e=>{
-if(e.touches.length!==1)return;
-if(document.body.classList.contains("auth-locked"))return;
-const t=e.touches[0];
-if(e.target.closest(".chart-wrap, .pro-main-pane, .clean-canvas-box, .hm-stage, .indicators-bar, .pro-scripts-bar, .quick-prompts"))return;
-const w=window.innerWidth;
-if(t.clientX<=28)activeEdge="left";
-else if(t.clientX>=w - 28)activeEdge="right";
-else activeEdge=null;
-if(activeEdge){sx=t.clientX;sy=t.clientY;}
-},{passive:true});
-document.addEventListener("touchmove",e=>{
-if(!activeEdge||e.touches.length!==1)return;
-const t=e.touches[0];
-const dx=activeEdge==="left"?(t.clientX - sx):(sx - t.clientX);
-const dy=Math.abs(t.clientY - sy);
-if(dy>55){activeEdge=null;pill?.classList.remove("active");return;}
-if(dx>28&&pill){
-pill.classList.toggle("from-left",activeEdge==="left");
-pill.classList.add("active");
-}
-},{passive:true});
-document.addEventListener("touchend",e=>{
-if(!activeEdge)return;
-const t=e.changedTouches[0];
-const dx=activeEdge==="left"?(t.clientX - sx):(sx - t.clientX);
-const dy=Math.abs(t.clientY - sy);
-activeEdge=null;
-pill?.classList.remove("active");
-if(dx>=65&&dy<=60)goBackOneStep(false);
-},{passive:true});
-})();
 if($("menuPortfolioBtn"))$("menuPortfolioBtn").onclick=()=>{if(!requireAuthForAction())return;closeMoreMenu();switchTab("portfolio",true);};
 if($("pfRefreshPricesBtn"))$("pfRefreshPricesBtn").onclick=async()=>{
 const b=$("pfRefreshPricesBtn");
@@ -9694,28 +9606,6 @@ if(fbAuth)return true;
 const ok=await ensureFirebaseReady();
 return !!(ok&&fbAuth);
 }
-function gmShowPane(which){
-[["gmTabLogin","gmPaneLogin"],["gmTabRegister","gmPaneRegister"],["gmTabPhone","gmPanePhone"]].forEach(([t,p])=>{
-const on=p==="gmPane"+which;
-if($(t))$(t).classList.toggle("on",on);
-if($(p))$(p).classList.toggle("hidden",!on);
-});
-gmMsg("");
-}
-if($("gmTabLogin"))$("gmTabLogin").onclick=()=>gmShowPane("Login");
-if($("gmTabRegister"))$("gmTabRegister").onclick=()=>gmShowPane("Register");
-if($("gmTabPhone"))$("gmTabPhone").onclick=()=>gmShowPane("Phone");
-if($("gmLoginBtn"))$("gmLoginBtn").onclick=async()=>{
-const email=($("gmLoginEmail").value||"").trim(),pass=$("gmLoginPass").value||"";
-if(!email||!pass){gmMsg("اكتب البريد الإلكتروني وكلمة المرور.");return;}
-const btn=$("gmLoginBtn");btn.disabled=true;gmMsg("");
-try{
-if(!await gmEnsureFb()){gmMsg("تعذر تحميل خدمة تسجيل الدخول — تأكد من الإنترنت وحاول تاني.");return;}
-await fbAuth.signInWithEmailAndPassword(email,pass);
-gmMsg("أهلاً بيك! جاري فتح حسابك...",true);
-}catch(e){gmMsg(gmFbErr(e));}
-finally{btn.disabled=false;}
-};
 if($("gmForgotBtn"))$("gmForgotBtn").onclick=async()=>{
 const email=($("gmLoginEmail").value||"").trim();
 if(!email){gmMsg("اكتب بريدك الإلكتروني فوق الأول وبعدين اضغط نسيت كلمة المرور.");return;}
@@ -9731,52 +9621,6 @@ gmMsg("بعتنا لك لينك تغيير كلمة المرور على بريد
 }catch(e){gmMsg(gmFbErr(e));}
 finally{delete $("gmForgotBtn").dataset.busy;}
 };
-if($("gmRegisterBtn"))$("gmRegisterBtn").onclick=async()=>{
-const name=($("gmRegName").value||"").trim(),phoneRaw=$("gmRegPhone").value||"",email=($("gmRegEmail").value||"").trim(),pass=$("gmRegPass").value||"";
-if(name.length<2){gmMsg("اكتب اسمك بالكامل.");return;}
-if(phoneRaw&&!gmValidEgPhone(phoneRaw)){gmMsg("رقم الهاتف مش صحيح — لازم رقم مصري بصيغة 01xxxxxxxxx.");return;}
-if(!email||email.indexOf("@")<1){gmMsg("اكتب بريد إلكتروني صحيح.");return;}
-if(pass.length<6){gmMsg("كلمة المرور لازم 6 أحرف على الأقل.");return;}
-const btn=$("gmRegisterBtn");btn.disabled=true;gmMsg("");
-try{
-if(!await gmEnsureFb()){gmMsg("تعذر تحميل خدمة التسجيل — تأكد من الإنترنت وحاول تاني.");return;}
-const cred=await fbAuth.createUserWithEmailAndPassword(email,pass);
-try{await cred.user.updateProfile({displayName:name});}catch{}
-if(phoneRaw)setSavedPhone("0"+gmEgPhone(phoneRaw));
-try{syncUserToCloud(true);}catch{}
-gmMsg("اتعمل حسابك بنجاح! أهلاً بيك في سهم.",true);
-}catch(e){gmMsg(gmFbErr(e));}
-finally{btn.disabled=false;}
-};
-let gmConfirmation=null,gmRecap=null;
-if($("gmSendCodeBtn"))$("gmSendCodeBtn").onclick=async()=>{
-const phoneRaw=$("gmPhoneNum").value||"";
-if(phoneRaw&&!gmValidEgPhone(phoneRaw)){gmMsg("رقم الهاتف مش صحيح — لازم رقم مصري بصيغة 01xxxxxxxxx.");return;}
-const btn=$("gmSendCodeBtn");btn.disabled=true;gmMsg("");
-try{
-if(!await gmEnsureFb()){gmMsg("تعذر تحميل خدمة الهاتف — حاول تاني.");return;}
-try{if(gmRecap)gmRecap.clear();}catch(_){}
-gmRecap=null;
-const rcEl=$("gmRecaptcha");if(rcEl)rcEl.innerHTML="";
-gmRecap=new firebase.auth.RecaptchaVerifier("gmRecaptcha",{size:"invisible"});
-gmConfirmation=await fbAuth.signInWithPhoneNumber("+20"+gmEgPhone(phoneRaw),gmRecap);
-if(phoneRaw)setSavedPhone("0"+gmEgPhone(phoneRaw));
-$("gmOtpRow").classList.remove("hidden");
-gmMsg("بعتنا كود التحقق في رسالة SMS — اكتبه هنا.",true);
-}catch(e){gmMsg(gmFbErr(e));try{if(gmRecap)gmRecap.clear();}catch(_){}gmRecap=null;}
-finally{btn.disabled=false;}
-};
-if($("gmVerifyCodeBtn"))$("gmVerifyCodeBtn").onclick=async()=>{
-const code=gmNormDigits($("gmOtpCode").value||"").replace(/\D/g,"");
-if(!gmConfirmation){gmMsg("اطلب كود التحقق الأول.");return;}
-if(code.length<6){gmMsg("اكتب الكود المكوّن من 6 أرقام.");return;}
-const btn=$("gmVerifyCodeBtn");btn.disabled=true;gmMsg("");
-try{
-await gmConfirmation.confirm(code);
-gmMsg("تم التحقق! جاري فتح حسابك...",true);
-}catch(e){gmMsg(gmFbErr(e));}
-finally{btn.disabled=false;}
-};
 function mvShow(i){
 document.querySelectorAll(".mv-tab").forEach(b=>b.classList.toggle("on",+b.dataset.mv===i));
 document.querySelectorAll(".mv-panel").forEach((p,j)=>p.classList.toggle("on",j===i));
@@ -9789,7 +9633,6 @@ function gmSetMode(m){
 gmMode=m;
 const reg=m==="register";
 if($("gmNameWrap"))$("gmNameWrap").style.display=reg?"":"none";
-if($("gmPhoneWrap"))$("gmPhoneWrap").style.display=reg?"":"none";
 if($("gmSubmitBtn"))$("gmSubmitBtn").textContent=reg?"إنشاء الحساب":"دخول";
 if($("gmModeBtn"))$("gmModeBtn").textContent=reg?"عندك حساب؟ سجل الدخول":"إنشاء حساب جديد";
 if($("gmForgotBtn"))$("gmForgotBtn").style.display=reg?"none":"";
@@ -9829,36 +9672,6 @@ gmMsg("اتعمل حسابك بنجاح! أهلاً بيك في سهم.",true);
 finally{btn.disabled=false;}
 }
 };
-function gmShowPhone(show){
-if($("gmFormView"))$("gmFormView").classList.toggle("hidden",show);
-if($("gmPhoneView"))$("gmPhoneView").classList.toggle("hidden",!show);
-if(show){
-if($("gmCardTitle"))$("gmCardTitle").textContent="الدخول برقم الهاتف";
-if($("gmCardSub"))$("gmCardSub").textContent="هنبعت لك كود تحقق في رسالة SMS";
-gmMsg("");
-}else{gmSetMode(gmMode);}
-}
-if($("gmPhoneBtn"))$("gmPhoneBtn").onclick=()=>gmShowPhone(true);
-if($("gmBackBtn"))$("gmBackBtn").onclick=()=>gmShowPhone(false);
-if($("gmGoogleBtn"))$("gmGoogleBtn").onclick=()=>signInWithGoogle();
-async function signInWithApple(){
-gmMsg("");
-try{
-if(!await gmEnsureFb()){gmMsg("تعذر تحميل خدمة Apple — تأكد من الإنترنت وحاول تاني.");return;}
-const provider=new firebase.auth.OAuthProvider("apple.com");
-provider.addScope("email");
-provider.addScope("name");
-try{await fbAuth.signInWithPopup(provider);}
-catch(err){
-if(err.code==="auth/popup-blocked"||err.code==="auth/operation-not-supported-in-this-environment"){
-try{await fbAuth.signInWithRedirect(provider);}catch(e2){gmMsg(gmFbErr(e2));}
-}else if(err.code!=="auth/popup-closed-by-user"&&err.code!=="auth/cancelled-popup-request"){
-gmMsg(gmFbErr(err));
-}
-}
-}catch(e){gmMsg(gmFbErr(e));}
-}
-if($("gmAppleBtn"))$("gmAppleBtn").onclick=signInWithApple;
 gmSetMode("login");
 
 const GM_EYE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
