@@ -4451,7 +4451,7 @@ vertLines:{color:isDark?"rgba(255,255,255,0.03)":"rgba(28,36,34,0.05)"},
 horzLines:{color:isDark?"rgba(255,255,255,0.05)":"rgba(28,36,34,0.07)"}
 },
 rightPriceScale:{borderColor:isDark?"rgba(255,255,255,0.08)":"rgba(28,36,34,0.12)",scaleMargins:{top:0.12,bottom:0.12}},
-timeScale:{visible:false,rightOffset:6,barSpacing:7,minBarSpacing:2,maxBarSpacing:22},
+timeScale:{visible:false,rightOffset:2,barSpacing:7,minBarSpacing:2,maxBarSpacing:22},
 handleScroll:{mouseWheel:true,pressedMouseMove:true,horzTouchDrag:true,vertTouchDrag:false},
 handleScale:{axisPressedMouseMove:true,mouseWheel:true,pinch:true}
 });
@@ -4646,7 +4646,7 @@ height:container.clientHeight||420,
 layout:{
 background:{type:"solid",color:isDark?"#101010":"#ffffff"},
 textColor:isDark?"#a8a8a8":"#55605c",
-fontFamily:"'Cairo', system-ui, sans-serif"
+fontFamily:"'Cairo', system-ui, sans-serif",fontSize:window.innerWidth<640?10:11
 },
 grid:{
 vertLines:{color:isDark?"rgba(255,255,255,0.04)":"rgba(28,36,34,0.06)"},
@@ -9911,8 +9911,10 @@ switchTab(btn.dataset.tabTarget,true);
 $("brandHomeBtn").onclick=()=>switchTab("home",true);
 
 /* Vela-style AI chart drawing */
-let aiDrawSeries=[],aiDrawLines=[],aiDrawBusy=false;
-function aiDrawClear(){aiDrawSeries.forEach(x=>{try{proChart.removeSeries(x)}catch{}});aiDrawSeries=[];aiDrawLines.forEach(x=>{try{proCandleSeries.removePriceLine(x)}catch{}});aiDrawLines=[];}
+let aiDrawSeries=[],aiDrawLines=[],aiDrawBusy=false,aiDrawFit=null;
+function aiDrawClear(){aiDrawSeries.forEach(x=>{try{proChart.removeSeries(x)}catch{}});aiDrawSeries=[];aiDrawLines.forEach(x=>{try{proCandleSeries.removePriceLine(x)}catch{}});aiDrawLines=[];const hadFit=!!aiDrawFit;aiDrawFit=null;if(hadFit&&proChart){try{proChart.applyOptions({layout:{fontSize:window.innerWidth<640?10:11}});proChart.priceScale("right").applyOptions({autoScale:true,scaleMargins:{top:0.14,bottom:0.22}});applyProDefaultZoom();}catch{}}}
+function aiMergedLines(lv,last){const raw=[[lv.target,"هدف","#22c55e",100,2],[lv.stop,"وقف","#ef4444",95,2],[lv.entryHigh,"دخول ↑","#a78bfa",80,1],[lv.entryLow,"دخول ↓","#a78bfa",80,1],[lv.resistance,"مقاومة","#f43f5e",70,1],[lv.support,"دعم","#10b981",70,1],[lv.buyLiquidity,"سيولة +","#f59e0b",60,1],[lv.sellLiquidity,"سيولة −","#38bdf8",60,1]].filter(x=>Number.isFinite(x[0])).sort((a,b)=>a[0]-b[0]);const span=Math.max(...raw.map(x=>x[0]))-Math.min(...raw.map(x=>x[0]));const tol=Math.max(last*0.0035,span*0.022);const groups=[];for(const x of raw){const g=groups[groups.length-1];if(g&&Math.abs(x[0]-g.price)<=tol){g.items.push(x);g.price=g.items.reduce((a,y)=>a+y[0],0)/g.items.length;}else groups.push({price:x[0],items:[x]});}return groups.map(g=>{const items=[...g.items].sort((a,b)=>b[3]-a[3]);const titles=[...new Set(items.map(x=>x[1]))].slice(0,2);return[items[0][0],titles.join("/"),items[0][2],items[0][4]];}).sort((a,b)=>{const p=t=>t.includes("هدف")?0:t.includes("وقف")?1:t.includes("دخول")?2:3;return p(a[1])-p(b[1]);});}
+function aiFitChart(){if(!aiDrawFit||!proChart||!currentProBars.length||aiDrawFit.ticker!==state.ticker)return;resizeProCharts();const mobile=window.innerWidth<640;try{proChart.applyOptions({layout:{fontSize:mobile?10:11}});proChart.priceScale("right").applyOptions({autoScale:true,scaleMargins:{top:0.07,bottom:0.14}});const n=currentProBars.length,visible=mobile?42:75;proChart.timeScale().setVisibleLogicalRange({from:Math.max(-2,n-visible),to:n-1+aiDrawFit.pathSteps+2});}catch{}}
 function aiLocalLevels(bars){const b=bars.slice(-90),last=b[b.length-1].close;const highs=b.map(x=>x.high).sort((a,c)=>c-a),lows=b.map(x=>x.low).sort((a,c)=>a-c);const atr=b.slice(-14).reduce((a,x)=>a+(x.high-x.low),0)/Math.min(14,b.length)||last*.02;const res=highs.find(x=>x>last*1.005)||last+atr*2;const sup=[...lows].reverse().find(x=>x<last*.995)||last-atr*2;return{support:sup,resistance:res,buyLiquidity:res,sellLiquidity:sup,entryLow:last-atr*.35,entryHigh:last+atr*.35,target:Math.max(res,last+atr*2.2),stop:Math.min(sup,last-atr*1.4),summary:"حساب محلي من شموع الشارت (الدعم والمقاومة ومتوسط المدى)."};}
 function aiValidLevels(o,last){if(!o)return null;const k=["support","resistance","buyLiquidity","sellLiquidity","entryLow","entryHigh","target","stop"];const r={summary:String(o.summary||"").slice(0,300)};for(const x of k){const v=Number(o[x]);if(!Number.isFinite(v)||v<last*.45||v>last*1.8)return null;r[x]=v;}if(r.entryLow>r.entryHigh)[r.entryLow,r.entryHigh]=[r.entryHigh,r.entryLow];return r;}
 async function aiDrawRun(){if(aiDrawBusy)return;aiDrawBusy=true;const st=$("aiDrawStatus"),btn=$("aiDrawBtn");btn.disabled=true;
@@ -9925,16 +9927,20 @@ const prompt=`طلب المستخدم: ${req}\nالسهم ${state.ticker} آخر
 const data=await callSahmCloudAi(prompt,[]);const txt=String(data.reply||"");const m=txt.match(/\{[\s\S]*\}/);const parsed=m?aiValidLevels(JSON.parse(m[0]),last):null;if(parsed){lv=parsed;source="الذكاء الاصطناعي";}}catch(e){/* fallback local */}
 aiDrawClear();st.className="ai-draw-status";st.textContent="برسم على الشارت دلوقتي...";
 const stage=$("proChartStage");let cur=document.getElementById("aiDrawCursor");if(!cur){cur=document.createElement("div");cur.id="aiDrawCursor";cur.className="ai-cursor";cur.innerHTML='<svg viewBox="0 0 24 24" fill="#10b981" stroke="#fff"><path d="M4 2l16 9-7 2-3 7z"/></svg>';stage.appendChild(cur);}cur.style.display="block";
-const lines=[[lv.resistance,"مقاومة","#f43f5e"],[lv.support,"دعم","#10b981"],[lv.buyLiquidity,"سيولة شرائية","#f59e0b"],[lv.sellLiquidity,"سيولة بيعية","#38bdf8"],[lv.entryHigh,"منطقة دخول","#a78bfa"],[lv.entryLow,"منطقة دخول","#a78bfa"],[lv.target,"هدف","#22c55e"],[lv.stop,"وقف خسارة","#ef4444"]];
-for(const[price,title,color]of lines){try{const y=proCandleSeries.priceToCoordinate(price);if(y!=null){cur.style.top=(y+40)+"px";cur.style.insetInlineStart="18%";}}catch{}aiDrawLines.push(proCandleSeries.createPriceLine({price,color,lineWidth:title==="هدف"||title==="وقف خسارة"?2:1,lineStyle:2,axisLabelVisible:true,title:`${title} ${price.toFixed(2)}`}));await new Promise(r=>setTimeout(r,260));}
-/* future path */
 const t0=bars[bars.length-1].time,t1=bars[bars.length-2]?.time;let step=86400,isNum=typeof t0==="number";
 if(isNum&&typeof t1==="number")step=Math.max(60,t0-t1);else if(!isNum&&t1)step=Math.max(86400,(Date.parse(t0)-Date.parse(t1))/1000||86400);
 const ft=i=>isNum?t0+step*i:new Date(Date.parse(t0)+step*i*1000).toISOString().slice(0,10);
-const mid=(lv.entryLow+lv.entryHigh)/2,pts=[{time:t0,value:last},{time:ft(3),value:mid},{time:ft(7),value:(mid+lv.target)/2},{time:ft(12),value:lv.target}];
-const path=proChart.addLineSeries({color:"#f59e0b",lineWidth:2,lineStyle:2,priceLineVisible:false,lastValueVisible:true,title:"مسار متوقع"});aiDrawSeries.push(path);
-for(let i=1;i<=24;i++){const seg=Math.min(2,Math.floor(i/8)),f=(i-seg*8)/8;const a=pts[seg],b=pts[seg+1];const time=isNum?Math.round(a.time+(b.time-a.time)*f):ft(Math.round(seg*4+f*4));try{path.update({time,value:a.value+(b.value-a.value)*f});}catch{}await new Promise(r=>setTimeout(r,45));}
-try{proChart.timeScale().scrollToRealTime();}catch{}
+const pathSteps=8,allPrices=[last,lv.support,lv.resistance,lv.buyLiquidity,lv.sellLiquidity,lv.entryLow,lv.entryHigh,lv.target,lv.stop];
+const lo=Math.min(...allPrices),hi=Math.max(...allPrices),pad=Math.max((hi-lo)*0.04,last*0.004);
+const rangeSeries=proChart.addLineSeries({color:"rgba(0,0,0,0)",lineWidth:1,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false});aiDrawSeries.push(rangeSeries);
+rangeSeries.setData([{time:t0,value:lo-pad},{time:ft(1),value:hi+pad}]);
+aiDrawFit={pathSteps,ticker:state.ticker};aiFitChart();await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,60)));aiFitChart();
+const lines=aiMergedLines(lv,last);
+for(const[price,title,color,width]of lines){try{const y=proCandleSeries.priceToCoordinate(price);if(y!=null){cur.style.top=(y+40)+"px";cur.style.insetInlineStart="18%";}}catch{}aiDrawLines.push(proCandleSeries.createPriceLine({price,color,lineWidth:width,lineStyle:2,axisLabelVisible:true,title}));await new Promise(r=>setTimeout(r,260));}
+const mid=(lv.entryLow+lv.entryHigh)/2,pts=[{step:0,value:last},{step:2,value:mid},{step:5,value:(mid+lv.target)/2},{step:pathSteps,value:lv.target}];
+const path=proChart.addLineSeries({color:"#f59e0b",lineWidth:2,lineStyle:2,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false});aiDrawSeries.push(path);
+for(let i=1;i<=24;i++){const seg=Math.min(2,Math.floor(i/8)),f=(i-seg*8)/8;const a=pts[seg],b=pts[seg+1];try{path.update({time:ft(Math.round(a.step+(b.step-a.step)*f)),value:a.value+(b.value-a.value)*f});}catch{}await new Promise(r=>setTimeout(r,45));}
+aiFitChart();
 const rr=Math.abs(lv.target-mid)/Math.max(.0001,Math.abs(mid-lv.stop));
 cur.style.display="none";st.textContent=`اترسّم (${source}): دخول ${lv.entryLow.toFixed(2)}–${lv.entryHigh.toFixed(2)} | هدف ${lv.target.toFixed(2)} | وقف ${lv.stop.toFixed(2)} | عائد/مخاطرة ${rr.toFixed(2)}\n${lv.summary||""} فكرة تحليلية مش توصية.`;
 }catch(e){st.textContent="تعذر الرسم: "+(e?.message||e);}finally{aiDrawBusy=false;btn.disabled=false;}}
@@ -10098,16 +10104,16 @@ savedScrollY=window.scrollY||0;
 document.documentElement.classList.add("focus-locked");document.body.classList.add("focus-mode");
 window.scrollTo(0,0);
 resizeProCharts();
-requestAnimationFrame(resizeProCharts);
-setTimeout(resizeProCharts,180);
+requestAnimationFrame(()=>{resizeProCharts();aiFitChart();});
+setTimeout(()=>{resizeProCharts();aiFitChart();},180);
 };
 const exitFocus=()=>{
 document.documentElement.classList.remove("focus-locked");document.body.classList.remove("focus-mode");
 if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
 window.scrollTo(0,savedScrollY);
 resizeProCharts();
-requestAnimationFrame(resizeProCharts);
-setTimeout(resizeProCharts,180);
+requestAnimationFrame(()=>{resizeProCharts();aiFitChart();});
+setTimeout(()=>{resizeProCharts();aiFitChart();},180);
 };
 $("enterFocusBtn").onclick=enterFocus;
 $("exitFocusBtn").onclick=exitFocus;
@@ -10120,13 +10126,13 @@ else document.exitFullscreen?.().catch(()=>{});
 };
 $("proZoomInBtn").onclick=()=>zoomProChart(0.7);
 $("proZoomOutBtn").onclick=()=>zoomProChart(1.4);
-$("proZoomResetBtn").onclick=()=>applyProDefaultZoom();
-$("proZoomAllBtn").onclick=()=>{if(proChart)proChart.timeScale().fitContent();};
+$("proZoomResetBtn").onclick=()=>aiDrawFit?aiFitChart():applyProDefaultZoom();
+$("proZoomAllBtn").onclick=()=>{if(aiDrawFit)aiFitChart();else if(proChart)proChart.timeScale().fitContent();};
 let _resizeTimer=null;
 window.addEventListener("resize",()=>{
 clearTimeout(_resizeTimer);
 _resizeTimer=setTimeout(()=>{
-resizeProCharts();
+resizeProCharts();aiFitChart();
 if(state.activeTab==="home"){
 const st=$("egxHeatmapStage");
 const cw=st?Math.round(st.clientWidth||0):0;
@@ -10134,7 +10140,7 @@ if(document.body.classList.contains("hm-fullscreen")||(cw>0&&cw!==_hmLastW))rend
 }
 },150);
 });
-window.addEventListener("orientationchange",()=>setTimeout(()=>{resizeProCharts();if(state.activeTab==="home")renderEgxHeatmap(true);},220));
+window.addEventListener("orientationchange",()=>setTimeout(()=>{resizeProCharts();aiFitChart();if(state.activeTab==="home")renderEgxHeatmap(true);},220));
 document.addEventListener("keydown",e=>{
 if(e.key==="Escape"){setHeatmapFullscreen(false,false);exitFocus();closeDrawer();closeMoreMenu();closeQuickSearch();closeAccountModal();closeMcpModal();closeHalalModal();closeScreenerModal();closePwaModal();}
 });
