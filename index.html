@@ -192,6 +192,13 @@ const STOCKS=RAW_STOCKS.map(([ticker,name,en,sector,groups,shariah])=>({
 ticker,name,en,sector,groups:groups.split(","),shariah
 }));
 const STOCK_MAP=Object.fromEntries(STOCKS.map(s=>[s.ticker,s]));
+const INDEX_SETS={
+EGX30:new Set("CCAP HRHO ORAS TMGH PHDC GBCO ORHD ETEL SKPC AMOC MFPC ISPH FWRY BTFH ABUK COMI EFID VLMRA EGAL HELI EMFD RAYA ADIB EFIH RMDA MCQE JUFO CLHO EAST ALCN VLMR".split(" ")),
+EGX70:new Set("SCEM ARAB MPCO MPCI NIPH MTIE AIFI SVCE ARCC ZMID LCSW AMER MCRO POUL EXPA SDTI EGTS NCCW AIHC OIH ASPI MBSC SWDY PHAR ICFC MPRC SIPC BONY ASCM KABO GOUR ORWE ATQA ZEOT UEGC AMIA ETRS EGCH OCDI IEEC HDBK AIDC OFH ATLC MASR ACTF ELEC ISMA PRCL COSG ISMQ GPIM TAQA MOED DAPH DSCW CSAG PRDC VALU ELKA CNFN UNIP IDRE ENGC ELSH MEPA EHDR OBRI GDWA CIEB".split(" ")),
+SHARIAH:new Set("ORAS MPCO TMGH PHDC MTIE ORHD ETEL SKPC AMOC ISPH ARCC LCSW EFID IFAP EGAL ICFC ADIB EFIH GOUR ORWE ATQA ETRS OCDI RMDA MCQE MASR JUFO CLHO SAUD ACGC FAIT EGAS RACC FAITA".split(" "))
+};
+INDEX_SETS.EGX100=new Set([...INDEX_SETS.EGX30,...INDEX_SETS.EGX70]);
+
 const FIXED_MCP_URL="https://egx-mcp.boodyessam1542004.workers.dev/mcp";
 const LS={
 FAVS:"egx_term_favs_v3",CUSTOM:"egx_term_custom_v3",
@@ -1116,15 +1123,14 @@ if(info.yahooSymbol)return info.yahooSymbol;
 return info.ticker==="EGX30"?"^CASE30":`${info.ticker}.CA`;
 }
 function buildIndexBadgesHtml(info,compact=false){
-const groups=Array.isArray(info.groups)?info.groups:[];
 const pad=compact?'style="font-size:9.5px;padding:1px 5px;"':'';
 const out=[];
 if(!info.isIndex){
-if(groups.includes("EGX30"))out.push(`<span class="badge badge-egx30" ${pad}>EGX 30</span>`);
-if(groups.includes("EGX70"))out.push(`<span class="badge badge-egx70" ${pad}>EGX 70</span>`);
-if(groups.includes("EGX100"))out.push(`<span class="badge badge-egx100" ${pad}>EGX 100</span>`);
+if(INDEX_SETS.EGX30.has(info.ticker))out.push(`<span class="badge badge-egx30" ${pad}>EGX 30</span>`);
+if(INDEX_SETS.EGX70.has(info.ticker))out.push(`<span class="badge badge-egx70" ${pad}>EGX 70</span>`);
+if(INDEX_SETS.EGX100.has(info.ticker))out.push(`<span class="badge badge-egx100" ${pad}>EGX 100</span>`);
 }
-if(info.shariah||groups.includes("SHARIAH")){
+if(info.shariah){
 out.push(`<span class="badge badge-shariah" ${pad}>شريعة</span>`);
 }
 return out.join("");
@@ -4935,10 +4941,7 @@ const qNorm=normalizeAr(qRaw);
 const allStocks=[...STOCKS];
 Object.values(state.customStocks).forEach(cs=>{if(!STOCK_MAP[cs.ticker])allStocks.unshift(cs);});
 const filtered=allStocks.filter(s=>{
-if(state.filter==="EGX30"&&!s.groups.includes("EGX30"))return false;
-if(state.filter==="EGX70"&&!s.groups.includes("EGX70"))return false;
-if(state.filter==="EGX100"&&!s.groups.includes("EGX100"))return false;
-if(state.filter==="SHARIAH"&&!s.shariah)return false;
+if(INDEX_SETS[state.filter]&&!INDEX_SETS[state.filter].has(s.ticker))return false;
 if(state.filter==="FAV"&&!state.favs.includes(s.ticker))return false;
 if(!qNorm)return true;
 return s.ticker.toLowerCase().includes(qNorm)||normalizeAr(s.name).includes(qNorm)||
@@ -5473,11 +5476,6 @@ ry +=rowH;rh -=rowH;
 }
 return rects;
 }
-const HM_INDEX_SETS={
-EGX30:new Set("CCAP HRHO ORAS TMGH PHDC GBCO ORHD ETEL SKPC AMOC MFPC ISPH FWRY BTFH ABUK COMI EFID VLMRA EGAL HELI EMFD RAYA ADIB EFIH RMDA MCQE JUFO CLHO EAST ALCN VLMR".split(" ")),
-EGX70:new Set("SCEM ARAB MPCO MPCI NIPH MTIE AIFI SVCE ARCC ZMID LCSW AMER MCRO POUL EXPA SDTI EGTS NCCW AIHC OIH ASPI MBSC SWDY PHAR ICFC MPRC SIPC BONY ASCM KABO GOUR ORWE ATQA ZEOT UEGC AMIA ETRS EGCH OCDI IEEC HDBK AIDC OFH ATLC MASR ACTF ELEC ISMA PRCL COSG ISMQ GPIM TAQA MOED DAPH DSCW CSAG PRDC VALU ELKA CNFN UNIP IDRE ENGC ELSH MEPA EHDR OBRI GDWA CIEB".split(" ")),
-SHARIAH:new Set("ORAS MPCO TMGH PHDC MTIE ORHD ETEL SKPC AMOC ISPH ARCC LCSW EFID IFAP EGAL ICFC ADIB EFIH GOUR ORWE ATQA ETRS OCDI RMDA MCQE MASR JUFO CLHO SAUD ACGC FAIT EGAS RACC FAITA".split(" "))
-};
 state.hmFilter="ALL";
 state.hmSizeBy="turnover";
 let hmLastSig="";
@@ -5528,7 +5526,7 @@ return Array.from(m.values());
 })();
 pool=pool.filter(r=>{
 if(!isValidEgxTicker(r.t))return false;
-const set=HM_INDEX_SETS[state.hmFilter];
+const set=INDEX_SETS[state.hmFilter];
 return!set||set.has(r.t);
 });
 const isFs=document.body.classList.contains("hm-fullscreen");
