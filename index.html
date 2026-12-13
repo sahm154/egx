@@ -4314,7 +4314,7 @@ return{data,seriesColor:lastFinalCol};
 };
 for(const sc of scriptsToRun){
 if(!String(sc.code||"").trim())continue;
-const animateThis=!!animateId&&sc.id===animateId&&!drawReduced;
+const animateThis=animateId==="auto_sr"&&sc.id==="auto_sr"&&!drawReduced;
 const api=createScriptAPI(currentProBars);
 try{
 const isForceJs=(sc.builtin&&sc.lang==="js")||/^\s*\/\/\s*@sahm-js\b/m.test(sc.code);
