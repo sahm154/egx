@@ -1,5 +1,5 @@
 // Sahm PWA Service Worker — فتح لحظي من الكاش + تحديث تلقائي فوري عند نزول نسخة جديدة
-const CACHE_NAME = "sahm-pwa-shell-v21";
+const CACHE_NAME = "sahm-pwa-shell-v22";
 const LOGO_CACHE = "sahm-logos-v2";
 const APP_SHELL = [
   "./",
