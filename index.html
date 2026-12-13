@@ -1566,6 +1566,28 @@ const out={bars,fallbackDaily,actualTfLabel,isIntraday:cfg.intraday&&!fallbackDa
 if(bars.length>=5)ohlcCache.set(cacheKey,out);
 return out;
 }
+// One canonical S/R algorithm for auto S/R and AI drawing (verified on real candles):
+// swing highs/lows (3 bars each side, last 180 bars), clustered at real pivot prices,
+// levels accepted beyond by 3+ closes are broken and dropped, nearest two strong levels per side.
+function srLevels(bars){
+const b=bars.slice(-180),last=b[b.length-1].close;
+let trSum=0,trN=0;for(let i=Math.max(1,b.length-14);i<b.length;i++){trSum+=Math.max(b[i].high-b[i].low,Math.abs(b[i].high-b[i-1].close),Math.abs(b[i].low-b[i-1].close));trN++;}
+const atr=(trN?trSum/trN:0)||last*.02,tol=Math.max(last*.0035,atr*.25),offset=bars.length-b.length;
+const swingHighs=[],swingLows=[];
+for(let i=3;i<b.length-3;i++){
+if(b[i].high>Math.max(b[i-1].high,b[i-2].high,b[i-3].high)&&b[i].high>=Math.max(b[i+1].high,b[i+2].high,b[i+3].high))swingHighs.push({time:b[i].time,price:b[i].high,idx:offset+i,bi:i});
+if(b[i].low<Math.min(b[i-1].low,b[i-2].low,b[i-3].low)&&b[i].low<=Math.min(b[i+1].low,b[i+2].low,b[i+3].low))swingLows.push({time:b[i].time,price:b[i].low,idx:offset+i,bi:i});
+}
+const cluster=(pts,dir)=>{const out=[];for(const pt of [...pts].sort((a,c)=>a.price-c.price)){const c=out[out.length-1];if(c&&pt.price-c[c.length-1].price<=tol)c.push(pt);else out.push([pt]);}
+return out.map(c=>{const prices=c.map(x=>x.price),med=prices[dir>0?Math.floor((prices.length-1)/2):Math.floor(prices.length/2)];
+const price=prices.reduce((best,x)=>Math.abs(x-med)<Math.abs(best-med)?x:best,prices[0]);
+const lastTouch=Math.max(...c.map(x=>x.bi));
+const beyond=b.slice(lastTouch+1).filter(x=>dir>0?x.close>price:x.close<price).length;
+return{price,touches:c.length,beyond};}).filter(x=>x.beyond<3);};
+const pick=(levels,dir)=>{const cand=levels.filter(x=>dir>0?x.price>=last+atr*.3&&x.price<=last+atr*4:x.price<=last-atr*.3&&x.price>=last-atr*4).sort((a,c)=>Math.abs(a.price-last)-Math.abs(c.price-last)),out=[];
+for(const x of cand){if(out.every(y=>Math.abs(x.price-y.price)>=atr*.7))out.push(x);if(out.length===2)break;}return out.map(x=>x.price);};
+return{resistance:pick(cluster(swingHighs,1),1),support:pick(cluster(swingLows,-1),-1),atr,swingHighs,swingLows};
+}
 function createScriptAPI(bars){
 const len=bars.length;
 const open=bars.map(b=>b.open);
@@ -9887,28 +9909,6 @@ return[top[0],names,top[2],Math.max(...items.map(x=>x[3]))];
 }
 function aiPlaceLabels(){if(!proCandleSeries||!aiDrawLabels.length)return;const pane=document.querySelector(".pro-main-pane"),h=pane?pane.clientHeight:0;if(!h)return;const items=aiDrawLabels.map(x=>({...x,y:proCandleSeries.priceToCoordinate(x.price)})).filter(x=>x.y!=null&&x.y>-30&&x.y<h+30).sort((a,b)=>a.y-b.y);const sig=h+"|"+items.map(x=>x.price+":"+Math.round(x.y)).join(",");if(sig===aiLabelSig)return;aiLabelSig=sig;aiDrawLabels.forEach(x=>x.el.style.display="none");const gap=items.length>1?Math.max(15,Math.min(19,Math.floor((h-20)/(items.length-1)))):19;for(let i=0;i<items.length;i++)items[i].y=Math.max(10,i?items[i-1].y+gap:10,items[i].y);for(let i=items.length-1;i>=0;i--)items[i].y=Math.min(h-10,i<items.length-1?items[i+1].y-gap:h-10,items[i].y);for(const x of items){x.el.style.top=x.y+"px";x.el.style.display="block";}}
 function aiLabelLoop(){if(!aiDrawLabels.length)return;aiPlaceLabels();requestAnimationFrame(aiLabelLoop);}
-// One canonical S/R algorithm for auto S/R and AI drawing (verified on real candles):
-// swing highs/lows (3 bars each side, last 180 bars), clustered at real pivot prices,
-// levels accepted beyond by 3+ closes are broken and dropped, nearest two strong levels per side.
-function srLevels(bars){
-const b=bars.slice(-180),last=b[b.length-1].close;
-let trSum=0,trN=0;for(let i=Math.max(1,b.length-14);i<b.length;i++){trSum+=Math.max(b[i].high-b[i].low,Math.abs(b[i].high-b[i-1].close),Math.abs(b[i].low-b[i-1].close));trN++;}
-const atr=(trN?trSum/trN:0)||last*.02,tol=Math.max(last*.0035,atr*.25),offset=bars.length-b.length;
-const swingHighs=[],swingLows=[];
-for(let i=3;i<b.length-3;i++){
-if(b[i].high>Math.max(b[i-1].high,b[i-2].high,b[i-3].high)&&b[i].high>=Math.max(b[i+1].high,b[i+2].high,b[i+3].high))swingHighs.push({time:b[i].time,price:b[i].high,idx:offset+i,bi:i});
-if(b[i].low<Math.min(b[i-1].low,b[i-2].low,b[i-3].low)&&b[i].low<=Math.min(b[i+1].low,b[i+2].low,b[i+3].low))swingLows.push({time:b[i].time,price:b[i].low,idx:offset+i,bi:i});
-}
-const cluster=(pts,dir)=>{const out=[];for(const pt of [...pts].sort((a,c)=>a.price-c.price)){const c=out[out.length-1];if(c&&pt.price-c[c.length-1].price<=tol)c.push(pt);else out.push([pt]);}
-return out.map(c=>{const prices=c.map(x=>x.price),med=prices[dir>0?Math.floor((prices.length-1)/2):Math.floor(prices.length/2)];
-const price=prices.reduce((best,x)=>Math.abs(x-med)<Math.abs(best-med)?x:best,prices[0]);
-const lastTouch=Math.max(...c.map(x=>x.bi));
-const beyond=b.slice(lastTouch+1).filter(x=>dir>0?x.close>price:x.close<price).length;
-return{price,touches:c.length,beyond};}).filter(x=>x.beyond<3);};
-const pick=(levels,dir)=>{const cand=levels.filter(x=>dir>0?x.price>=last+atr*.3&&x.price<=last+atr*4:x.price<=last-atr*.3&&x.price>=last-atr*4).sort((a,c)=>Math.abs(a.price-last)-Math.abs(c.price-last)),out=[];
-for(const x of cand){if(out.every(y=>Math.abs(x.price-y.price)>=atr*.7))out.push(x);if(out.length===2)break;}return out.map(x=>x.price);};
-return{resistance:pick(cluster(swingHighs,1),1),support:pick(cluster(swingLows,-1),-1),atr,swingHighs,swingLows};
-}
 function aiLocalLevels(bars){
 const b=bars.slice(-180),last=b[b.length-1].close,sr=srLevels(bars),atr=sr.atr,tol=Math.max(last*.0035,atr*.25);
 const swingHighs=sr.swingHighs,swingLows=sr.swingLows;
