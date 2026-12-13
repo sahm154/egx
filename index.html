@@ -5473,6 +5473,11 @@ ry +=rowH;rh -=rowH;
 }
 return rects;
 }
+const HM_INDEX_SETS={
+EGX30:new Set("CCAP HRHO ORAS TMGH PHDC GBCO ORHD ETEL SKPC AMOC MFPC ISPH FWRY BTFH ABUK COMI EFID VLMRA EGAL HELI EMFD RAYA ADIB EFIH RMDA MCQE JUFO CLHO EAST ALCN VLMR".split(" ")),
+EGX70:new Set("SCEM ARAB MPCO MPCI NIPH MTIE AIFI SVCE ARCC ZMID LCSW AMER MCRO POUL EXPA SDTI EGTS NCCW AIHC OIH ASPI MBSC SWDY PHAR ICFC MPRC SIPC BONY ASCM KABO GOUR ORWE ATQA ZEOT UEGC AMIA ETRS EGCH OCDI IEEC HDBK AIDC OFH ATLC MASR ACTF ELEC ISMA PRCL COSG ISMQ GPIM TAQA MOED DAPH DSCW CSAG PRDC VALU ELKA CNFN UNIP IDRE ENGC ELSH MEPA EHDR OBRI GDWA CIEB".split(" ")),
+SHARIAH:new Set("ORAS MPCO TMGH PHDC MTIE ORHD ETEL SKPC AMOC ISPH ARCC LCSW EFID IFAP EGAL ICFC ADIB EFIH GOUR ORWE ATQA ETRS OCDI RMDA MCQE MASR JUFO CLHO SAUD ACGC FAIT EGAS RACC FAITA".split(" "))
+};
 state.hmFilter="ALL";
 state.hmSizeBy="turnover";
 let hmLastSig="";
@@ -5523,11 +5528,8 @@ return Array.from(m.values());
 })();
 pool=pool.filter(r=>{
 if(!isValidEgxTicker(r.t))return false;
-const info=STOCK_MAP[r.t];
-if(state.hmFilter==="EGX30")return!!(info&&info.groups.includes("EGX30"));
-if(state.hmFilter==="EGX70")return!!(info&&info.groups.includes("EGX70"));
-if(state.hmFilter==="SHARIAH")return!!(info&&info.shariah);
-return true;
+const set=HM_INDEX_SETS[state.hmFilter];
+return!set||set.has(r.t);
 });
 const isFs=document.body.classList.contains("hm-fullscreen");
 const limit=state.hmFilter==="ALL"?(isFs?95:55):70;
@@ -5539,7 +5541,7 @@ return Math.max(50000,Number(r.tv||50000));
 const picked=[...pool]
 .sort((a,b)=>getWeight(b)- getWeight(a))
 .slice(0,limit)
-.map(r=>({...r,weight:Math.pow(getWeight(r),state.hmSizeBy==="equal"?1:0.62),sec:getHeatmapSectorAr(r.t,r.s)}));
+.map(r=>({...r,weight:Math.pow(getWeight(r),state.hmSizeBy==="equal"?1:0.45),sec:getHeatmapSectorAr(r.t,r.s)}));
 if(!picked.length){
 if(hmLastSig!=="EMPTY"){
 hmLastSig="EMPTY";hmLayoutKey="";
@@ -5550,10 +5552,10 @@ return;
 const W=Math.round(stage.clientWidth||350);
 const H=Math.round(stage.clientHeight||430);
 _hmLastW=W;
-const sig=`${state.hmFilter}|${state.hmSizeBy}|${W}x${H}|${isFs?1:0}|` + picked.map(x=>`${x.t}:${Number(x.c).toFixed(2)}`).join(",");
+const sig=`${state.hmFilter}|${state.hmSizeBy}|${W}x${H}|${isFs?1:0}|` + picked.map(x=>`${x.t}:${Number(x.c).toFixed(2)}:${Math.round(x.weight)}`).join(",");
 if(!forceRebuild&&sig===hmLastSig)return;
 hmLastSig=sig;
-const layKey=`${state.hmFilter}|${state.hmSizeBy}|${W}x${H}|${isFs?1:0}|` + picked.map(x=>x.t).join(",");
+const layKey=`${state.hmFilter}|${state.hmSizeBy}|${W}x${H}|${isFs?1:0}|` + picked.map(x=>x.t+":"+Math.round(x.weight)).join(",");
 if(!forceRebuild&&layKey===hmLayoutKey&&stage.querySelector(".hm-tile")){
 const byTk=Object.fromEntries(picked.map(x=>[x.t,x]));
 stage.querySelectorAll(".hm-tile[data-hm-ticker]").forEach(el=>{
