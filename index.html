@@ -9909,38 +9909,86 @@ return[top[0],names,top[2],Math.max(...items.map(x=>x[3]))];
 }
 function aiPlaceLabels(){if(!proCandleSeries||!aiDrawLabels.length)return;const pane=document.querySelector(".pro-main-pane"),h=pane?pane.clientHeight:0;if(!h)return;const items=aiDrawLabels.map(x=>({...x,y:proCandleSeries.priceToCoordinate(x.price)})).filter(x=>x.y!=null&&x.y>-30&&x.y<h+30).sort((a,b)=>a.y-b.y);const sig=h+"|"+items.map(x=>x.price+":"+Math.round(x.y)).join(",");if(sig===aiLabelSig)return;aiLabelSig=sig;aiDrawLabels.forEach(x=>x.el.style.display="none");const gap=items.length>1?Math.max(15,Math.min(19,Math.floor((h-20)/(items.length-1)))):19;for(let i=0;i<items.length;i++)items[i].y=Math.max(10,i?items[i-1].y+gap:10,items[i].y);for(let i=items.length-1;i>=0;i--)items[i].y=Math.min(h-10,i<items.length-1?items[i+1].y-gap:h-10,items[i].y);for(const x of items){x.el.style.top=x.y+"px";x.el.style.display="block";}}
 function aiLabelLoop(){if(!aiDrawLabels.length)return;aiPlaceLabels();requestAnimationFrame(aiLabelLoop);}
+function aiMarketScore(){
+let score=0;const notes=[];
+try{
+const idx=["EGX30","EGX70EWI","EGX100EWI"].map(k=>Number(state.indicesData?.[k]?.changePct)).filter(Number.isFinite);
+if(idx.length){const avg=idx.reduce((a,x)=>a+x,0)/idx.length;
+if(avg>0.2){score++;notes.push("المؤشرات صاعدة");}else if(avg<-0.2){score--;notes.push("المؤشرات هابطة");}else notes.push("المؤشرات متوازنة");}
+const pulse=state.moversData?.pulse,rising=Number(pulse?.rising),falling=Number(pulse?.falling);
+if(rising+falling>20){const ratio=rising/(rising+falling);
+if(ratio>0.55){score++;notes.push("اتساع السوق صاعد");}else if(ratio<0.45){score--;notes.push("اتساع السوق هابط");}else notes.push("اتساع السوق متوازن");}
+}catch{}
+return{score,note:notes.join(" و")};
+}
 function aiLocalLevels(bars){
 const b=bars.slice(-180),last=b[b.length-1].close,sr=srLevels(bars),atr=sr.atr,tol=Math.max(last*.0035,atr*.25);
 const swingHighs=sr.swingHighs,swingLows=sr.swingLows;
 const r1=sr.resistance[0]??last+atr,r2=sr.resistance[1],s1=sr.support[0]??last-atr,s2=sr.support[1];
 const resistance=r1,support=s1;
-const entryHigh=Math.max(last+tol*.4,Math.min(last+atr*.2,r1-tol*.4));
-const entryLow=Math.min(last-tol*.4,Math.max(last-atr*.2,s1+tol*.4));
-const target=r2??(r1>=last+atr*1.2?r1:last+atr*1.8);
-const stop=s1-atr*.35;
-const avg20=b.slice(-20).reduce((a,x)=>a+x.close,0)/Math.min(20,b.length);
-const trend=last>avg20+atr*.2?"الاتجاه القريب صاعد":last<avg20-atr*.2?"الاتجاه القريب هابط":"الاتجاه القريب عرضي";
+const closes=b.map(x=>x.close);
+const emaOf=(vals,period)=>{const k=2/(period+1);let e=vals[0];const out=[];for(const v of vals){e=v*k+e*(1-k);out.push(e);}return out;};
+const ema20=emaOf(closes,20).at(-1),ema50=emaOf(closes,50).at(-1);
+let gains=0,losses=0;for(let i=Math.max(1,closes.length-14);i<closes.length;i++){const d=closes[i]-closes[i-1];gains+=Math.max(d,0);losses+=Math.max(-d,0);}
+const rsi=losses===0?100:100-100/(1+(gains/Math.max(1,Math.min(14,closes.length-1)))/(losses/Math.max(1,Math.min(14,closes.length-1))));
+const ema12=emaOf(closes,12),ema26=emaOf(closes,26),macdLine=ema12.map((v,i)=>v-ema26[i]);
+const macdHist=macdLine.at(-1)-emaOf(macdLine,9).at(-1);
+let upVol=0,downVol=0;for(let i=Math.max(1,b.length-10);i<b.length;i++){if(closes[i]>closes[i-1])upVol+=b[i].volume||0;else if(closes[i]<closes[i-1])downVol+=b[i].volume||0;}
+const sh=swingHighs.map(x=>x.price),sl=swingLows.map(x=>x.price);
+const structure=sh.length>=2&&sl.length>=2?(sh.at(-1)>sh.at(-2)&&sl.at(-1)>sl.at(-2)?1:sh.at(-1)<sh.at(-2)&&sl.at(-1)<sl.at(-2)?-1:0):0;
+const momentum=closes.length>10?last-closes.at(-11):0;
+const market=aiMarketScore();
+let score=0;const reasons=[];
+const add=(v,txt)=>{score+=v;if(txt)reasons.push(txt);};
+add(last>ema20?1:-1,last>ema20?"السعر فوق EMA20":"السعر تحت EMA20");
+add(ema20>ema50?1:-1,ema20>ema50?"EMA20 فوق EMA50":"EMA20 تحت EMA50");
+add(structure,structure>0?"قمم وقيعان صاعدة":structure<0?"قمم وقيعان هابطة":"بنية مختلطة");
+add(momentum>atr*.5?1:momentum<-atr*.5?-1:0,Math.abs(momentum)>atr*.5?(momentum>0?"زخم آخر 10 شموع صاعد":"زخم آخر 10 شموع هابط"):"");
+add(rsi>55?1:rsi<45?-1:0,"RSI "+rsi.toFixed(0));
+add(macdHist>0?1:macdHist<0?-1:0,macdHist>=0?"MACD إيجابي":"MACD سلبي");
+add(upVol>downVol*1.2?1:downVol>upVol*1.2?-1:0,upVol>downVol*1.2?"حجم الشراء أعلى":downVol>upVol*1.2?"حجم البيع أعلى":"");
+add(market.score,market.note?("السوق: "+market.note):"");
+const direction=score>=2?"bullish":score<=-2?"bearish":"sideways";
+let entryLow,entryHigh,target,stop;
+if(direction==="bearish"){
+entryLow=last-atr*.25;entryHigh=Math.max(entryLow+tol*.4,Math.min(last+atr*.35,r1-tol*.4));
+target=(s2&&last-s1<atr*1.2)?s2:(last-s1>=atr*.8?s1:last-atr*1.8);
+stop=Math.max(entryHigh+tol*.4,Math.min(r1+atr*.3,last+atr*1.1));
+}else if(direction==="sideways"){
+entryLow=s1+atr*.05;entryHigh=s1+atr*.45;
+target=r1-last<atr*.8?(r2??last+atr*1.8):r1;
+stop=s1-atr*.35;
+}else{
+entryHigh=Math.max(last+tol*.4,Math.min(last+atr*.2,r1-tol*.4));
+entryLow=Math.min(last-tol*.4,Math.max(last-atr*.2,s1+tol*.4));
+target=r2??(r1>=last+atr*1.2?r1:last+atr*1.8);
+stop=s1-atr*.35;
+}
+const dirAr=direction==="bullish"?"صاعد":direction==="bearish"?"هابط":"عرضي";
+const plan=direction==="bearish"?"الرسم لتحت: هدف عند الدعم ووقف فوق منطقة الدخول، وكسر الدعم يفتح الهدف التالي.":
+direction==="sideways"?"الرسم عرضي: دخول قرب الدعم وهدف عند المقاومة، وكسر أي جهة بإغلاق يغير الاتجاه.":
+"الرسم لفوق: هدف عند المقاومة ووقف تحت الدعم.";
 const recent90=b.slice(-60);
-const lv={support,resistance,entryLow,entryHigh,target,stop,atr,
+const lv={support,resistance,entryLow,entryHigh,target,stop,atr,direction,score,
 swingHighs:swingHighs.slice(-8),swingLows:swingLows.slice(-8),
 fibHigh:Math.max(...recent90.map(x=>x.high)),fibLow:Math.min(...recent90.map(x=>x.low)),
 volAvg:b.slice(-20).reduce((a,x)=>a+(x.volume||0),0)/Math.min(20,b.length),
-lastVolume:b[b.length-1].volume||0,trendUp:last>avg20,
-summary:`${trend} على هذا الفريم. المقاومة من قمم متأرجحة حقيقية والدعم من قيعان متأرجحة، والمستويات القريبة من بعضها مدمجة، فالرسم ثابت ما دامت آخر شمعة لم تتغير.`};
+lastVolume:b[b.length-1].volume||0,trendUp:score>0,
+summary:`الاتجاه ${dirAr} (درجة ${score} من 9): ${reasons.filter(Boolean).join("، ")}. ${plan} المستويات من قمم وقيعان حقيقية وثابتة ما دامت آخر شمعة لم تتغير.`};
 if(r2)lv.resistance2=r2;
 if(s2)lv.support2=s2;
 return lv;
 }
 const aiLevelCache=new Map();
-function aiCacheKey(ticker,tf,bar,req){return[ticker,tf,bar.time,bar.close,bar.high,bar.low,req.trim().toLowerCase()].join("|");}
-function aiValidCached(x,last){if(!x||!x.levels)return null;const lv=x.levels;for(const k of["support","resistance","entryLow","entryHigh","target","stop"])if(!Number.isFinite(lv[k])||lv[k]<last*.5||lv[k]>last*1.6)return null;if(!(lv.entryLow<lv.entryHigh&&lv.target>lv.entryHigh&&lv.stop<lv.entryLow))return null;return x;}
+function aiCacheKey(ticker,tf,bar,req){return[ticker,tf,bar.time,bar.close,bar.high,bar.low,aiMarketScore().score,req.trim().toLowerCase()].join("|");}
+function aiValidCached(x,last){if(!x||!x.levels)return null;const lv=x.levels;for(const k of["support","resistance","entryLow","entryHigh","target","stop"])if(!Number.isFinite(lv[k])||lv[k]<last*.5||lv[k]>last*1.6)return null;if(!(lv.entryLow<lv.entryHigh&&((lv.target>lv.entryHigh&&lv.stop<lv.entryLow)||(lv.target<lv.entryLow&&lv.stop>lv.entryHigh))))return null;return x;}
 function aiCacheGet(key,last){
 if(aiLevelCache.has(key))return aiValidCached(aiLevelCache.get(key),last);
-try{const all=JSON.parse(localStorage.getItem("sahm_ai_levels_v5")||"{}");const hit=aiValidCached(all[key],last);if(hit)aiLevelCache.set(key,hit);return hit;}catch{return null;}
+try{const all=JSON.parse(localStorage.getItem("sahm_ai_levels_v6")||"{}");const hit=aiValidCached(all[key],last);if(hit)aiLevelCache.set(key,hit);return hit;}catch{return null;}
 }
 function aiCacheSet(key,value){
 aiLevelCache.set(key,value);
-try{const all=JSON.parse(localStorage.getItem("sahm_ai_levels_v5")||"{}");all[key]=value;const keys=Object.keys(all);while(keys.length>30)delete all[keys.shift()];localStorage.setItem("sahm_ai_levels_v5",JSON.stringify(all));}catch{}
+try{const all=JSON.parse(localStorage.getItem("sahm_ai_levels_v6")||"{}");all[key]=value;const keys=Object.keys(all);while(keys.length>30)delete all[keys.shift()];localStorage.setItem("sahm_ai_levels_v6",JSON.stringify(all));}catch{}
 }
 
 function aiParseIntent(req){
@@ -9963,8 +10011,8 @@ nearest:has("أقرب","اقرب","nearest","closest")
 it.kind=it.nearest?"nearest":it.trendline?"trendline":it.fib?"fib":it.ema?"ema":it.volume?"volume":
 it.liquidity&&!it.support&&!it.resistance?"liquidity":
 it.support&&!it.resistance?"support":it.resistance&&!it.support?"resistance":
-it.support&&it.resistance?"sr":it.breakout?"breakout":it.risk?"risk":it.sell?"sell":"buy";
-it.trade=["buy","sell","risk","breakout"].includes(it.kind);
+it.support&&it.resistance?"sr":it.breakout?"breakout":it.risk?"risk":it.sell?"sell":it.buy?"buy":"auto";
+it.trade=["auto","buy","sell","risk","breakout"].includes(it.kind);
 return it;
 }
 function aiIntentLevels(base,it,last){
@@ -9989,9 +10037,17 @@ case "ema":case "volume":case "trendline":
 return keep("resistance","support");
 case "sell":{
 const atr=base.atr||last*.02;
-lv.entryLow=last-atr*.1;lv.entryHigh=last+atr*.3;
-lv.target=Math.min(base.support,last-atr*1.8);lv.stop=Math.max(base.resistance+atr*.3,last+atr*1.2);
+lv.entryLow=last-atr*.25;lv.entryHigh=Math.max(lv.entryLow+atr*.1,Math.min(last+atr*.35,base.resistance-atr*.05));
+lv.target=(base.support2&&last-base.support<atr*1.2)?base.support2:(last-base.support>=atr*.8?base.support:last-atr*1.8);
+lv.stop=Math.max(lv.entryHigh+atr*.1,Math.min(base.resistance+atr*.3,last+atr*1.1));
 return keep("entryLow","entryHigh","target","stop","resistance","support");
+}
+case "buy":{
+const atr=base.atr||last*.02;
+lv.entryHigh=last+atr*.25;lv.entryLow=Math.min(lv.entryHigh-atr*.1,Math.max(last-atr*.35,base.support+atr*.05));
+lv.target=(base.resistance2&&base.resistance-last<atr*1.2)?base.resistance2:(base.resistance-last>=atr*.8?base.resistance:last+atr*1.8);
+lv.stop=Math.min(lv.entryLow-atr*.1,Math.max(base.support-atr*.3,last-atr*1.1));
+return keep("entryLow","entryHigh","target","stop","resistance","resistance2","support");
 }
 default:return keep("entryLow","entryHigh","target","stop","resistance","resistance2","support");
 }
@@ -10008,7 +10064,7 @@ case "trendline":return base.trendUp?"خط الاتجاه مرسوم على ال
 case "fib":return `مستويات فيبوناتشي محسوبة بين قاع ${f(base.fibLow)} وقمة ${f(base.fibHigh)} في آخر حركة على هذا الفريم.`;
 case "ema":return "المتوسطان المتحركان مرسومان من الشموع، وتقاطعهما مع السعر بيوضح اتجاه الحركة القريبة.";
 case "volume":return base.volAvg?`حجم آخر شمعة ${base.lastVolume>=base.volAvg?"أعلى":"أقل"} من متوسط حجم آخر عشرين شمعة، والخط الأفقي في منطقة الحجم هو المتوسط.`:"الحجم مرسوم بمتوسط آخر عشرين شمعة.";
-case "breakout":return `فكرة الاختراق مشروطة بإغلاق فوق المقاومة ${f(base.resistance)}، والهدف ${f(base.target)}.`;
+case "breakout":return base.direction==="bearish"?`فكرة الكسر مشروطة بإغلاق تحت الدعم ${f(base.support)}، والهدف ${f(base.target)}.`:`فكرة الاختراق مشروطة بإغلاق فوق المقاومة ${f(base.resistance)}، والهدف ${f(base.target)}.`;
 case "sell":return `فكرة بيع تحليلية: الهدف ${f(lv.target)} والوقف فوق المقاومة عند ${f(lv.stop)}.`;
 case "risk":return "الرسم مركز على منطقة الدخول والهدف والوقف بس عشان حساب المخاطرة يبقى واضح.";
 default:return base.summary;
