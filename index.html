@@ -309,23 +309,10 @@ name:"دعوم ومقاومات تلقائية",
 builtin:true,
 lang:"js",
 code:[
-"// أقرب دعمين ومقاومتين نظيفة من القمم والقيعان",
-"const p = pivots(6, 6);",
-"const price = close[len - 1];",
-"const res = p.highs.map(x => x.price).filter(v => v > price).sort((a, b) => a - b);",
-"const sup = p.lows.map(x => x.price).filter(v => v < price).sort((a, b) => b - a);",
-"",
-"const pick = (arr) => {",
-"  const out = [];",
-"  for (const v of arr) {",
-"    if (!out.some(u => Math.abs(u - v) / v < 0.02)) out.push(v);",
-"    if (out.length === 2) break;",
-"  }",
-"  return out;",
-"};",
-"",
-"pick(res).forEach((lvl, idx) => hline(lvl, { title: 'مقاومة ' + (idx + 1), color: '#f43f5e', style: 'dashed', width: 1 }));",
-"pick(sup).forEach((lvl, idx) => hline(lvl, { title: 'دعم ' + (idx + 1), color: '#10b981', style: 'dashed', width: 1 }));"
+"// نفس خوارزمية رسم الذكاء الاصطناعي بالظبط: قمم وقيعان حقيقية، مستويات قليلة وقوية",
+"const sr = srLevels(bars);",
+"sr.resistance.forEach((lvl, idx) => hline(lvl, { title: 'مقاومة ' + (idx + 1), color: '#f43f5e', style: 'dashed', width: 1 }));",
+"sr.support.forEach((lvl, idx) => hline(lvl, { title: 'دعم ' + (idx + 1), color: '#10b981', style: 'dashed', width: 1 }));"
 ].join("\n")
 }
 ];
@@ -1825,7 +1812,7 @@ if(i>=0&&i<len)markers.push({index:i,position:opts.position||"aboveBar",color:op
 };
 const log=(msg)=>{logs.push(String(msg));};
 return{
-env:{bars,len,open,high,low,close,volume,time,sma,ema,rma,rsi,mfi,atr,macd,bb,highest,lowest,vwap,supertrend,pivots,crossover,crossunder,plot,hline,fill,plotPane,histPane,hlinePane,fillPane,barcolor,bgcolor,buy,sell,mark,log},
+env:{bars,len,open,high,low,close,volume,time,sma,ema,rma,rsi,mfi,atr,macd,bb,highest,lowest,vwap,supertrend,pivots,srLevels,crossover,crossunder,plot,hline,fill,plotPane,histPane,hlinePane,fillPane,barcolor,bgcolor,buy,sell,mark,log},
 out:{plots,hlines,fills,markers,logs,panePlots,paneHists,paneHlines,paneFills,barColors,bgColors}
 };
 }
@@ -9900,24 +9887,32 @@ return[top[0],names,top[2],Math.max(...items.map(x=>x[3]))];
 }
 function aiPlaceLabels(){if(!proCandleSeries||!aiDrawLabels.length)return;const pane=document.querySelector(".pro-main-pane"),h=pane?pane.clientHeight:0;if(!h)return;const items=aiDrawLabels.map(x=>({...x,y:proCandleSeries.priceToCoordinate(x.price)})).filter(x=>x.y!=null&&x.y>-30&&x.y<h+30).sort((a,b)=>a.y-b.y);const sig=h+"|"+items.map(x=>x.price+":"+Math.round(x.y)).join(",");if(sig===aiLabelSig)return;aiLabelSig=sig;aiDrawLabels.forEach(x=>x.el.style.display="none");const gap=items.length>1?Math.max(15,Math.min(19,Math.floor((h-20)/(items.length-1)))):19;for(let i=0;i<items.length;i++)items[i].y=Math.max(10,i?items[i-1].y+gap:10,items[i].y);for(let i=items.length-1;i>=0;i--)items[i].y=Math.min(h-10,i<items.length-1?items[i+1].y-gap:h-10,items[i].y);for(const x of items){x.el.style.top=x.y+"px";x.el.style.display="block";}}
 function aiLabelLoop(){if(!aiDrawLabels.length)return;aiPlaceLabels();requestAnimationFrame(aiLabelLoop);}
-function aiLocalLevels(bars){
-const b=bars.slice(-120),last=b[b.length-1].close;
+// One canonical S/R algorithm for auto S/R and AI drawing (verified on real candles):
+// swing highs/lows (3 bars each side, last 180 bars), clustered at real pivot prices,
+// levels accepted beyond by 3+ closes are broken and dropped, nearest two strong levels per side.
+function srLevels(bars){
+const b=bars.slice(-180),last=b[b.length-1].close;
 let trSum=0,trN=0;for(let i=Math.max(1,b.length-14);i<b.length;i++){trSum+=Math.max(b[i].high-b[i].low,Math.abs(b[i].high-b[i-1].close),Math.abs(b[i].low-b[i-1].close));trN++;}
-const atr=(trN?trSum/trN:0)||last*.02,tol=Math.max(last*.0035,atr*.25);
-const swingHighs=[],swingLows=[],offset=bars.length-b.length;
-for(let i=2;i<b.length-2;i++){
-if(b[i].high>b[i-1].high&&b[i].high>b[i-2].high&&b[i].high>=b[i+1].high&&b[i].high>=b[i+2].high)swingHighs.push({time:b[i].time,price:b[i].high,idx:offset+i});
-if(b[i].low<b[i-1].low&&b[i].low<b[i-2].low&&b[i].low<=b[i+1].low&&b[i].low<=b[i+2].low)swingLows.push({time:b[i].time,price:b[i].low,idx:offset+i});
+const atr=(trN?trSum/trN:0)||last*.02,tol=Math.max(last*.0035,atr*.25),offset=bars.length-b.length;
+const swingHighs=[],swingLows=[];
+for(let i=3;i<b.length-3;i++){
+if(b[i].high>Math.max(b[i-1].high,b[i-2].high,b[i-3].high)&&b[i].high>=Math.max(b[i+1].high,b[i+2].high,b[i+3].high))swingHighs.push({time:b[i].time,price:b[i].high,idx:offset+i,bi:i});
+if(b[i].low<Math.min(b[i-1].low,b[i-2].low,b[i-3].low)&&b[i].low<=Math.min(b[i+1].low,b[i+2].low,b[i+3].low))swingLows.push({time:b[i].time,price:b[i].low,idx:offset+i,bi:i});
 }
-// Resistance comes only from swing highs, support only from swing lows.
-// Nearby pivots cluster into one level priced at a real pivot (median), never an average.
 const cluster=(pts,dir)=>{const out=[];for(const pt of [...pts].sort((a,c)=>a.price-c.price)){const c=out[out.length-1];if(c&&pt.price-c[c.length-1].price<=tol)c.push(pt);else out.push([pt]);}
-return out.map(c=>{const prices=c.map(x=>x.price),med=prices[dir>0?Math.floor((prices.length-1)/2):Math.floor(prices.length/2)];return{price:prices.reduce((best,x)=>Math.abs(x-med)<Math.abs(best-med)?x:best,prices[0]),touches:c.length};});};
-// Fewer, stronger levels: nearest two per side, far enough from price and from each other.
-const pick=(levels,dir)=>{const minDist=Math.max(atr*.35,last*.004),sep=Math.max(atr*.6,last*.008),cand=levels.filter(x=>dir>0?x.price>=last+minDist&&x.price<=last+atr*3.5:x.price<=last-minDist&&x.price>=last-atr*3.5).sort((a,c)=>Math.abs(a.price-last)-Math.abs(c.price-last)),out=[];
-for(const x of cand){if(out.every(y=>Math.abs(x.price-y.price)>=sep))out.push(x);if(out.length===2)break;}return out;};
-const R=pick(cluster(swingHighs,1),1),S=pick(cluster(swingLows,-1),-1);
-const r1=R[0]?.price??last+atr,r2=R[1]?.price,s1=S[0]?.price??last-atr,s2=S[1]?.price;
+return out.map(c=>{const prices=c.map(x=>x.price),med=prices[dir>0?Math.floor((prices.length-1)/2):Math.floor(prices.length/2)];
+const price=prices.reduce((best,x)=>Math.abs(x-med)<Math.abs(best-med)?x:best,prices[0]);
+const lastTouch=Math.max(...c.map(x=>x.bi));
+const beyond=b.slice(lastTouch+1).filter(x=>dir>0?x.close>price:x.close<price).length;
+return{price,touches:c.length,beyond};}).filter(x=>x.beyond<3);};
+const pick=(levels,dir)=>{const cand=levels.filter(x=>dir>0?x.price>=last+atr*.3&&x.price<=last+atr*4:x.price<=last-atr*.3&&x.price>=last-atr*4).sort((a,c)=>Math.abs(a.price-last)-Math.abs(c.price-last)),out=[];
+for(const x of cand){if(out.every(y=>Math.abs(x.price-y.price)>=atr*.7))out.push(x);if(out.length===2)break;}return out.map(x=>x.price);};
+return{resistance:pick(cluster(swingHighs,1),1),support:pick(cluster(swingLows,-1),-1),atr,swingHighs,swingLows};
+}
+function aiLocalLevels(bars){
+const b=bars.slice(-180),last=b[b.length-1].close,sr=srLevels(bars),atr=sr.atr,tol=Math.max(last*.0035,atr*.25);
+const swingHighs=sr.swingHighs,swingLows=sr.swingLows;
+const r1=sr.resistance[0]??last+atr,r2=sr.resistance[1],s1=sr.support[0]??last-atr,s2=sr.support[1];
 const resistance=r1,support=s1;
 const entryHigh=Math.max(last+tol*.4,Math.min(last+atr*.2,r1-tol*.4));
 const entryLow=Math.min(last-tol*.4,Math.max(last-atr*.2,s1+tol*.4));
@@ -9941,11 +9936,11 @@ function aiCacheKey(ticker,tf,bar,req){return[ticker,tf,bar.time,bar.close,bar.h
 function aiValidCached(x,last){if(!x||!x.levels)return null;const lv=x.levels;for(const k of["support","resistance","entryLow","entryHigh","target","stop"])if(!Number.isFinite(lv[k])||lv[k]<last*.5||lv[k]>last*1.6)return null;if(!(lv.entryLow<lv.entryHigh&&lv.target>lv.entryHigh&&lv.stop<lv.entryLow))return null;return x;}
 function aiCacheGet(key,last){
 if(aiLevelCache.has(key))return aiValidCached(aiLevelCache.get(key),last);
-try{const all=JSON.parse(localStorage.getItem("sahm_ai_levels_v4")||"{}");const hit=aiValidCached(all[key],last);if(hit)aiLevelCache.set(key,hit);return hit;}catch{return null;}
+try{const all=JSON.parse(localStorage.getItem("sahm_ai_levels_v5")||"{}");const hit=aiValidCached(all[key],last);if(hit)aiLevelCache.set(key,hit);return hit;}catch{return null;}
 }
 function aiCacheSet(key,value){
 aiLevelCache.set(key,value);
-try{const all=JSON.parse(localStorage.getItem("sahm_ai_levels_v4")||"{}");all[key]=value;const keys=Object.keys(all);while(keys.length>30)delete all[keys.shift()];localStorage.setItem("sahm_ai_levels_v4",JSON.stringify(all));}catch{}
+try{const all=JSON.parse(localStorage.getItem("sahm_ai_levels_v5")||"{}");all[key]=value;const keys=Object.keys(all);while(keys.length>30)delete all[keys.shift()];localStorage.setItem("sahm_ai_levels_v5",JSON.stringify(all));}catch{}
 }
 
 function aiParseIntent(req){
