@@ -1130,7 +1130,7 @@ if(INDEX_SETS.EGX30.has(info.ticker))out.push(`<span class="badge badge-egx30" $
 if(INDEX_SETS.EGX70.has(info.ticker))out.push(`<span class="badge badge-egx70" ${pad}>EGX 70</span>`);
 if(INDEX_SETS.EGX100.has(info.ticker))out.push(`<span class="badge badge-egx100" ${pad}>EGX 100</span>`);
 }
-if(info.shariah){
+if(!info.isIndex&&INDEX_SETS.SHARIAH.has(info.ticker)){
 out.push(`<span class="badge badge-shariah" ${pad}>شريعة</span>`);
 }
 return out.join("");
