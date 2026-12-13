@@ -9885,7 +9885,7 @@ $("brandHomeBtn").onclick=()=>switchTab("home",true);
 let aiDrawSeries=[],aiDrawLines=[],aiDrawLabels=[],aiDrawBusy=false,aiDrawFit=null,aiDrawGen=0,aiLabelSig="";
 function aiDrawClear(){aiDrawGen++;aiDrawSeries.forEach(x=>{try{proChart.removeSeries(x)}catch{}});aiDrawSeries=[];aiDrawLines.forEach(x=>{try{proCandleSeries.removePriceLine(x)}catch{}});aiDrawLines=[];aiDrawLabels.forEach(x=>x.el.remove());aiDrawLabels=[];aiLabelSig="";const hadFit=!!aiDrawFit;aiDrawFit=null;if(hadFit&&proChart){try{proChart.applyOptions({layout:{fontSize:window.innerWidth<640?10:11}});proChart.priceScale("right").applyOptions({autoScale:true,scaleMargins:{top:0.14,bottom:0.22}});applyProDefaultZoom();}catch{}}}
 function aiDetailedLines(lv,last){
-const raw=[[lv.target,"هدف","#22c55e",2,0],[lv.stop,"وقف خسارة","#ef4444",2,0],[lv.entryHigh,"منطقة دخول","#a78bfa",1,1],[lv.entryLow,"منطقة دخول","#a78bfa",1,1],[lv.resistance,"مقاومة","#f43f5e",1,2],[lv.support,"دعم","#10b981",1,2],[lv.buyLiquidity,"سيولة شرائية","#f59e0b",1,3],[lv.sellLiquidity,"سيولة بيعية","#38bdf8",1,3],[lv.resistance1,"مقاومة 1","#f43f5e",1,4],[lv.resistance2,"مقاومة 2","#f43f5e",1,4],[lv.support1,"دعم 1","#10b981",1,4],...(lv.extraLines||[])].filter(x=>Number.isFinite(x[0]));
+const raw=[[lv.target,"هدف","#22c55e",2,0],[lv.stop,"وقف خسارة","#ef4444",2,0],[lv.entryHigh,"منطقة دخول","#a78bfa",1,1],[lv.entryLow,"منطقة دخول","#a78bfa",1,1],[lv.resistance,"مقاومة","#f43f5e",1,2],[lv.support,"دعم","#10b981",1,2],[lv.buyLiquidity,"سيولة شرائية","#f59e0b",1,3],[lv.sellLiquidity,"سيولة بيعية","#38bdf8",1,3],[lv.resistance1,"مقاومة 1","#f43f5e",1,4],[lv.resistance2,"مقاومة 2","#f43f5e",1,4],[lv.support1,"دعم 1","#10b981",1,4],[lv.support2,"دعم 2","#10b981",1,4],...(lv.extraLines||[])].filter(x=>Number.isFinite(x[0]));
 const tol=Math.max(last*.0012,(Number.isFinite(lv.target)&&Number.isFinite(lv.stop)?Math.abs(lv.target-lv.stop)*.008:0)),clusters=[];
 for(const item of [...raw].sort((a,b)=>a[0]-b[0])){
 const c=clusters[clusters.length-1];
@@ -9903,40 +9903,37 @@ function aiLabelLoop(){if(!aiDrawLabels.length)return;aiPlaceLabels();requestAni
 function aiLocalLevels(bars){
 const b=bars.slice(-120),last=b[b.length-1].close;
 let trSum=0,trN=0;for(let i=Math.max(1,b.length-14);i<b.length;i++){trSum+=Math.max(b[i].high-b[i].low,Math.abs(b[i].high-b[i-1].close),Math.abs(b[i].low-b[i-1].close));trN++;}
-const atr=(trN?trSum/trN:0)||last*.02,tol=Math.max(last*.0012,atr*.08);
-const pivots=[],swingHighs=[],swingLows=[],offset=bars.length-b.length;
+const atr=(trN?trSum/trN:0)||last*.02,tol=Math.max(last*.0035,atr*.25);
+const swingHighs=[],swingLows=[],offset=bars.length-b.length;
 for(let i=2;i<b.length-2;i++){
-if(b[i].high>b[i-1].high&&b[i].high>b[i-2].high&&b[i].high>=b[i+1].high&&b[i].high>=b[i+2].high){pivots.push(b[i].high);swingHighs.push({time:b[i].time,price:b[i].high,idx:offset+i});}
-if(b[i].low<b[i-1].low&&b[i].low<b[i-2].low&&b[i].low<=b[i+1].low&&b[i].low<=b[i+2].low){pivots.push(b[i].low);swingLows.push({time:b[i].time,price:b[i].low,idx:offset+i});}
+if(b[i].high>b[i-1].high&&b[i].high>b[i-2].high&&b[i].high>=b[i+1].high&&b[i].high>=b[i+2].high)swingHighs.push({time:b[i].time,price:b[i].high,idx:offset+i});
+if(b[i].low<b[i-1].low&&b[i].low<b[i-2].low&&b[i].low<=b[i+1].low&&b[i].low<=b[i+2].low)swingLows.push({time:b[i].time,price:b[i].low,idx:offset+i});
 }
-const cluster=prices=>{const out=[];for(const price of [...prices].sort((a,c)=>a-c)){const c=out[out.length-1];if(c&&price-c.price<=tol){c.sum+=price;c.n++;c.price=c.sum/c.n;}else out.push({price,sum:price,n:1});}return out.map(c=>c.price);};
-let above=cluster(pivots.filter(x=>x>last+Math.max(tol,atr*.12)));
-let below=cluster(pivots.filter(x=>x<last-Math.max(tol,atr*.12))).sort((a,c)=>c-a);
-if(!above.length)above=cluster(b.map(x=>x.high).filter(x=>x>last+tol));
-if(!below.length)below=cluster(b.map(x=>x.low).filter(x=>x<last-tol)).sort((a,c)=>c-a);
-const distinct=(arr,from,step,dir)=>arr.find(x=>dir>0?x>=from+step:x<=from-step);
-const r1=above[0]||last+atr*.6,r2=distinct(above,r1,Math.max(tol,atr*.3),1);
-const resistance=distinct(above,r2||r1,Math.max(tol,atr*.45),1)||r2||r1;
-const s1=below[0]||last-atr*.6,support=distinct(below,s1,Math.max(tol,atr*.45),-1)||s1;
-const buyLiquidity=above.find(x=>x>resistance+tol&&x<=last+atr*4.5);
-const sellLiquidity=below.find(x=>x<support-tol&&x>=last-atr*4.5);
-const entryHigh=Math.max(last+tol,Math.min(last+atr*.3,r1-tol));
-const entryLow=Math.min(last-tol,Math.max(last-atr*.3,s1+tol));
-const target=Math.min(last+atr*3.5,Math.max(last+atr*1.6,resistance>=last+atr*1.2?resistance:last+atr*2));
-const stop=Math.min(entryLow-tol,s1-atr*.35,last-atr*1.2);
+// Resistance comes only from swing highs, support only from swing lows.
+// Nearby pivots cluster into one level priced at a real pivot (median), never an average.
+const cluster=(pts,dir)=>{const out=[];for(const pt of [...pts].sort((a,c)=>a.price-c.price)){const c=out[out.length-1];if(c&&pt.price-c[c.length-1].price<=tol)c.push(pt);else out.push([pt]);}
+return out.map(c=>{const prices=c.map(x=>x.price),med=prices[dir>0?Math.floor((prices.length-1)/2):Math.floor(prices.length/2)];return{price:prices.reduce((best,x)=>Math.abs(x-med)<Math.abs(best-med)?x:best,prices[0]),touches:c.length};});};
+// Fewer, stronger levels: nearest two per side, far enough from price and from each other.
+const pick=(levels,dir)=>{const minDist=Math.max(atr*.35,last*.004),sep=Math.max(atr*.6,last*.008),cand=levels.filter(x=>dir>0?x.price>=last+minDist&&x.price<=last+atr*3.5:x.price<=last-minDist&&x.price>=last-atr*3.5).sort((a,c)=>Math.abs(a.price-last)-Math.abs(c.price-last)),out=[];
+for(const x of cand){if(out.every(y=>Math.abs(x.price-y.price)>=sep))out.push(x);if(out.length===2)break;}return out;};
+const R=pick(cluster(swingHighs,1),1),S=pick(cluster(swingLows,-1),-1);
+const r1=R[0]?.price??last+atr,r2=R[1]?.price,s1=S[0]?.price??last-atr,s2=S[1]?.price;
+const resistance=r1,support=s1;
+const entryHigh=Math.max(last+tol*.4,Math.min(last+atr*.2,r1-tol*.4));
+const entryLow=Math.min(last-tol*.4,Math.max(last-atr*.2,s1+tol*.4));
+const target=r2??(r1>=last+atr*1.2?r1:last+atr*1.8);
+const stop=s1-atr*.35;
 const avg20=b.slice(-20).reduce((a,x)=>a+x.close,0)/Math.min(20,b.length);
 const trend=last>avg20+atr*.2?"الاتجاه القريب صاعد":last<avg20-atr*.2?"الاتجاه القريب هابط":"الاتجاه القريب عرضي";
 const recent90=b.slice(-60);
-const lv={support,support1:s1,resistance,buyLiquidity,sellLiquidity,entryLow,entryHigh,target,stop,atr,
+const lv={support,resistance,entryLow,entryHigh,target,stop,atr,
 swingHighs:swingHighs.slice(-8),swingLows:swingLows.slice(-8),
 fibHigh:Math.max(...recent90.map(x=>x.high)),fibLow:Math.min(...recent90.map(x=>x.low)),
 volAvg:b.slice(-20).reduce((a,x)=>a+(x.volume||0),0)/Math.min(20,b.length),
 lastVolume:b[b.length-1].volume||0,trendUp:last>avg20,
-summary:`${trend} على هذا الفريم، والمستويات محسوبة من القمم والقيعان المتأرجحة ومتوسط المدى، فهي ثابتة ما دامت آخر شمعة لم تتغير.`};
-if(r2&&r2!==resistance)lv.resistance2=r2;
-if(r1!==resistance)lv.resistance1=r1;
-if(s1===support)delete lv.support1;
-for(const k of["buyLiquidity","sellLiquidity"])if(!Number.isFinite(lv[k]))delete lv[k];
+summary:`${trend} على هذا الفريم. المقاومة من قمم متأرجحة حقيقية والدعم من قيعان متأرجحة، والمستويات القريبة من بعضها مدمجة، فالرسم ثابت ما دامت آخر شمعة لم تتغير.`};
+if(r2)lv.resistance2=r2;
+if(s2)lv.support2=s2;
 return lv;
 }
 const aiLevelCache=new Map();
@@ -9944,11 +9941,11 @@ function aiCacheKey(ticker,tf,bar,req){return[ticker,tf,bar.time,bar.close,bar.h
 function aiValidCached(x,last){if(!x||!x.levels)return null;const lv=x.levels;for(const k of["support","resistance","entryLow","entryHigh","target","stop"])if(!Number.isFinite(lv[k])||lv[k]<last*.5||lv[k]>last*1.6)return null;if(!(lv.entryLow<lv.entryHigh&&lv.target>lv.entryHigh&&lv.stop<lv.entryLow))return null;return x;}
 function aiCacheGet(key,last){
 if(aiLevelCache.has(key))return aiValidCached(aiLevelCache.get(key),last);
-try{const all=JSON.parse(localStorage.getItem("sahm_ai_levels_v3")||"{}");const hit=aiValidCached(all[key],last);if(hit)aiLevelCache.set(key,hit);return hit;}catch{return null;}
+try{const all=JSON.parse(localStorage.getItem("sahm_ai_levels_v4")||"{}");const hit=aiValidCached(all[key],last);if(hit)aiLevelCache.set(key,hit);return hit;}catch{return null;}
 }
 function aiCacheSet(key,value){
 aiLevelCache.set(key,value);
-try{const all=JSON.parse(localStorage.getItem("sahm_ai_levels_v3")||"{}");all[key]=value;const keys=Object.keys(all);while(keys.length>30)delete all[keys.shift()];localStorage.setItem("sahm_ai_levels_v3",JSON.stringify(all));}catch{}
+try{const all=JSON.parse(localStorage.getItem("sahm_ai_levels_v4")||"{}");all[key]=value;const keys=Object.keys(all);while(keys.length>30)delete all[keys.shift()];localStorage.setItem("sahm_ai_levels_v4",JSON.stringify(all));}catch{}
 }
 
 function aiParseIntent(req){
@@ -9976,41 +9973,39 @@ it.trade=["buy","sell","risk","breakout"].includes(it.kind);
 return it;
 }
 function aiIntentLevels(base,it,last){
-const lv={...base},keep=(...ks)=>{for(const k of["target","stop","entryLow","entryHigh","resistance","resistance1","resistance2","support","support1","buyLiquidity","sellLiquidity"])if(!ks.includes(k))delete lv[k];return lv;};
+const lv={...base},keep=(...ks)=>{for(const k of["target","stop","entryLow","entryHigh","resistance","resistance1","resistance2","support","support1","support2","buyLiquidity","sellLiquidity"])if(!ks.includes(k))delete lv[k];return lv;};
 switch(it.kind){
-case "support":return keep("support","support1");
-case "resistance":return keep("resistance","resistance1","resistance2");
-case "sr":return keep("support","support1","resistance","resistance1","resistance2");
+case "support":lv.support1=base.support;return keep("support1","support2");
+case "resistance":lv.resistance1=base.resistance;return keep("resistance1","resistance2");
+case "sr":lv.support1=base.support;lv.resistance1=base.resistance;return keep("support1","support2","resistance1","resistance2");
 case "liquidity":
-lv.buyLiquidity=base.buyLiquidity??base.resistance;lv.sellLiquidity=base.sellLiquidity??base.support;
+lv.buyLiquidity=base.resistance2??base.resistance;lv.sellLiquidity=base.support2??base.support;
 return keep("buyLiquidity","sellLiquidity");
 case "nearest":
-lv.resistance=base.resistance1??base.resistance;lv.support=base.support1??base.support;
 return keep("resistance","support");
 case "risk":return keep("entryLow","entryHigh","target","stop");
-case "breakout":return keep("resistance","resistance1","buyLiquidity","target");
+case "breakout":return keep("resistance","target");
 case "fib":{
 const hi=base.fibHigh,lo=base.fibLow,range=hi-lo;
 lv.extraLines=[0,.236,.382,.5,.618,.786,1].map(r=>[hi-range*r,"فيبو "+(r*100).toFixed(1)+"%","#38bdf8",1,2]);
 return keep();
 }
 case "ema":case "volume":case "trendline":
-lv.resistance=base.resistance1??base.resistance;lv.support=base.support1??base.support;
 return keep("resistance","support");
 case "sell":{
 const atr=base.atr||last*.02;
 lv.entryLow=last-atr*.1;lv.entryHigh=last+atr*.3;
 lv.target=Math.min(base.support,last-atr*1.8);lv.stop=Math.max(base.resistance+atr*.3,last+atr*1.2);
-return lv;
+return keep("entryLow","entryHigh","target","stop","resistance","support");
 }
-default:return lv;
+default:return keep("entryLow","entryHigh","target","stop","resistance","support");
 }
 }
 function aiIntentSummary(it,base,lv,last){
 const f=x=>Number.isFinite(x)?x.toFixed(2):"—";
 switch(it.kind){
-case "support":return `الدعم القريب ${f(base.support1??base.support)} والدعم الأهم ${f(base.support)}، وكسره بإغلاق يضعف الفكرة.`;
-case "resistance":return `المقاومة القريبة ${f(base.resistance1??base.resistance)} والمقاومة الأهم ${f(base.resistance)}، واختراقها بإغلاق يفتح الطريق لفوق.`;
+case "support":return `الدعم القريب ${f(base.support)}${base.support2?` والدعم التالي ${f(base.support2)}`:""}، وكسره بإغلاق يضعف الفكرة.`;
+case "resistance":return `المقاومة القريبة ${f(base.resistance)}${base.resistance2?` والمقاومة التالية ${f(base.resistance2)}`:""}، واختراقها بإغلاق يفتح الطريق لفوق.`;
 case "sr":return `السعر محصور بين دعم ${f(base.support)} ومقاومة ${f(base.resistance)} على هذا الفريم.`;
 case "liquidity":return `مناطق السيولة فوق ${f(lv.buyLiquidity)} وتحت ${f(lv.sellLiquidity)}، والسعر غالباً بيتحرك ناحيتها قبل ما يعكس.`;
 case "nearest":return `أقرب مقاومة ${f(lv.resistance)} وأقرب دعم ${f(lv.support)} حوالين السعر الحالي ${f(last)}.`;
