@@ -466,6 +466,39 @@ if($("activeLiveDot"))$("activeLiveDot").classList.toggle("live",isOpen);
 let cloudSaveTimer=null;
 let _cloudLoadedUid=null;
 let _cloudWriteChain=Promise.resolve();
+function wipePrivateLocalData(){
+try{
+[LS.FAVS,LS.FAVS_UPDATED_AT,LS.PORTFOLIO,LS.PF_UPDATED_AT,LS.INDICATORS,LS.IND_UPDATED_AT,LS.CUSTOM,LS.PRO_SCRIPTS,LS.PRO_ACTIVE,LS.RADAR_LOG,LS.RADAR_PINNED,LS.UPDATED_AT,LS.AUTH_HINT,LS.VERIFIED_SESSION].forEach(k=>{try{localStorage.removeItem(k);}catch{}});
+["sahm_pf_chart_v2","sahm_user_phone_v1","sahm_chart_cache_v3","sahm_kasheif_egx_v1"].forEach(k=>{try{localStorage.removeItem(k);}catch{}});
+}catch{}
+try{state.favs=[];state.hasLocalFavs=false;state.favsUpdatedAt=0;state.portfolio=[];state.pfUpdatedAt=0;state.indicators=[];state.customStocks={};state.radarLog=[];state.radarPinned={};state.chatHistory=[];state.localUpdatedAt=0;state.indUpdatedAt=0;}catch{}
+}
+function getSavedPhone(){try{return localStorage.getItem("sahm_user_phone_v1")||(state.user&&state.user.phoneNumber)||"";}catch(e){return "";}}
+function setSavedPhone(p){try{if(p)localStorage.setItem("sahm_user_phone_v1",p);}catch(e){}}
+function gmFbErr(e){
+const c=(e&&e.code)||"";
+const map={
+"auth/email-already-in-use":"البريد ده مسجل قبل كده — جرّب تسجيل الدخول.",
+"auth/invalid-email":"صيغة البريد الإلكتروني مش صحيحة.",
+"auth/weak-password":"كلمة المرور ضعيفة — لازم 6 أحرف على الأقل.",
+"auth/user-not-found":"البريد أو كلمة المرور غلط. لو سجلت بـ Google قبل كده، ادخل بزر Google أو اضغط «نسيت كلمة المرور؟» لتعيين كلمة مرور للدخول بالبريد.",
+"auth/wrong-password":"البريد أو كلمة المرور غلط. لو سجلت بـ Google قبل كده، ادخل بزر Google أو اضغط «نسيت كلمة المرور؟» لتعيين كلمة مرور للدخول بالبريد.",
+"auth/invalid-credential":"البريد أو كلمة المرور غلط. لو سجلت بـ Google قبل كده، ادخل بزر Google أو اضغط «نسيت كلمة المرور؟» لتعيين كلمة مرور للدخول بالبريد.",
+"auth/too-many-requests":"محاولات كتير في وقت قصير — استنى شوية وحاول تاني.",
+"auth/operation-not-allowed":"طريقة الدخول دي لسه مش مفعّلة في إعدادات الحساب — استخدم Google مؤقتاً.",
+"auth/invalid-phone-number":"رقم الهاتف مش صحيح — اكتبه بصيغة 01xxxxxxxxx.",
+"auth/invalid-verification-code":"كود التحقق غير صحيح — راجعه وحاول تاني.",
+"auth/code-expired":"الكود انتهت صلاحيته — اطلب كود جديد.",
+"auth/session-expired":"انتهت جلسة التحقق — اطلب كود جديد.",
+"auth/network-request-failed":"مشكلة في الاتصال بالإنترنت — حاول تاني.",
+"auth/missing-email":"اكتب بريدك الإلكتروني الأول.",
+"auth/user-disabled":"الحساب ده موقوف حالياً.",
+"auth/billing-not-enabled":"الدخول برقم الهاتف غير مفعّل حالياً من إعدادات الخدمة — جرّب Google أو الإيميل.",
+"auth/captcha-check-failed":"التحقق البشري (الكابتشا) فشل — حدّث الصفحة وحاول تاني.",
+"auth/quota-exceeded":"تم الوصول لحد رسائل التحقق النهاردة — حاول بكرة."
+};
+return map[c]||("حصلت مشكلة أثناء العملية: "+((e&&e.message)||c||"خطأ غير معروف"));
+}
 function writeCloudNow(){
 _cloudWriteChain=_cloudWriteChain.then(()=>_writeCloudNowInner()).catch(()=>{});
 return _cloudWriteChain;
@@ -1258,6 +1291,7 @@ let proCandleSeries=null;
 let proVolumeSeries=null;
 let proOverlaySeries=[];
 let proPriceLines=[];
+let aiDrawSeries=[],aiDrawLines=[],aiDrawLabels=[],aiDrawBusy=false,aiDrawFit=null,aiDrawGen=0,aiLabelSig="";
 let proPrimitives=[];
 let proSubSeries=[];
 let proSubPrimitives=[];
@@ -9697,13 +9731,6 @@ fbAuth.getRedirectResult().catch(err=>{
 try{sessionStorage.removeItem("sahm_redirect_pending");}catch{}
 if(err&&err.code)showGateError("تعذر إكمال تسجيل الدخول: " + err.message);
 });
-function wipePrivateLocalData(){
-try{
-[LS.FAVS,LS.FAVS_UPDATED_AT,LS.PORTFOLIO,LS.PF_UPDATED_AT,LS.INDICATORS,LS.IND_UPDATED_AT,LS.CUSTOM,LS.PRO_SCRIPTS,LS.PRO_ACTIVE,LS.RADAR_LOG,LS.RADAR_PINNED,LS.UPDATED_AT,LS.AUTH_HINT,LS.VERIFIED_SESSION].forEach(k=>{try{localStorage.removeItem(k);}catch{}});
-["sahm_pf_chart_v2","sahm_user_phone_v1","sahm_chart_cache_v3","sahm_kasheif_egx_v1"].forEach(k=>{try{localStorage.removeItem(k);}catch{}});
-}catch{}
-try{state.favs=[];state.hasLocalFavs=false;state.favsUpdatedAt=0;state.portfolio=[];state.pfUpdatedAt=0;state.indicators=[];state.customStocks={};state.radarLog=[];state.radarPinned={};state.chatHistory=[];state.localUpdatedAt=0;state.indUpdatedAt=0;}catch{}
-}
 fbAuth.onAuthStateChanged(u=>{
 authResolved=true;
 try{if(localStorage.getItem("sahm_update_pending_v1")){localStorage.removeItem("sahm_update_pending_v1");setTimeout(()=>location.reload(),300);}}catch{}
@@ -9769,36 +9796,10 @@ showGateError("تعذر تحميل خدمة تسجيل الدخول بـ Google 
 }
 });
 
-function getSavedPhone(){try{return localStorage.getItem("sahm_user_phone_v1")||(state.user&&state.user.phoneNumber)||"";}catch(e){return "";}}
-function setSavedPhone(p){try{if(p)localStorage.setItem("sahm_user_phone_v1",p);}catch(e){}}
 function gmNormDigits(v){return String(v||"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d));}
 function gmEgPhone(v){let d=gmNormDigits(v).replace(/\D/g,"");if(d.startsWith("0020"))d=d.slice(4);else if(d.startsWith("20")&&d.length>=12)d=d.slice(2);if(d.startsWith("0"))d=d.slice(1);return d;}
 function gmValidEgPhone(v){return /^1[0125]\d{8}$/.test(gmEgPhone(v));}
 function gmMsg(txt,ok=false){const el=$("gmMsg");if(!el)return;el.textContent=txt||"";el.className="gm-msg"+(txt?" show":"")+(txt?(ok?" ok":" err"):"");}
-function gmFbErr(e){
-const c=(e&&e.code)||"";
-const map={
-"auth/email-already-in-use":"البريد ده مسجل قبل كده — جرّب تسجيل الدخول.",
-"auth/invalid-email":"صيغة البريد الإلكتروني مش صحيحة.",
-"auth/weak-password":"كلمة المرور ضعيفة — لازم 6 أحرف على الأقل.",
-"auth/user-not-found":"البريد أو كلمة المرور غلط. لو سجلت بـ Google قبل كده، ادخل بزر Google أو اضغط «نسيت كلمة المرور؟» لتعيين كلمة مرور للدخول بالبريد.",
-"auth/wrong-password":"البريد أو كلمة المرور غلط. لو سجلت بـ Google قبل كده، ادخل بزر Google أو اضغط «نسيت كلمة المرور؟» لتعيين كلمة مرور للدخول بالبريد.",
-"auth/invalid-credential":"البريد أو كلمة المرور غلط. لو سجلت بـ Google قبل كده، ادخل بزر Google أو اضغط «نسيت كلمة المرور؟» لتعيين كلمة مرور للدخول بالبريد.",
-"auth/too-many-requests":"محاولات كتير في وقت قصير — استنى شوية وحاول تاني.",
-"auth/operation-not-allowed":"طريقة الدخول دي لسه مش مفعّلة في إعدادات الحساب — استخدم Google مؤقتاً.",
-"auth/invalid-phone-number":"رقم الهاتف مش صحيح — اكتبه بصيغة 01xxxxxxxxx.",
-"auth/invalid-verification-code":"كود التحقق غير صحيح — راجعه وحاول تاني.",
-"auth/code-expired":"الكود انتهت صلاحيته — اطلب كود جديد.",
-"auth/session-expired":"انتهت جلسة التحقق — اطلب كود جديد.",
-"auth/network-request-failed":"مشكلة في الاتصال بالإنترنت — حاول تاني.",
-"auth/missing-email":"اكتب بريدك الإلكتروني الأول.",
-"auth/user-disabled":"الحساب ده موقوف حالياً.",
-"auth/billing-not-enabled":"الدخول برقم الهاتف غير مفعّل حالياً من إعدادات الخدمة — جرّب Google أو الإيميل.",
-"auth/captcha-check-failed":"التحقق البشري (الكابتشا) فشل — حدّث الصفحة وحاول تاني.",
-"auth/quota-exceeded":"تم الوصول لحد رسائل التحقق النهاردة — حاول بكرة."
-};
-return map[c]||("حصلت مشكلة أثناء العملية: "+((e&&e.message)||c||"خطأ غير معروف"));
-}
 async function gmEnsureFb(){
 if(fbAuth)return true;
 const ok=await ensureFirebaseReady();
@@ -9891,7 +9892,6 @@ switchTab(btn.dataset.tabTarget,true);
 $("brandHomeBtn").onclick=()=>switchTab("home",true);
 
 /* Vela-style AI chart drawing */
-let aiDrawSeries=[],aiDrawLines=[],aiDrawLabels=[],aiDrawBusy=false,aiDrawFit=null,aiDrawGen=0,aiLabelSig="";
 function aiDrawClear(){aiDrawGen++;aiDrawSeries.forEach(x=>{try{proChart.removeSeries(x)}catch{}});aiDrawSeries=[];aiDrawLines.forEach(x=>{try{proCandleSeries.removePriceLine(x)}catch{}});aiDrawLines=[];aiDrawLabels.forEach(x=>x.el.remove());aiDrawLabels=[];aiLabelSig="";const hadFit=!!aiDrawFit;aiDrawFit=null;if(hadFit&&proChart){try{proChart.applyOptions({layout:{fontSize:window.innerWidth<640?10:11}});proChart.priceScale("right").applyOptions({autoScale:true,scaleMargins:{top:0.14,bottom:0.22}});applyProDefaultZoom();}catch{}}}
 function aiDetailedLines(lv,last){
 const raw=[[lv.target,"هدف","#22c55e",2,0],[lv.stop,"وقف خسارة","#ef4444",2,0],[lv.entryHigh,"منطقة دخول","#a78bfa",1,1],[lv.entryLow,"منطقة دخول","#a78bfa",1,1],[lv.resistance,"مقاومة","#f43f5e",1,2],[lv.support,"دعم","#10b981",1,2],[lv.buyLiquidity,"سيولة شرائية","#f59e0b",1,3],[lv.sellLiquidity,"سيولة بيعية","#38bdf8",1,3],[lv.resistance1,"مقاومة 1","#f43f5e",1,4],[lv.resistance2,"مقاومة 2","#f43f5e",1,4],[lv.support1,"دعم 1","#10b981",1,4],[lv.support2,"دعم 2","#10b981",1,4],...(lv.extraLines||[])].filter(x=>Number.isFinite(x[0]));
@@ -9979,7 +9979,7 @@ return keep("buyLiquidity","sellLiquidity");
 case "nearest":
 return keep("resistance","support");
 case "risk":return keep("entryLow","entryHigh","target","stop");
-case "breakout":return keep("resistance","target");
+case "breakout":return keep("resistance","resistance2","target");
 case "fib":{
 const hi=base.fibHigh,lo=base.fibLow,range=hi-lo;
 lv.extraLines=[0,.236,.382,.5,.618,.786,1].map(r=>[hi-range*r,"فيبو "+(r*100).toFixed(1)+"%","#38bdf8",1,2]);
@@ -9993,7 +9993,7 @@ lv.entryLow=last-atr*.1;lv.entryHigh=last+atr*.3;
 lv.target=Math.min(base.support,last-atr*1.8);lv.stop=Math.max(base.resistance+atr*.3,last+atr*1.2);
 return keep("entryLow","entryHigh","target","stop","resistance","support");
 }
-default:return keep("entryLow","entryHigh","target","stop","resistance","support");
+default:return keep("entryLow","entryHigh","target","stop","resistance","resistance2","support");
 }
 }
 function aiIntentSummary(it,base,lv,last){
